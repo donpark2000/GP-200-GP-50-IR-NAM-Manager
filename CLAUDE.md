@@ -65,8 +65,7 @@ the short version:
   Code copied from elsewhere must be GPL-3.0-compatible (GPL-3.0, MIT,
   ...), with its notice and credit kept; code with no licence is never
   copied. Facts learned from others' code or docs go in our notes in our
-  own words. *(Claude, 2026-12-20: the licence choice follows HANDOFF.md
-  and the sibling project; to confirm.)*
+  own words. (Developer, 2026-12-20.)
 - Where the app runs (browser PWA or desktop) is **not decided**; see
   `DESIGN.md`.
 
@@ -78,8 +77,9 @@ the short version:
 | `C:\Users\dpark\Documents\GP-200\` (`Backups`, `IR`, `GP-200 Nam`, `Reference`, ...) | the developer's real backups, IR and NAM files, reference reports | permanent, the developer's |
 | `C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\Valeton-Pedal-Editor-testing\<date>_<topic>\` | one test session's files: captures, exports, logs | disposable |
 
-*(Claude, 2026-12-20: the testing folder is proposed, to confirm; the
-sibling project uses `GP-200-testing`.)*
+Each project keeps its own testing folder, since work may be under way
+in several projects at once (developer, 2026-12-20). This one's is
+`Valeton-Pedal-Editor-testing`; the sibling project's is `GP-200-testing`.
 
 - Never put test output in the repo folder. Files Claude makes for a test
   go in the session folder; Claude's own helper scripts stay in its

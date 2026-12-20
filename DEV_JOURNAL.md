@@ -37,14 +37,15 @@ and points there rather than copying.
   (2026-12-20.)
 - **Q7. GP-200 user style rename command**: not in any surveyed repo;
   capture from Valeton's editor. Low priority (DESIGN.md). (2026-12-20.)
-- **Q8. Which of the sibling project's rules carry over?** HANDOFF.md
-  lists them under "How the developer likes to work"; only "rules come
-  from the developer" and the write-confirmation rule are in CLAUDE.md so
-  far. Also to confirm: the GPL-3.0 licence and the testing folder
-  (CLAUDE.md). (2026-12-20.)
+- **Q8. Which of the sibling project's rules carry over?** The list,
+  with Claude's suggestions, is in `RULES-REVIEW.md`, waiting for the
+  developer's review. (2026-12-20.)
 
 ## Resolved
 
+- **Licence and testing folder** (2026-12-20, developer): GPL-3.0 yes.
+  Each project keeps its own testing folder, since work may be under way in
+  several projects at once; this one's is `Valeton-Pedal-Editor-testing`.
 - **Styles: what are they, and does the GP-50 have them?** (2026-12-20,
   developer, with a screenshot of Valeton's GP-200 editor.) A label on a
   GP-200 patch: `-`, 11 factory styles, 8 user-named. Used only to filter
@@ -95,7 +96,7 @@ below):
 
 **Setup:** `git init` (branch `main`); `CLAUDE.md` from
 `ai-dev-practices\templates\CLAUDE.md`; `DESIGN.md`; this journal;
-`LICENSE` (GPL-3.0, copied from the sibling project; to confirm, Q8);
+`LICENSE` (GPL-3.0, copied from the sibling project; confirmed);
 `.gitignore` (root-level test output, editor swap files); private GitHub
 repo `donpark2000/Valeton-Pedal-Editor`.
 
@@ -115,8 +116,7 @@ repo `donpark2000/Valeton-Pedal-Editor`.
 - **Done:** Stage 1 survey (`SURVEY.md`); decision to start fresh;
   project set up and pushed.
 - **Waiting on the developer:** posting the VLTN discussion (draft in
-  `VLTN-DISCUSSION-DRAFT.md`); answers to Q8 (rules that carry over,
-  licence, testing folder).
+  `VLTN-DISCUSSION-DRAFT.md`); the review of `RULES-REVIEW.md` (Q8).
 - **Next:** Stage 2 planning. Read the published IR/SnapTone/globals
   protocol code (VLTN, gp200-studio, NamtoClo, drewmerc302's `re/`) and the
   sibling journal's Q21 material, list each protocol with its source and

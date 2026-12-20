@@ -37,9 +37,11 @@ and points there rather than copying.
   (2026-12-20.)
 - **Q7. GP-200 user style rename command**: not in any surveyed repo;
   capture from Valeton's editor. Low priority (DESIGN.md). (2026-12-20.)
-- **Q8. Which of the sibling project's rules carry over?** The list,
-  with Claude's suggestions, is in `RULES-REVIEW.md`, waiting for the
-  developer's review. (2026-12-20.)
+- **Q8. Four rules to confirm (A15-A18)**: old memory notes Claude
+  missed in the first rules list (restate earlier decisions; tidy folders
+  and short names; test steps say what they check; no repeated reminders).
+  In `CLAUDE.md` marked "to confirm". The rest of the review is done
+  (`RULES-REVIEW.md`). (2026-12-20.)
 
 ## Resolved
 
@@ -119,7 +121,8 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   <https://github.com/grzmol/VLTN-Tone-Studio/discussions/154> (Ideas),
   from `VLTN-DISCUSSION-DRAFT.md` as edited by the developer. No reply
   expected on any timescale; check it in the monthly survey.
-- **Waiting on the developer:** the review of `RULES-REVIEW.md` (Q8).
+- **Rules reviewed** (developer): carried into `CLAUDE.md`, "Rules";
+  A15-A18 still to confirm (Q8).
 - **Next:** Stage 2 planning. Read the published IR/SnapTone/globals
   protocol code (VLTN, gp200-studio, NamtoClo, drewmerc302's `re/`) and the
   sibling journal's Q21 material, list each protocol with its source and

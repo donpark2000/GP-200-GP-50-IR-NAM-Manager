@@ -40,7 +40,8 @@ and points there rather than copying.
 - **Q8. Four rules to confirm (A15-A18)**: old memory notes Claude
   missed in the first rules list (restate earlier decisions; tidy folders
   and short names; test steps say what they check; no repeated reminders).
-  In `CLAUDE.md` marked "to confirm". The rest of the review is done
+  Marked "to confirm" in the personal
+  `C:\Users\dpark\.claude\CLAUDE.md`. The rest of the review is done
   (`RULES-REVIEW.md`). (2026-12-20.)
 
 ## Resolved
@@ -122,7 +123,10 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   from `VLTN-DISCUSSION-DRAFT.md` as edited by the developer. No reply
   expected on any timescale; check it in the monthly survey.
 - **Rules reviewed** (developer): carried into `CLAUDE.md`, "Rules";
-  A15-A18 still to confirm (Q8).
+  A15-A18 still to confirm (Q8). Working-together rules moved to the
+  personal `C:\Users\dpark\.claude\CLAUDE.md` (developer: "Yes, move
+  them"), so they apply in every project; this repo's CLAUDE.md points
+  there.
 - **Next:** Stage 2 planning. Read the published IR/SnapTone/globals
   protocol code (VLTN, gp200-studio, NamtoClo, drewmerc302's `re/`) and the
   sibling journal's Q21 material, list each protocol with its source and

@@ -57,51 +57,19 @@ it proposes one and waits for a yes.
 
 ### Working together
 
-- **Rules come from the developer**; each says who set it (developer,
-  2026-11-25; carried over).
-- **Revisit the rules at each milestone** (end of a stage), not only when
-  one gets in the way: rules set before anything is proven get too strict
-  (review 2026-12-20, A10).
-- **Commit and push** to the branch; never merge or publish without the
-  developer's OK (A1). **Before a fresh session:** a status entry in the
-  journal, commit, push, and publish with OK (A2).
-- **Say once, at a break, when a session is getting long** (A3), and
-  **suggest a model and effort before new work** (A4).
-- **Reuse the developer's commands and names**; when changing one, say
-  what changed and why (A5).
-- **The developer works across days** with no easy way to look back:
-  when referring to an earlier decision, restate it briefly (what, why,
-  when) and point to where it's written, not to "last session" (old
-  memory, developer 2026-11-25; to confirm, A15).
-- **Open questions:** ask as they arise and close them as they come up;
-  the journal's list holds only what the developer chose to put off, plus
-  technical unknowns (A6). **Waiting or scheduled items** (a reply, the
-  monthly survey) stay in the journal but aren't repeated in replies
-  until due or until something arrives (old memory, developer
-  2026-12-12; to confirm, A18).
-- **Building work:** Claude builds a whole version on its own calls and
-  hands over one review file, each item self-contained (what you'll see,
-  the choice, why, the alternative); asks mid-build only when blocked
-  (A7). **Stages** run without approval at each step; report at a stage's
-  end or when hands, ears or a decision are needed (A8).
-- **Before each round of tests**, set the goal and pass criteria (A9).
-  **Each step of a hardware test plan starts with what it checks** ("Checks:
-  ..."), and steps Claude does alone say "nothing for you to do" (old memory,
-  developer 2026-12-10; to confirm, A17).
-- **Files the developer has to look at:** tidy the folder to what they
-  need first; short names with the distinguishing part at the front (old
-  memory, developer 2026-11-25; to confirm, A16).
-- **Docs stay in sync with the code** (A11). **Quiet bug fixes:** no
-  public posts about individual bugs (A12).
+The rules for working together in every project (rules come from the
+developer, commits and handoffs, questions, building and test work, the
+standards skill) are in the developer's personal
+`C:\Users\dpark\.claude\CLAUDE.md`. Claude Code loads it in every project.
+They were moved there on 2026-12-20 at the developer's request (review
+rows A1-A12 and A14-A18). That file is outside this repo; this project's
+rules win where the two differ.
+
+This project only:
+
 - **A monthly survey** of what's new for the GP pedals (apps, firmware,
   tools), re-checking known projects, done once for both this project and
   the Patch Manager (A13).
-- **The standards skill's source is the `ai-dev-practices` repo**
-  (`C:\Users\dpark\Documents\SW-Projects\ai-dev-practices\skills\software-project-standards\`).
-  When the skill changes in any project, commit it to that repo too and
-  remind the developer to upload the new zip. At session start, compare
-  the loaded skill with the repo copy and say if they differ, since the
-  repo may hold a newer version than the one loaded (A14).
 
 ### The app
 

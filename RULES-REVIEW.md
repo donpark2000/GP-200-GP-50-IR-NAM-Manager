@@ -30,11 +30,14 @@ rules, and each project having its own testing folder.
 - **C3** and **C4:** as suggested, *for now*. The developer will say when
   it changes, e.g. while getting patches ready for a gig.
 
-All of these are now in `CLAUDE.md`, "Rules".
+All of these are now in `CLAUDE.md`, "Rules". The working-together
+rules (A1-A12, A14-A18) then moved to the developer's personal
+`C:\Users\dpark\.claude\CLAUDE.md`, which applies to every project
+(developer, 2026-12-20); A13 stays here.
 
 **Still to confirm:** A15-A18. They are old memory notes that Claude
 missed when it first wrote this list, added after the review. They are in
-`CLAUDE.md`, marked "to confirm".
+the personal `CLAUDE.md`, marked "to confirm".
 
 ## A. How we work together
 

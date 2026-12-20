@@ -1,0 +1,26 @@
+# Node (used only for running tests)
+node_modules/
+
+# Test output never goes in the repo (see CLAUDE.md, "Files"); these catch
+# strays at the root only
+/*.prst
+/*.zip
+/*.log
+/*.pcap
+/*.pcapng
+/*.sqlite
+/*.wav
+/*.nam
+/*.clo
+
+# Editors / OS cruft
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Claude Code per-user settings
+.claude/settings.local.json

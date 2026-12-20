@@ -51,7 +51,7 @@ have a GP-200 (firmware 1.8.0) and a GP-50 (firmware 1.1.0).
    If so, I'd be glad to work toward contributing it rather than keeping
    it separate.
 2. Your roadmap says GP-50 and GP-200 hardware verification is waiting on
-   someone with the pedals. Would test runs and session logs from my units
+   someone with the pedals. I have both. Would test runs and session logs from my units
    help? If you have a script of steps you'd like run, I can run it.
 
 **Which pedals:** GP-50, GP-200 family

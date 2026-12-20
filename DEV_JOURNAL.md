@@ -115,8 +115,11 @@ repo `donpark2000/Valeton-Pedal-Editor`.
 
 - **Done:** Stage 1 survey (`SURVEY.md`); decision to start fresh;
   project set up and pushed.
-- **Waiting on the developer:** posting the VLTN discussion (draft in
-  `VLTN-DISCUSSION-DRAFT.md`); the review of `RULES-REVIEW.md` (Q8).
+- **Posted 2026-12-20** (developer): VLTN discussion
+  <https://github.com/grzmol/VLTN-Tone-Studio/discussions/154> (Ideas),
+  from `VLTN-DISCUSSION-DRAFT.md` as edited by the developer. No reply
+  expected on any timescale; check it in the monthly survey.
+- **Waiting on the developer:** the review of `RULES-REVIEW.md` (Q8).
 - **Next:** Stage 2 planning. Read the published IR/SnapTone/globals
   protocol code (VLTN, gp200-studio, NamtoClo, drewmerc302's `re/`) and the
   sibling journal's Q21 material, list each protocol with its source and

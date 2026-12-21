@@ -38,14 +38,15 @@ and points there rather than copying.
 - **Q7. GP-200 user style rename command**: not in any surveyed repo;
   capture from Valeton's editor. Low priority (DESIGN.md). (2026-12-20.)
   A case for the capture method in "2026-12-21: Live control" below.
-- **Q9. A live-control screen: build it, and when?** The developer's idea
-  (2026-12-21 entry below). Claude proposed a small GP-50 prototype before
-  Stage 2; not decided. It would also need an exception to the "writes only
-  after the user confirms" rule, for live changes that are never saved to
-  a patch: proposed, not agreed. (2026-12-21.)
 
 ## Resolved
 
+- **Q9. A live-control screen: build it, and when?** (2026-12-21,
+  developer.) A separate project, started later, not part of this editor.
+  Everything found so far, with adapters for the GP-200, is in
+  `..\Live-Pedal-Control\HANDOFF.md` (a local folder, not in git). The
+  proposed exception to "writes only after the user confirms" goes with
+  it; this project's rule is unchanged.
 - **Q8. Four rules to confirm (A15-A18)** (2026-12-20, developer:
   "Confirm all four"). Restate earlier decisions; tidy folders and short
   names; test steps say what they check; no repeated reminders for
@@ -137,8 +138,8 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   protocol code (VLTN, gp200-studio, NamtoClo, drewmerc302's `re/`) and the
   sibling journal's Q21 material, list each protocol with its source and
   confidence, and agree the write rules (Q2) before any hardware test.
-- **Added 2026-12-21:** the live-control idea (Q9) and when to capture
-  traffic; see the next entry.
+- **Added 2026-12-21:** when to capture traffic (next entry). The
+  live-control idea is now a separate, later project (Q9, Resolved).
 
 ## 2026-12-21: Live control idea; when to capture traffic
 

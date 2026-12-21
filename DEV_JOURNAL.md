@@ -37,6 +37,12 @@ and points there rather than copying.
   (2026-12-20.)
 - **Q7. GP-200 user style rename command**: not in any surveyed repo;
   capture from Valeton's editor. Low priority (DESIGN.md). (2026-12-20.)
+  A case for the capture method in "2026-12-21: Live control" below.
+- **Q9. A live-control screen: build it, and when?** The developer's idea
+  (2026-12-21 entry below). Claude proposed a small GP-50 prototype before
+  Stage 2; not decided. It would also need an exception to the "writes only
+  after the user confirms" rule, for live changes that are never saved to
+  a patch: proposed, not agreed. (2026-12-21.)
 
 ## Resolved
 
@@ -131,3 +137,51 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   protocol code (VLTN, gp200-studio, NamtoClo, drewmerc302's `re/`) and the
   sibling journal's Q21 material, list each protocol with its source and
   confidence, and agree the write rules (Q2) before any hardware test.
+- **Added 2026-12-21:** the live-control idea (Q9) and when to capture
+  traffic; see the next entry.
+
+## 2026-12-21: Live control idea; when to capture traffic
+
+**The idea** (developer): a simple touch screen (tablet or laptop, over
+Bluetooth for the GP-50) for changes while playing, like having more
+footswitches: modules on/off, then a few sliders (patch volume, perhaps
+one per module). Single touch; no naming or saving. MIDI or SysEx, either
+is fine. Valeton's app needs too much interaction for this.
+
+**Decision** (developer): capture traffic from Valeton's software only
+when we find a control Valeton has that we don't know how to read or set.
+Examples given: naming user styles on the GP-200 (Q7), global settings
+(where the published code falls short). No capture session for its own
+sake.
+
+**What was found** (read from manuals and web pages; nothing sent to a
+pedal):
+- **GP-50 control codes** (official manual, firmware 1.0.5, pp. 52-53; the
+  developer's pedal is on 1.1.0): CC0 patch, CC1 master and CC7 patch
+  volume, CC24/25 patch down/up, CC28 patch/stomp mode, CC48-57 the ten
+  modules on/off (NR, PRE, DST, NS, AMP, CAB, EQ, MOD, DLY, RVB), CC58
+  tuner, CC59-67 looper, CC69/70 CTRL 1/2, CC73-75 tempo, CC92-96 drums.
+  No codes for effect knobs. MIDI sources in its settings: the MIDI jack
+  and USB only.
+- **Bluetooth takes SysEx, not control codes**, per rvalladares.com's
+  GP-50 guide (`gp5/gp50-bt-chocolateplus`). Its `gp5/sysex.php` lists
+  codes for modules on/off, patch select and patch volume; none for the
+  looper or tuner. Not tested here.
+- **Effect parameters:** `helvecioneto/gp5-wc` (GP-5, Bluetooth; README
+  says MIT, the repo Apache-2.0) has a change-parameter message. It
+  re-reads the patch when the pedal announces a patch change. Not
+  confirmed for the GP-50.
+- **GP-200:** only the GP-200LT manual was read; similar codes, with bank
+  and Program Change for patches and three quick-access knobs.
+- **Existing apps:** TouchOSC (build your own layouts), BLE MIDI Engineer
+  (Android, SysEx buttons), MIDI Patch (iOS). None found that shows the
+  current patch's own effects on a GP-50.
+
+**Capture method, when needed:** USB: Wireshark with USBPcap (free,
+Windows; neither pedal is sent anything). Bluetooth: Android's "Bluetooth
+HCI snoop log", opened in Wireshark; it logs every Bluetooth device, so
+disconnect the others and turn it off afterwards. One action at a time,
+repeated three times, then only the value changed. Not tried yet.
+
+**Undocumented codes are not tried on a pedal:** the existing rule (C2)
+stands. On the GP-50 a read and a write differ by one byte (0x12 / 0x11).

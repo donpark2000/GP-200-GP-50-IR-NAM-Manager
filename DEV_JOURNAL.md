@@ -37,15 +37,15 @@ and points there rather than copying.
   (2026-12-20.)
 - **Q7. GP-200 user style rename command**: not in any surveyed repo;
   capture from Valeton's editor. Low priority (DESIGN.md). (2026-12-20.)
-- **Q8. Four rules to confirm (A15-A18)**: old memory notes Claude
-  missed in the first rules list (restate earlier decisions; tidy folders
-  and short names; test steps say what they check; no repeated reminders).
-  Marked "to confirm" in the personal
-  `C:\Users\dpark\.claude\CLAUDE.md`. The rest of the review is done
-  (`RULES-REVIEW.md`). (2026-12-20.)
 
 ## Resolved
 
+- **Q8. Four rules to confirm (A15-A18)** (2026-12-20, developer:
+  "Confirm all four"). Restate earlier decisions; tidy folders and short
+  names; test steps say what they check; no repeated reminders for
+  waiting items. Tagged "confirmed 2026-12-20" in the personal
+  `C:\Users\dpark\.claude\CLAUDE.md`; copy pushed to `ai-dev-practices`
+  (66cd43f). The rules review (`RULES-REVIEW.md`) is now complete.
 - **Licence and testing folder** (2026-12-20, developer): GPL-3.0 yes.
   Each project keeps its own testing folder, since work may be under way in
   several projects at once; this one's is `Valeton-Pedal-Editor-testing`.
@@ -123,7 +123,7 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   from `VLTN-DISCUSSION-DRAFT.md` as edited by the developer. No reply
   expected on any timescale; check it in the monthly survey.
 - **Rules reviewed** (developer): carried into `CLAUDE.md`, "Rules";
-  A15-A18 still to confirm (Q8). Working-together rules moved to the
+  A15-A18 confirmed later the same day (Q8, Resolved). Working-together rules moved to the
   personal `C:\Users\dpark\.claude\CLAUDE.md` (developer: "Yes, move
   them"), so they apply in every project; this repo's CLAUDE.md points
   there.

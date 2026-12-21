@@ -35,9 +35,9 @@ rules (A1-A12, A14-A18) then moved to the developer's personal
 `C:\Users\dpark\.claude\CLAUDE.md`, which applies to every project
 (developer, 2026-12-20); A13 stays here.
 
-**Still to confirm:** A15-A18. They are old memory notes that Claude
-missed when it first wrote this list, added after the review. They are in
-the personal `CLAUDE.md`, marked "to confirm".
+**A15-A18** are old memory notes that Claude missed when it first wrote
+this list, added after the review. The developer confirmed all four on
+2026-12-20 ("Confirm all four"); the review is complete.
 
 ## A. How we work together
 
@@ -57,10 +57,10 @@ the personal `CLAUDE.md`, marked "to confirm".
 | A12 | Quiet bug fixes: no public posts about individual bugs | Developer (HANDOFF.md) | Keep |
 | A13 | A monthly survey of what's new for the GP family (apps, firmware, tools), re-checking known projects | Developer, 2026-12-09; 2026-12-11 | Change: one survey serving both projects, rather than two |
 | A14 | The standards skill's source is the `ai-dev-practices` repo. Commit any skill change there, from whichever project, and remind the developer to upload the zip. At session start, compare the loaded skill with the repo copy and say if they differ | Old memory "ai-dev-practices repo", 2026-10-06 to 2026-10-10 | Keep, worded in full (developer, 2026-12-20) |
-| A15 | You work across days with no easy way to look back: restate earlier decisions briefly (what, why, when) and point to where they're written | Old memory, developer 2026-11-25 | Keep. *Missed in the first list; to confirm* |
-| A16 | Before asking you to look in a folder, tidy it; short file names with the distinguishing part at the front | Old memory, developer 2026-11-25 | Keep. *Missed in the first list; to confirm* |
-| A17 | Each step of a hardware test plan starts with what it checks; steps Claude does alone say so | Old memory, developer 2026-12-10 | Keep. *Missed in the first list; to confirm* |
-| A18 | Waiting or scheduled items (a reply, the monthly survey) aren't repeated in replies until due or something arrives | Old memory, developer 2026-12-12 | Keep. *Missed in the first list; to confirm* |
+| A15 | You work across days with no easy way to look back: restate earlier decisions briefly (what, why, when) and point to where they're written | Old memory, developer 2026-11-25 | Keep. *Missed in the first list; confirmed 2026-12-20* |
+| A16 | Before asking you to look in a folder, tidy it; short file names with the distinguishing part at the front | Old memory, developer 2026-11-25 | Keep. *Missed in the first list; confirmed 2026-12-20* |
+| A17 | Each step of a hardware test plan starts with what it checks; steps Claude does alone say so | Old memory, developer 2026-12-10 | Keep. *Missed in the first list; confirmed 2026-12-20* |
+| A18 | Waiting or scheduled items (a reply, the monthly survey) aren't repeated in replies until due or something arrives | Old memory, developer 2026-12-12 | Keep. *Missed in the first list; confirmed 2026-12-20* |
 
 ## B. How the app looks and behaves
 

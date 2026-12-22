@@ -313,6 +313,12 @@ then IR upload, then NAM upload.
 
 **Prior work missed by the survey:** gp200-tone-desk (`SURVEY.md`).
 
+**Storage layout** (developer, same day): NAM and IR files aren't tied to
+a pedal and may sit in different places on different pedals, so each is
+stored once and linked from separate per-pedal data. Replaces the
+2026-12-21 choice of one complete folder per pedal, with files stored
+twice (Claude's proposal). Layout: `DESIGN.md`, "Storage layout".
+
 ## 2026-12-22: Status (start here next session)
 
 - **Done:** plan revised (entry above; `DESIGN.md`). No code yet; nothing

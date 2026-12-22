@@ -33,7 +33,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-20 | **Start fresh** rather than fork or contribute to an existing editor. Learn protocols from published GPL/MIT code (VLTN Tone Studio, gp200-studio, NamtoClo) and verify them on our pedals. Collaboration with VLTN later stays open (porting, not a git merge). | Developer (SURVEY.md, "Decision") |
 | 2026-12-20 | ~~**Styles** (GP-200 only): low priority; the database carries each patch's style index and the user style names.~~ Out of scope since 2026-12-21. | Developer (SURVEY.md, "Styles") |
 | 2026-12-21 | **Smaller scope:** IR and NAM uploads and their record only (see Goal). | Developer |
-| 2026-12-21 | **Separate data for each pedal.** One complete folder per physical pedal, not per model, with its own files and load list. A file used on two pedals is stored twice. | Developer (separate data); Claude's proposal, accepted (per physical pedal, complete folder) |
+| 2026-12-21 | **Separate data for each pedal**, per physical pedal, not per model. ~~One complete folder each, with files stored twice.~~ Files shared since 2026-12-22, see "Storage layout". | Developer (separate data); Claude's proposal, accepted (per physical pedal) |
 | 2026-12-21 | ~~**Keep both the original (NAM, WAV) and the converted data sent to the pedal.**~~ Replaced 2026-12-22 by "Save only the originals" below. | Developer |
 | 2026-12-21 | **Storage is a plain folder:** the files plus a readable JSON list. | Claude's proposal, accepted |
 | 2026-12-21 | **GP-50 first, then GP-200:** the GP-50's upload and name-read messages are already documented. | Claude's proposal, accepted |
@@ -41,6 +41,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-21 | ~~**Reuse a published NAM converter** (GPL-3.0-compatible, with credit).~~ Dropped 2026-12-22: VLTN's and NamtoClo's are rebuilt from Valeton's code, so their licence labels may not be enough (journal, 2026-12-22). | Claude's proposal, withdrawn |
 | 2026-12-22 | **Save only the originals** (NAM and IR files), not the converted SnapTone or IR data: like keeping source code, not compiled files. Note which software and version did the conversion. | Developer; noting the version is Claude's proposal, accepted |
 | 2026-12-22 | **Build order:** tracking first, with files loaded by Valeton's software; then IR upload from our tool; then NAM upload with our own converter, if still wanted. | Claude's proposal, accepted |
+| 2026-12-22 | **Each NAM and IR is stored once**, in a library shared by all pedals; each pedal has its own file saying what is in which place. See "Storage layout". | Developer; layout details Claude's proposal, accepted |
 
 ## What is recorded
 
@@ -53,6 +54,32 @@ For each NAM or IR loaded:
 
 Users see NAM and IR files, as in Valeton's own manual; the converted form
 is never shown as a file.
+
+## Storage layout
+
+```
+library/
+  files/            each NAM and IR, stored once
+  library.json      one entry per file: checksum, original name, type,
+                    where it came from, notes
+pedals/
+  my-gp50.json      which file is in which place
+  my-gp200.json
+```
+
+- **A pedal file** holds the pedal's model, the user's name for it, and a
+  list of places: place, file checksum, name shown on the pedal, date
+  loaded, converting software and version. Adding a pedal adds a file.
+- **The link is the file's checksum**, so it survives a rename and catches
+  duplicates. A new version of a NAM is a different file.
+- **What a model can hold** (kinds and numbers of places) is defined in
+  the tool, not in the user's data. A new model is one more definition.
+- **Backup is the whole folder**: a pedal file alone can't restore a
+  pedal.
+- **Deleting a library file** first checks every pedal file, and is
+  refused, or says which pedals use it.
+- If storage ever moves to a database such as SQLite: one table with a
+  pedal column, not a table per pedal.
 
 ## Detecting changes
 

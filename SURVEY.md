@@ -42,6 +42,18 @@ mel0620/tonecircuit-releases, dax99993/GP-Editor (GPL-2.0, Dart, dormant),
 mikeliddle/PRSTDecoder (a `.prst` decoder only), and the GP-5/GP-100
 firmware mods. "No license" means none of their code can be copied.
 
+**Added 2026-12-22** (README only; missed by the survey):
+[Kaprrrr/gp200-tone-desk](https://github.com/Kaprrrr/gp200-tone-desk),
+created 2026-09-27, GP-200 only, no licence shown by GitHub. The closest
+to this project's smaller goal: reads the pedal's SnapTone and IR names
+and lets the user note what each is, where it came from and good knob
+settings. Kept in the browser, with a backup export. The README mentions
+no keeping of the files themselves, no re-upload and no GP-50.
+
+**Converters, checked 2026-12-22:** VLTN's and NamtoClo's NAM converters
+are rebuilt from Valeton's own code; gp200-studio's is its own method. See
+`DEV_JOURNAL.md`, 2026-12-22, before using any of them.
+
 ## VLTN Tone Studio in more detail (the front-runner)
 
 - **Already holds part of this project's idea.** A TONE3000 capture or IR

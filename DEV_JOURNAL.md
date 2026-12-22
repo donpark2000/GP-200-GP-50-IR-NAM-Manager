@@ -13,15 +13,16 @@ and points there rather than copying.
 
 - **Q1. Where does the app run?** Browser PWA (a user-chosen folder via
   the File System Access API) or desktop. Storage is a plain folder either
-  way. Decide after Stage 2. (2026-12-20; narrowed 2026-12-21.)
+  way. Decide at the start of Stage 2. (2026-12-20; narrowed 2026-12-21.)
 - **Q2. Write rules for IR and SnapTone uploads**, including rename and
-  delete. To set with the developer before any write to a pedal
+  delete. Needed before Stage 3 (IR upload), not for tracking. To set
+  with the developer before any write to a pedal
   (CLAUDE.md, "Writing to the pedal"). (2026-12-20; globals and styles
   dropped 2026-12-21.)
 - **Q3. Do the published upload protocols work on our firmware?** IR and
   SnapTone upload to the GP-200 (1.8.0) and GP-50 (1.1.0), as done by VLTN
-  Tone Studio, gp200-studio and NamtoClo (SURVEY.md). Stage 2. Needs Q2
-  first. (2026-12-20.)
+  Tone Studio, gp200-studio and NamtoClo (SURVEY.md). Stages 3-4. Needs
+  Q2 first. (2026-12-20.)
 - **Q4. Can the pedal report anything about an IR or SnapTone besides its
   name** (size, checksum)? If so, the audit could verify more than names.
   Known so far: the GP-50 has reads for IR names (0x20) and SnapTone names
@@ -42,9 +43,14 @@ and points there rather than copying.
   characters and it would show on the pedal. (2026-12-21.)
 - **Q12. A new project name?** "Editor" no longer fits. Not urgent.
   (2026-12-21.)
-- **Q13. Is the SnapTone format the same on the GP-50 and GP-200, and
-  what does the GP-200 report about its IRs and SnapTones?** The firmware
-  report covers only the GP-50. Stage 2 reading. (2026-12-21.)
+- **Q13. What does the GP-200 report about its IRs and SnapTones?** Other
+  projects read their names; the firmware report covers only the GP-50.
+  Stage 2 reading. (2026-12-21; the format half is answered in the
+  2026-12-22 entry.)
+- **Q14. How does the name on the pedal follow from the file name when
+  Valeton's software loads it?** Names are cut to about 15 characters.
+  Matching a pedal's names to our files depends on it. Stage 2.
+  (2026-12-22.)
 
 ## Resolved
 
@@ -235,7 +241,7 @@ contents, difference table and the accepted proposals: `DESIGN.md`.
 read) to a GP-50. The handler is empty, and the report expects edits to
 stop reaching the sound processor until a power cycle.
 
-## 2026-12-21: Status (start here next session)
+## 2026-12-21: Status (superseded 2026-12-22)
 
 - **Done:** scope reduced (entry above); `DESIGN.md`, `CLAUDE.md` and the
   open questions updated to match. No code yet; nothing sent to a pedal.
@@ -244,5 +250,77 @@ stop reaching the sound processor until a power cycle.
   journal's Q21, the firmware report, VLTN, gp200-studio, NamtoClo and
   drewmerc302. List each protocol with its source and confidence, then
   draft the upload write rules (Q2) for the developer.
+- **Optional, developer:** the VLTN discussion post (#154) describes the
+  bigger idea; a short follow-up there would bring it up to date.
+
+## 2026-12-22: Where converters come from; save only the originals
+
+**Question** (developer): is NAM-to-SnapTone conversion a documented
+public process, or reverse engineered?
+
+**Found** (read on GitHub and the web; nothing run): the NAM format is
+public; no official SnapTone documentation was found.
+- **VLTN** (`app/src/renderer/src/snaptone/htkpa.ts`): describes itself as
+  a faithful port of Valeton Suite 2.1.0's algorithm, worked out by
+  disassembly, with constant tables copied verbatim from Valeton's file.
+  Asks the user to supply Valeton's test signal, `nam_input_wav.wav`.
+- **NamtoClo** (Goaltoday, and daverage's fork): rebuilt from Valeton's
+  GP-200 software; comments cite addresses in `HTUSBTools.dll`; ships
+  `nam_input_wav.wav`. Its technical reference (.docx in the repo)
+  describes the method step by step. Its GP-5/50 upload was worked out
+  from USB captures.
+- **gp200-studio** (`src/core/snaptone/fit.ts`): says "our own method,
+  written from scratch", with its own test signal and measurements on a
+  real GP-200. Container knowledge partly from VLTN. GP-200 only.
+- **IR conversion** (from VLTN's description of Suite): first channel,
+  resample to 44.1 kHz, 24-bit, keep the first 512 samples (GP-5 family)
+  or 1,024 (GP-200 family).
+- **SnapTone sizes:** same structure on both pedals, but the long filter
+  is 512 taps on the GP-50 and 1,024 on the GP-200.
+
+**Claude's earlier advice corrected:** "reuse any GPL or MIT converter"
+was too simple. A close copy of Valeton's code may not be the project
+author's to license.
+
+**Law** (developer's own research; not legal advice): in Canada, reverse
+engineering is generally not a copyright violation; copying code or images
+is. "I am not doing that." Claude added, from memory and not checked: the
+Copyright Act has an interoperability exception (s. 30.61). Valeton's
+licence terms weren't found, and a contract is a separate question.
+Whether any editor uses Valeton's images wasn't checked.
+
+**SnapTone download sites** (developer's question): no real ones. NAM is
+what people share. Near misses: a free Andertons zip of "SnapTones" (file
+type not stated), and Tonecatch, a commercial library with `.clo`
+downloads in its $19 tier (GP-5/50/150/180).
+
+**Valeton's leftover file:** on the developer's PC,
+`C:\ProgramData\HTCache\namClo.clo` (2026-09-29, 8,840 bytes, starts
+`VTSI`, long filter 1,024 taps, so GP-200 size). Overwritten at each
+conversion. Not checked: whether it is exactly what is sent, or whether
+one is left for the GP-50. Not needed under the decision below.
+
+**Decision** (developer): don't save the converted files; it is like
+keeping compiled object files in a code repo. Valeton's manual talks only
+of loading NAM files, so the conversion stays hidden from users. This
+replaces the 2026-12-21 decision to keep both. The accepted addition:
+note the converting software and its version, since a different version
+may convert differently.
+
+**Consequence:** without saved SnapTones, our tool can upload a NAM only
+with its own converter. Hence the build order in `DESIGN.md`: tracking,
+then IR upload, then NAM upload.
+
+**Prior work missed by the survey:** gp200-tone-desk (`SURVEY.md`).
+
+## 2026-12-22: Status (start here next session)
+
+- **Done:** plan revised (entry above; `DESIGN.md`). No code yet; nothing
+  sent to a pedal.
+- **Next:** Stage 2, tracking. First the reading, no pedal needed: how to
+  read IR and SnapTone names on both pedals (Q13, Q14) and whether a pedal
+  identifies itself (Q10), from the sibling journal's Q21, the firmware
+  report, gp200-studio, VLTN and drewmerc302. Then decide where the tool
+  runs (Q1) with the developer.
 - **Optional, developer:** the VLTN discussion post (#154) describes the
   bigger idea; a short follow-up there would bring it up to date.

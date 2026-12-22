@@ -2,10 +2,11 @@
 
 This repository is the **Valeton Pedal Editor**, started on 2026-12-20.
 Since 2026-12-21 (developer) it is a smaller, standalone tool, not an
-editor: it uploads IR and NAM files to Valeton pedals (GP-50 and GP-200),
-keeps track of exactly what was uploaded and where so it can be repeated,
-and points out where the pedal no longer matches. `DESIGN.md` holds the
-current goal. `HANDOFF.md` holds the founding goal (a full editor, now
+editor: it keeps track of exactly which IR and NAM files were loaded onto
+Valeton pedals (GP-50 and GP-200) and where, so it can be repeated, and
+points out where the pedal no longer matches. Tracking comes first, with
+files loaded by Valeton's software; uploading from our tool comes later.
+`DESIGN.md` holds the current goal. `HANDOFF.md` holds the founding goal (a full editor, now
 replaced); `SURVEY.md` holds the Stage 1 survey of existing editors and
 the decision to start fresh.
 
@@ -105,6 +106,8 @@ This project only:
   GPL-3.0-compatible, with its notice and credit kept; code with no
   licence is never copied. Facts from others' code or docs go in our notes
   in our own words (developer, 2026-12-20).
+- **Valeton's software:** learning how it works is fine; copying its code
+  or images is not (developer, 2026-12-22).
 
 ### Writing to the pedal
 

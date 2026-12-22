@@ -1,11 +1,13 @@
 # Notes for Claude
 
 This repository is the **Valeton Pedal Editor**, started on 2026-12-20.
-It is an editor for Valeton pedals (GP-200 and GP-50 first) built around
-a local database that is the master copy of everything on the pedal,
-including what the pedal can't send back (user IRs and SnapTones).
-`HANDOFF.md` holds the founding goal and reasoning; `SURVEY.md` holds the
-Stage 1 survey of existing editors and the decision to start fresh.
+Since 2026-12-21 (developer) it is a smaller, standalone tool, not an
+editor: it uploads IR and NAM files to Valeton pedals (GP-50 and GP-200),
+keeps track of exactly what was uploaded and where so it can be repeated,
+and points out where the pedal no longer matches. `DESIGN.md` holds the
+current goal. `HANDOFF.md` holds the founding goal (a full editor, now
+replaced); `SURVEY.md` holds the Stage 1 survey of existing editors and
+the decision to start fresh.
 
 ## Starting a session
 
@@ -106,6 +108,10 @@ This project only:
 
 ### Writing to the pedal
 
+Patches, global settings and styles are out of scope since 2026-12-21
+(`DESIGN.md`). The rules about them below are kept as agreed, but have
+nothing to apply to unless the scope grows again.
+
 - **Writes from the app happen only after the user confirms in the app**
   (developer, HANDOFF.md).
 - **Never firmware.** **Never learn what a command does by sending it to
@@ -128,7 +134,7 @@ This project only:
   a run's cost has been measured, both limits need at least 10 points
   left; once measured, at least twice the run's cost; in the weekly
   limit's last 15%, always ask (C5).
-- **Pushing from the database** (Stage 6): when the pedal differs from
+- **Pushing from the database** (putting our record back on the pedal): when the pedal differs from
   what the database last saw, stop and ask before overwriting, unless the
   developer explicitly says to go ahead (C6).
 - **Reads:** one per patch, re-read only on a timeout or failed check, up

@@ -11,13 +11,13 @@ and points there rather than copying.
 
 ## Open questions
 
-- **Q1. Where does the app run?** Browser PWA (IndexedDB, OPFS SQLite, or
-  a user-chosen folder via the File System Access API) or desktop
-  (Electron/Tauri, plain SQLite). HANDOFF.md leans to a user-chosen folder
-  plus export. Decide after Stages 2-3. (2026-12-20.)
-- **Q2. Write rules for globals, styles and uploads.** To set with the
-  developer before any write to a pedal (CLAUDE.md, "Project rules").
-  (2026-12-20.)
+- **Q1. Where does the app run?** Browser PWA (a user-chosen folder via
+  the File System Access API) or desktop. Storage is a plain folder either
+  way. Decide after Stage 2. (2026-12-20; narrowed 2026-12-21.)
+- **Q2. Write rules for IR and SnapTone uploads**, including rename and
+  delete. To set with the developer before any write to a pedal
+  (CLAUDE.md, "Writing to the pedal"). (2026-12-20; globals and styles
+  dropped 2026-12-21.)
 - **Q3. Do the published upload protocols work on our firmware?** IR and
   SnapTone upload to the GP-200 (1.8.0) and GP-50 (1.1.0), as done by VLTN
   Tone Studio, gp200-studio and NamtoClo (SURVEY.md). Stage 2. Needs Q2
@@ -30,17 +30,28 @@ and points there rather than copying.
   says no stock message returns their data, and that the pedal stores
   uploaded bytes unchanged, so re-uploading saved bytes restores the same
   sound. GP-200 not examined. (Sibling journal Q21; 2026-12-20.)
-- **Q5. Do VLTN backups include IR/SnapTone files and global settings?**
-  Read its `app/src/main/ipc/` and `host/web/` backup code. (2026-12-20.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
-- **Q7. GP-200 user style rename command**: not in any surveyed repo;
-  capture from Valeton's editor. Low priority (DESIGN.md). (2026-12-20.)
-  A case for the capture method in "2026-12-21: Live control" below.
+- **Q10. Does a pedal report anything that identifies the physical unit**
+  (a serial number)? Data is kept per physical pedal; if there's nothing
+  to read, the user picks which pedal is connected. Stage 2 reading.
+  (2026-12-21.)
+- **Q11. Add a short code to uploaded names?** It would make different
+  contents under the same name easier to notice, but names are about 15
+  characters and it would show on the pedal. (2026-12-21.)
+- **Q12. A new project name?** "Editor" no longer fits. Not urgent.
+  (2026-12-21.)
+- **Q13. Is the SnapTone format the same on the GP-50 and GP-200, and
+  what does the GP-200 report about its IRs and SnapTones?** The firmware
+  report covers only the GP-50. Stage 2 reading. (2026-12-21.)
 
 ## Resolved
 
+- **Q5 (do VLTN backups include IR/SnapTone files and globals?) and Q7
+  (GP-200 style rename command)** (2026-12-21): closed unanswered. Q7 is
+  out of scope; Q5 mattered for choosing between editors, and that choice
+  is made.
 - **Q9. A live-control screen: build it, and when?** (2026-12-21,
   developer.) A separate project, started later, not part of this editor.
   Everything found so far, with adapters for the GP-200, is in
@@ -121,7 +132,7 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   both a month earlier, with findings the handoff didn't mention (an
   effect list not to redistribute, the IR/SnapTone firmware report).
 
-## 2026-12-20: Status (start here next session)
+## 2026-12-20: Status (superseded 2026-12-21)
 
 - **Done:** Stage 1 survey (`SURVEY.md`); decision to start fresh;
   project set up and pushed.
@@ -134,7 +145,8 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   personal `C:\Users\dpark\.claude\CLAUDE.md` (developer: "Yes, move
   them"), so they apply in every project; this repo's CLAUDE.md points
   there.
-- **Next:** Stage 2 planning. Read the published IR/SnapTone/globals
+- **Next** *(replaced by the 2026-12-21 status at the end)*: Stage 2
+  planning. Read the published IR/SnapTone/globals
   protocol code (VLTN, gp200-studio, NamtoClo, drewmerc302's `re/`) and the
   sibling journal's Q21 material, list each protocol with its source and
   confidence, and agree the write rules (Q2) before any hardware test.
@@ -186,3 +198,51 @@ repeated three times, then only the value changed. Not tried yet.
 
 **Undocumented codes are not tried on a pedal:** the existing rule (C2)
 stands. On the GP-50 a read and a write differ by one byte (0x12 / 0x11).
+
+## 2026-12-21: Smaller scope: track IR and NAM uploads
+
+**Decision** (developer): not another patch editor. The tool uploads IR
+and NAM files, keeps track of exactly what was uploaded and where, and
+detects differences where it can, with options to ignore, sync the pedal
+to our data, or resync our data with the pedal.
+
+**Why** (developer): tracking these uploads is the one problem no one has
+solved; patches already have a good backup and restore tool (the Patch
+Manager); a standalone tool that does one thing is easier for an editor
+project to reuse. "Local database" never meant a technology; flat files
+or JSON are fine.
+
+**How it fits:** a patch holds only the number of its IR or SnapTone, so
+putting each file back in its old place makes restored patches right
+again. Closest existing feature: VLTN's link from a TONE3000 download to
+one pedal location, where a new link replaces the old (`SURVEY.md`).
+
+**Where NAM conversion happens** (developer's question): in the software,
+not on the pedal.
+- GP-50: `IR_SNAPTONE_BACKUP_REPORT.md` (static analysis of firmware
+  1.1.0; nothing sent to a pedal) says the pedal never receives the .nam
+  or .wav, only a 2,696-byte SnapTone record or 2,048 bytes of IR data,
+  which it stores unchanged.
+- GP-200: gp200-studio converts NAM in the browser before upload
+  (`SURVEY.md`), which points the same way. Not checked on our pedal.
+
+So the original and the converted data can change independently (a new
+NAM version; a new converter), and both are kept, linked (developer's
+point). The developer also asked for separate data for each pedal. Record
+contents, difference table and the accepted proposals: `DESIGN.md`.
+
+**Known hazard, from the same report:** never send `12 25` (SnapTone
+read) to a GP-50. The handler is empty, and the report expects edits to
+stop reaching the sound processor until a power cycle.
+
+## 2026-12-21: Status (start here next session)
+
+- **Done:** scope reduced (entry above); `DESIGN.md`, `CLAUDE.md` and the
+  open questions updated to match. No code yet; nothing sent to a pedal.
+- **Next:** Stage 2 reading, no pedal needed: IR and SnapTone upload, name
+  reads, NAM and WAV conversion, and pedal identity, from the sibling
+  journal's Q21, the firmware report, VLTN, gp200-studio, NamtoClo and
+  drewmerc302. List each protocol with its source and confidence, then
+  draft the upload write rules (Q2) for the developer.
+- **Optional, developer:** the VLTN discussion post (#154) describes the
+  bigger idea; a short follow-up there would bring it up to date.

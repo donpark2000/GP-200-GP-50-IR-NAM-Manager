@@ -1,5 +1,9 @@
 # Valeton Pedal Editor: handoff (written 2026-12-20)
 
+> **The goal below was replaced on 2026-12-21** by a smaller one: uploading
+> IR and NAM files and keeping track of them. See `DESIGN.md`. This file is
+> kept as the record of where the project started.
+
 Read this first. It was written at the end of a long session in the
 GP-200 & GP-50 Patch Manager project, so you start with the reasoning, not
 just the files. Nothing here is built yet. This folder is empty apart from

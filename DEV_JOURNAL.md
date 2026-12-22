@@ -11,9 +11,10 @@ and points there rather than copying.
 
 ## Open questions
 
-- **Q1. Where does the app run?** Browser PWA (a user-chosen folder via
-  the File System Access API) or desktop. Storage is a plain folder either
-  way. Decide at the start of Stage 2. (2026-12-20; narrowed 2026-12-21.)
+- **Q1. Where does the app run: web app or desktop?** The developer is
+  thinking about it (2026-12-22). Arguments so far, and the storage and
+  backup questions tied to it: "2026-12-22: Under discussion" below.
+  (2026-12-20.)
 - **Q2. Write rules for IR and SnapTone uploads**, including rename and
   delete. Needed before Stage 3 (IR upload), not for tracking. To set
   with the developer before any write to a pedal
@@ -319,14 +320,49 @@ stored once and linked from separate per-pedal data. Replaces the
 2026-12-21 choice of one complete folder per pedal, with files stored
 twice (Claude's proposal). Layout: `DESIGN.md`, "Storage layout".
 
+## 2026-12-22: Under discussion: web or desktop, hidden storage
+
+Nothing in this entry is decided, except where marked.
+
+**Developer's view:**
+- Users shouldn't see or handle the underlying files. That files are used
+  is an implementation detail that could change. No need to go to great
+  lengths to hide them; somewhere like `AppData\Local` would do.
+- A web app's advantages: no install, automatic updates, works on any
+  system. A desktop app means ruling out Linux and Mac, or building and
+  releasing several versions, which the developer has "no interest in
+  doing". **Thinking it over.**
+- Keeping links between pedals and files sound (referential integrity) is
+  a good thing.
+
+**Claude's suggestions, awaiting an answer:**
+- **Web app**, if its data can be made safe. The browser's private storage
+  is hidden from users and does the job of `AppData`. Works in Chrome and
+  Edge, not Safari. (Claude first leaned to desktop because of `AppData`,
+  then agreed the developer's reasons outweigh that.)
+- **The weakness is data loss**: clearing the site's data wipes it. Three
+  protections: ask the browser for persistent storage (doesn't stop a
+  manual clear); Back up and Restore with a single file, in the first
+  version; a backup file chosen once and updated by the app after each
+  change (Chrome/Edge; may ask for permission again). Try the third in a
+  small trial before committing to a web app.
+- **Refuse to delete** a NAM or IR that a pedal's record still uses; the
+  user changes the pedal's record first. (Replaces "refused, or says which
+  pedals use it" in `DESIGN.md`, "Storage layout".)
+- **Checks:** every link leads to a file, each time the app opens; every
+  file matches its checksum, on backup and restore.
+- Only one part of the code knows how the data is stored.
+
 ## 2026-12-22: Status (start here next session)
 
 - **Done:** plan revised (entry above; `DESIGN.md`). No code yet; nothing
   sent to a pedal.
+- **First:** continue "Under discussion" (entry above) with the developer:
+  web or desktop, and the suggestions awaiting an answer. Record what is
+  decided in `DESIGN.md`. The reading below doesn't depend on it.
 - **Next:** Stage 2, tracking. First the reading, no pedal needed: how to
   read IR and SnapTone names on both pedals (Q13, Q14) and whether a pedal
   identifies itself (Q10), from the sibling journal's Q21, the firmware
-  report, gp200-studio, VLTN and drewmerc302. Then decide where the tool
-  runs (Q1) with the developer.
+  report, gp200-studio, VLTN and drewmerc302.
 - **Optional, developer:** the VLTN discussion post (#154) describes the
   bigger idea; a short follow-up there would bring it up to date.

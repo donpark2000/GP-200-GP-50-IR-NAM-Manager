@@ -47,6 +47,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-22 | **Back up and Restore use a single zip** of the whole folder. | Claude's proposal, accepted |
 | 2026-12-22 | **A file that a pedal's record still uses can't be deleted**; the user changes the record first. | Claude's proposal, accepted |
 | 2026-12-22 | **Checks:** every link leads to a file, each time the app opens; every file matches its checksum, on backup and restore. | Claude's proposal, accepted |
+| 2026-12-22 | **Backups are automatic**, to a second folder the user chooses, with a "Back up now" button. See "Backups". | Developer (automatic, not in the data folder); details Claude's proposal, accepted |
 
 ## What is recorded
 
@@ -89,6 +90,23 @@ pedals/
   no records; the user picks the folder again.
 - If storage ever moves to a database such as SQLite: one table with a
   pedal column, not a table per pedal.
+
+## Backups
+
+Each backup is one zip of the whole data folder.
+
+1. **The backup folder is chosen once**, after the first files are
+   recorded. The app suggests another drive or a synced folder. The user
+   can skip it; the app then shows "No backup folder chosen", visible but
+   quiet.
+2. **Automatic from then on:** when the app opens, it makes a new zip if
+   anything changed since the last one. "Back up now" does it at any time.
+   Changes from the latest session wait until one of those.
+3. **The last five are kept**, with dates in their names.
+4. **A failed backup is reported** (drive unplugged, permission lapsed),
+   with the date of the last good one.
+5. **The data folder is refused** as the backup folder, and so is any
+   folder inside it.
 
 ## Detecting changes
 

@@ -417,12 +417,24 @@ belongs to and how to back it up.
 **The trial, before building on this** (Q16): a small throwaway page.
 Checks: the folder is remembered after a browser restart; how often
 permission is asked for; everything comes back after clearing browser
-data; whether a Documents folder synced by OneDrive causes trouble.
+data; whether a Documents folder synced by OneDrive causes trouble. Also,
+since backups need a second folder: whether two folders mean two
+permission requests, and what the app sees when the backup drive is
+unplugged.
+
+**Automatic backups** (developer's question: should the zip be automatic?
+Not in the data folder; maybe in home?). Automatic, because a backup that
+relies on remembering is usually missing when needed. Not home: normally
+the same disk as Documents, so no help if the disk fails; not covered by
+OneDrive; and the user would have to find it and make a folder there. A
+second folder has to be chosen anyway, so the app suggests a safer place.
+Five zips are kept so that a mistake in the newest leaves older good
+ones. Space not measured. Decided: `DESIGN.md`, "Backups".
 
 ## 2026-12-22: Status (start here next session)
 
-- **Done:** web app and folder storage decided (entry above;
-  `DESIGN.md`). No code yet; nothing sent to a pedal.
+- **Done:** web app, folder storage and automatic backups decided (entry
+  above; `DESIGN.md`). No code yet; nothing sent to a pedal.
 - **Next, in either order:**
   - The folder trial (Q16), before any app code relies on it.
   - Stage 2 reading, no pedal needed: how to read IR and SnapTone names on

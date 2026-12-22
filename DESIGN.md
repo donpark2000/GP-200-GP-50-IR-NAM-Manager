@@ -42,6 +42,11 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-22 | **Save only the originals** (NAM and IR files), not the converted SnapTone or IR data: like keeping source code, not compiled files. Note which software and version did the conversion. | Developer; noting the version is Claude's proposal, accepted |
 | 2026-12-22 | **Build order:** tracking first, with files loaded by Valeton's software; then IR upload from our tool; then NAM upload with our own converter, if still wanted. | Claude's proposal, accepted |
 | 2026-12-22 | **Each NAM and IR is stored once**, in a library shared by all pedals; each pedal has its own file saying what is in which place. See "Storage layout". | Developer; layout details Claude's proposal, accepted |
+| 2026-12-22 | **A web app**, for Chrome and Edge. No install, automatic updates, any system, no separate builds. Reopened if the folder trial goes badly (journal, "Web app, with its data in a folder"). | Developer |
+| 2026-12-22 | **The data is plain files in a real folder** the user chooses once; the app suggests `Documents\Valeton Tracker` (placeholder name, journal Q12). Not the browser's private storage, not hidden, not a database. Reopened if the folder trial goes badly. | Claude's proposal, accepted; Documents confirmed by the developer |
+| 2026-12-22 | **Back up and Restore use a single zip** of the whole folder. | Claude's proposal, accepted |
+| 2026-12-22 | **A file that a pedal's record still uses can't be deleted**; the user changes the record first. | Claude's proposal, accepted |
+| 2026-12-22 | **Checks:** every link leads to a file, each time the app opens; every file matches its checksum, on backup and restore. | Claude's proposal, accepted |
 
 ## What is recorded
 
@@ -56,6 +61,8 @@ Users see NAM and IR files, as in Valeton's own manual; the converted form
 is never shown as a file.
 
 ## Storage layout
+
+Inside the folder the user chose:
 
 ```
 library/
@@ -77,7 +84,9 @@ pedals/
 - **Backup is the whole folder**: a pedal file alone can't restore a
   pedal.
 - **Deleting a library file** first checks every pedal file, and is
-  refused, or says which pedals use it.
+  refused while any pedal's record uses it.
+- **The browser keeps only which folder to use.** Clearing its data loses
+  no records; the user picks the folder again.
 - If storage ever moves to a database such as SQLite: one table with a
   pedal column, not a table per pedal.
 
@@ -101,9 +110,8 @@ same name.
 
 ## Not decided
 
-- **Where it runs**: browser PWA (a user-chosen folder through the File
-  System Access API, Chrome/Edge only) or a desktop app. Decide at
-  the start of Stage 2; the plain-folder storage works with either.
+- **Where the web app is hosted**, and whether anything is loaded from or
+  sent to other sites (journal Q15).
 - **Language and build**: the sibling project is plain JavaScript ES
   modules with no build step; not yet decided here.
 - **Write rules for uploads** (journal Q2): needed before Stage 3.

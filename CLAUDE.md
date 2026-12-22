@@ -15,8 +15,8 @@ the decision to start fresh.
 Do this at the start of every session, before anything else, without
 being asked (the developer's first message may just be "start"):
 
-1. Load the `software-project-standards` skill (once a web UI is chosen,
-   also read its `WEB-UI.md`).
+1. Load the `software-project-standards` skill and read its `WEB-UI.md`
+   (a web app was chosen on 2026-12-22).
 2. Read `DESIGN.md` (decisions). In `DEV_JOURNAL.md` (reasoning, findings),
    read the "Open questions" section and the **latest "Status (start here
    next session)" entry**; the journal gets long, so read older entries
@@ -91,9 +91,9 @@ This project only:
   global settings, IRs, SnapTones (B5).
 - **Tools and languages:** whatever suits the job, as long as they're
   free and their licences are compatible with GPL-3.0 (developer,
-  2026-12-20, B7). Where the app runs is not decided (`DESIGN.md`).
-  Whether anything is loaded from or sent to other sites is decided with
-  the platform (B6).
+  2026-12-20, B7). It is a web app (`DESIGN.md`).
+  Whether anything is loaded from or sent to other sites is still to be
+  decided (B6; journal Q15).
 - **Shared GitHub Pages host**, if the app is hosted there: no manifest
   `id`, its own cache and storage-key prefix, deletes only its own
   caches, a test that fails on a manifest `id` (developer, 2026-12-14;

@@ -11,10 +11,6 @@ and points there rather than copying.
 
 ## Open questions
 
-- **Q1. Where does the app run: web app or desktop?** The developer is
-  thinking about it (2026-12-22). Arguments so far, and the storage and
-  backup questions tied to it: "2026-12-22: Under discussion" below.
-  (2026-12-20.)
 - **Q2. Write rules for IR and SnapTone uploads**, including rename and
   delete. Needed before Stage 3 (IR upload), not for tracking. To set
   with the developer before any write to a pedal
@@ -52,9 +48,20 @@ and points there rather than copying.
   Valeton's software loads it?** Names are cut to about 15 characters.
   Matching a pedal's names to our files depends on it. Stage 2.
   (2026-12-22.)
+- **Q15. Where is the web app hosted, and may it load from or send to
+  other sites?** The second half was to be decided with the platform
+  (CLAUDE.md, B6). All GitHub Pages projects under one account share one
+  site's browser storage. (2026-12-22.)
+- **Q16. Does the chosen-folder storage work well enough in practice?**
+  To be settled by the small trial (2026-12-22 entry, "Web app, with its
+  data in a folder"). (2026-12-22.)
 
 ## Resolved
 
+- **Q1. Where does the app run: web app or desktop?** A web app, for
+  Chrome and Edge, with its data in a folder the user chooses (developer,
+  2026-12-22). Reasoning: "Web app, with its data in a folder" below.
+  Reopened if the trial (Q16) goes badly.
 - **Q5 (do VLTN backups include IR/SnapTone files and globals?) and Q7
   (GP-200 style rename command)** (2026-12-21): closed unanswered. Q7 is
   out of scope; Q5 mattered for choosing between editors, and that choice
@@ -322,7 +329,7 @@ twice (Claude's proposal). Layout: `DESIGN.md`, "Storage layout".
 
 ## 2026-12-22: Under discussion: web or desktop, hidden storage
 
-Nothing in this entry is decided, except where marked.
+Settled later the same day: see "Web app, with its data in a folder".
 
 **Developer's view:**
 - Users shouldn't see or handle the underlying files. That files are used
@@ -353,7 +360,7 @@ Nothing in this entry is decided, except where marked.
   file matches its checksum, on backup and restore.
 - Only one part of the code knows how the data is stored.
 
-## 2026-12-22: Status (start here next session)
+## 2026-12-22: Status (superseded the same day)
 
 - **Done:** plan revised (entry above; `DESIGN.md`). No code yet; nothing
   sent to a pedal.
@@ -364,5 +371,65 @@ Nothing in this entry is decided, except where marked.
   read IR and SnapTone names on both pedals (Q13, Q14) and whether a pedal
   identifies itself (Q10), from the sibling journal's Q21, the firmware
   report, gp200-studio, VLTN and drewmerc302.
+- **Optional, developer:** the VLTN discussion post (#154) describes the
+  bigger idea; a short follow-up there would bring it up to date.
+
+## 2026-12-22: Web app, with its data in a folder
+
+**The worry** (developer): a seemingly unrelated action on a different
+website could delete our data.
+
+**What Claude knows about browsers** (general knowledge; nothing tested or
+looked up):
+- Another website can't delete our data. Clearing browsing data can: the
+  "cookies and other site data" option covers every site at once. So can
+  clearing another project on the same GitHub Pages account (one shared
+  site), or the browser itself when disk space is low. Asking for
+  persistent storage prevents only the last.
+- A web app can keep its data in a real folder the user chooses
+  (Chrome/Edge). Clearing browser data then loses only the memory of which
+  folder it was.
+- Chrome blocks `AppData` and the home folder itself, but not an ordinary
+  folder inside home. The folder window can be opened at Documents, but
+  not at home.
+
+**Options weighed:** private storage alone (unsafe); private storage plus
+an automatic backup file (two copies to keep in step); a real folder as
+the only copy (chosen); a helper program (an install and a build per
+system, so no better than desktop).
+
+**Hiding the folder:** the developer raised a dot folder in the home
+folder, where few users look. A web app can't create one silently: the
+user would have to find home and make it. The developer: no point hiding
+what people must select to start, and a hidden attribute would look as if
+nothing had happened. Documents it is.
+
+**A database or binary format** (developer's question): no. It can be
+deleted as easily; damage could take everything at once; browser databases
+are built for private storage, so a save would generally rewrite the whole
+file; and plain originals stay usable with Valeton's software if our tool
+is gone.
+
+**Decided:** five rows in `DESIGN.md`, "Decisions". Proposed by Claude,
+not yet answered: a short `README.txt` in the folder saying which app it
+belongs to and how to back it up.
+
+**The trial, before building on this** (Q16): a small throwaway page.
+Checks: the folder is remembered after a browser restart; how often
+permission is asked for; everything comes back after clearing browser
+data; whether a Documents folder synced by OneDrive causes trouble.
+
+## 2026-12-22: Status (start here next session)
+
+- **Done:** web app and folder storage decided (entry above;
+  `DESIGN.md`). No code yet; nothing sent to a pedal.
+- **Next, in either order:**
+  - The folder trial (Q16), before any app code relies on it.
+  - Stage 2 reading, no pedal needed: how to read IR and SnapTone names on
+    both pedals (Q13, Q14) and whether a pedal identifies itself (Q10),
+    from the sibling journal's Q21, the firmware report, gp200-studio,
+    VLTN and drewmerc302.
+- **To decide with the developer:** hosting and other sites (Q15); the
+  `README.txt`.
 - **Optional, developer:** the VLTN discussion post (#154) describes the
   bigger idea; a short follow-up there would bring it up to date.

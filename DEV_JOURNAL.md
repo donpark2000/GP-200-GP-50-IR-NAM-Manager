@@ -533,23 +533,20 @@ the files themselves). Everything the design needs passed.
   (Q17). The page had hidden the paths by then.
 
 **Purge** (developer's OK, 2026-12-23): `Documents\Valeton trial` and
-`OneDrive\Valeton trial backups` sent to the Recycle Bin. The developer
-had removed the first run's folders. `2026-12-22_folder-trial` in the
-testing folder is approved too, waiting for the trial to be stopped.
+`OneDrive\Valeton trial backups`, and `2026-12-22_folder-trial` in the
+testing folder (page, logs, Edge profiles), sent to the Recycle Bin. The
+developer had removed the first run's folders.
 
 ## 2026-12-23: Status (start here next session)
 
 - **Done:** web app, folder storage, automatic backups and how folders are
-  found again decided (`DESIGN.md`); folder trial passed. No code yet; nothing sent to a pedal.
-- **Next:**
-  - The folder trial: passed (2026-12-23, entry above), so the web app
-    and folder decisions stand. Left: recycle
-    `2026-12-22_folder-trial` in the testing folder (approved) once the
-    trial is stopped. Test a missing backup drive with the real feature.
-  - Stage 2 reading, no pedal needed: how to read IR and SnapTone names on
-    both pedals (Q13, Q14) and whether a pedal identifies itself (Q10),
-    from the sibling journal's Q21, the firmware report, gp200-studio,
-    VLTN and drewmerc302.
+  found again decided (`DESIGN.md`); folder trial passed in Edge and its
+  files purged. No code yet; nothing sent to a pedal.
+- **Next:** Stage 2 reading, no pedal needed: how to read IR and SnapTone
+  names on both pedals (Q13, Q14) and whether a pedal identifies itself
+  (Q10), from the sibling journal's Q21, the firmware report,
+  gp200-studio, VLTN and drewmerc302.
+- **Later:** test a missing backup drive when backups are built.
 - **To decide with the developer:** hosting and other sites (Q15); the
   `README.txt`.
 - **Optional, developer:** the VLTN discussion post (#154) describes the

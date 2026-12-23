@@ -52,6 +52,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-23 | **Hosted on GitHub Pages** (`donpark2000.github.io`), like the Patch Manager. The shared-host rules in `CLAUDE.md` (B8) apply. | Developer |
 | 2026-12-23 | **Installable as a PWA**; installing is optional, and it also runs in a browser tab. | Developer |
 | 2026-12-23 | **A short `README.txt` in the data folder**: which app it belongs to and how to back it up. | Claude's proposal, accepted |
+| 2026-12-23 | **The file's name and the name on the pedal are two separate pieces of data**, both kept. If our tool ever renames on the pedal, only the second changes. A rename made in Valeton's software shows as a mismatch. | Developer |
 
 ## What is recorded
 

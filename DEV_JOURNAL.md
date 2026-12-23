@@ -38,6 +38,17 @@ and points there rather than copying.
   repo, so it goes public before hosting. All
   Pages projects under one account share one site's browser storage.
   (2026-12-22; narrowed 2026-12-23.)
+- **Q19. Why was the GP-200's current patch silent after the name check?**
+  Developer, 2026-12-23: the patch open at the time made no sound; every
+  other patch was normal, and so was that one after switching away and back.
+  So the stored patch is fine and only its live state was wrong. When it
+  went silent isn't known: between the first read and the end came three
+  reads by our page and the loads by Valeton's software. Suspects, none
+  proven: Valeton's software loading an IR or SnapTone; our reads; the
+  "enter editor mode" message our page sends on connecting (the Patch
+  Manager sends it too, and its notes say reads work without it). No mention
+  of this found in the Patch Manager's notes or VLTN's changelog. To test
+  before the tracking app reads a GP-200. (2026-12-23.)
 
 ## Resolved
 
@@ -741,7 +752,7 @@ each. The page wasn't reloaded in between.
 | 1 | Every place answers | Pass: 100 and 30 places, in all 6 reads, no re-reads |
 | 2 | Second read the same | Pass: 0 changes on both |
 | 3 | Matches Valeton's software | Pass for empty and names (nothing was loaded; Valeton Suite also says "Empty 3"). The page wrongly called the GP-50's 30 empty SnapTones "not as expected"; fixed |
-| 4 | Pedals play normally afterwards | **Not confirmed yet** by the developer |
+| 4 | Pedals play normally afterwards | GP-50: pass. GP-200: **open**, the patch in use was silent until patches were switched (Q19) |
 | 5 | Exactly the loaded places change | Pass: 2 of 100 and 2 of 30 |
 | 6 | Names are what the pedal and software show | Developer: "saw what was expected"; exact names in Valeton's software not noted |
 
@@ -781,14 +792,20 @@ what happens after a rename or delete.
 
 ## 2026-12-23: Status (start here next session)
 
-- **Done:** the name check passed on both pedals (entry above), except that
-  the developer hasn't yet said both play normally. Tracking can rest on
-  names and loaded/empty flags.
-- **To decide with the developer, before the tracking screens:** the three
-  proposals in "Stage 2 reading"; the app's language and build (the check
-  page is plain JavaScript modules, no build); other sites (Q15); the name
-  shown in the app (Q12).
-- **Next:** those decisions, then the tracking app for the GP-50.
+- **Done:** the name check (entry above). Tracking can rest on names and
+  loaded/empty flags. One thing open: the GP-200's silent patch (Q19).
+- **Decided 2026-12-23 (developer):** file name and name on the pedal are
+  separate data; a rename made in Valeton's software shows as a mismatch
+  (`DESIGN.md`).
+- **To decide with the developer, before the tracking screens:** two pedals
+  of one model (the developer doubts a "which pedal?" question can be
+  answered, and suggests the comparison covers it; Claude's refined
+  proposal: use the record that matches best, and show its name); recording
+  a load made with Valeton's software by comparing before and after; the
+  same-name warning; the app's language and build; other sites (Q15); the
+  name shown in the app (Q12).
+- **Next:** the Q19 test on the GP-200, those decisions, then the tracking
+  app for the GP-50.
 - **Both pedals still hold the test files** (places above): handy for the
   next hardware test.
 - **To purge once the developer agrees:**

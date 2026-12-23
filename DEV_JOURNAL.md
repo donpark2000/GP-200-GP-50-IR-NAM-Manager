@@ -468,14 +468,36 @@ folder was reported with the last good date. The zip opens in Python and
 Windows. **Not covered by that:** folder windows, permissions, restarts,
 clearing data, OneDrive, a removed drive. Those are the trial.
 
+**First run** (developer, 2026-12-22, Edge 160; from `trial.log` and the
+folders themselves). Partial: the log shows one page opening and no
+restart, so criteria 2-4 are untested.
+- **1, choosing and writing: works, but not as planned.** Both folders
+  ended up in OneDrive (`OneDrive\Documents\Test1` and `Test1_backups`).
+  Edge asked permission for each. 40 files (11 MB) took 4.2 s to write;
+  backups took 0.7-0.8 s.
+- **2 restart, 3 every visit, 4 clearing data:** not tested.
+- **5, missing drive:** not tested. No backup folder other than
+  `Test1_backups` was chosen, and both "Back up now" presses worked.
+- **6, data folder in OneDrive: passed.** 7 changes and every check
+  passed. Checked separately on disk: 40 of 40 files match, and all three
+  zips are sound with 40 of 40 matching files.
+- **Finding: two Documents folders.** The developer took the data folder
+  to be in home's Documents; it is in OneDrive's. Windows' own Documents
+  setting still points to home. The browser tells an app only the
+  folder's name, not its path, so our app can't show which one it is.
+- **Unexplained:** four folder choices ended as "aborted" (17:49-17:57),
+  the last around when an empty `OneDrive\Valeton Trial Data` was made.
+  Edge reports a cancelled window and a refused permission in much the
+  same way. Developer to be asked.
+
 ## 2026-12-22: Status (start here next session)
 
 - **Done:** web app, folder storage and automatic backups decided (entry
   above; `DESIGN.md`). No code yet; nothing sent to a pedal.
 - **Next, in either order:**
-  - The folder trial (Q16), before any app code relies on it: built,
-    waiting for the developer to run it (entry above). Results are in its
-    `trial.log`.
+  - The folder trial (Q16), before any app code relies on it: first
+    run done, restart, clearing data and a missing drive still to test
+    (entry above).
   - Stage 2 reading, no pedal needed: how to read IR and SnapTone names on
     both pedals (Q13, Q14) and whether a pedal identifies itself (Q10),
     from the sibling journal's Q21, the firmware report, gp200-studio,

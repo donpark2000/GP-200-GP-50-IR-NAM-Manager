@@ -1,6 +1,5 @@
-// Fake pedals for the tests and for check.html?fake. They answer in the
-// published layouts; the GP-200's is also checked against a real captured
-// reply in tests/gp200-names.test.js.
+// Fake pedals for the tests and for check.html?fake. tests/real-replies.test.js
+// checks that they answer byte for byte like our own two pedals did.
 
 import * as gp50 from "../core/gp50-names.js";
 import * as gp200 from "../core/gp200-names.js";
@@ -32,7 +31,7 @@ export class FakeGp50 extends FakePedal {
   constructor() {
     super();
     this.irs = Array.from({ length: 20 }, (_, i) => ({ flag: 1, name: `User IR ${i + 1}` }));
-    this.snapTones = Array.from({ length: 80 }, (_, i) => ({ flag: 1, name: i < 50 ? `Factory ${i + 1}` : "Empty" }));
+    this.snapTones = Array.from({ length: 80 }, (_, i) => ({ flag: 1, name: i < 50 ? `Factory ${i + 1}` : `Empty ${i - 49}` }));
   }
 
   load(kind, number, name) { this[kind === "ir" ? "irs" : "snapTones"][number - 1] = { flag: 0, name }; }
@@ -66,8 +65,10 @@ export class FakeGp200 extends FakePedal {
     if (type === 0x2001) return [gp200.buildMessage(0x12, gp200.buildRecord(type, [1, 0, this.type, 0]))];
     const i = u16(content, 4);
     const p = (type === 0x1009 ? this.irs : this.snapTones)[i];
+    const name = nameField(p.name);
+    if (type === 0x1009 && p.flag === 1) name.splice(12, 4, 0xd0, 0xa3, 0x3d, 0x80); // leftovers our pedal sends after "User IR"
     const sum = [0, 8, 16, 24].map((s) => (p.sum >>> s) & 0xff);
-    return [gp200.buildMessage(0x12, gp200.buildRecord(type, [i, 0, p.flag, 0, ...sum, ...nameField(p.name)]))];
+    return [gp200.buildMessage(0x12, gp200.buildRecord(type, [i, 0, p.flag, 0, ...sum, ...name]))];
   }
 }
 

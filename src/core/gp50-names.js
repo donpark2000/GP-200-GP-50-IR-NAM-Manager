@@ -98,7 +98,8 @@ function stateOf(kind, i, flag, name) {
   if (flag === 0) return "loaded";
   if (flag !== 1) return "unexpected";
   if (kind === "snapTone" && i < FIRST_USER_SNAPTONE) return "factory";
-  return name === (kind === "ir" ? `User IR ${i + 1}` : "Empty") ? "empty" : "unexpected";
+  // As our pedal names them (firmware 1.1.0, 2026-12-23): SnapTone 51 is "Empty 1".
+  return name === (kind === "ir" ? `User IR ${i + 1}` : `Empty ${i + 1 - FIRST_USER_SNAPTONE}`) ? "empty" : "unexpected";
 }
 
 /** The firmware version from the settings reply, or null: [a, b, u16 length, value] records, (1,1) holds it. */

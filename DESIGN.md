@@ -132,8 +132,8 @@ Each backup is one zip of the whole data folder.
 
 ## Detecting changes
 
-The pedals report only names and which places are filled (both read by
-other projects, not yet by us; journal, 2026-12-23). So the tool can say "name matches", never "verified".
+The pedals report only names and which places are filled (read from both
+of our pedals, 2026-12-23; journal, "Name check results"). So the tool can say "name matches", never "verified".
 
 | Pedal compared with our record | Meaning | Options |
 |---|---|---|
@@ -159,7 +159,7 @@ same name.
   nothing usable that identifies the unit. Proposed: the user picks when
   there are two of one model (journal, 2026-12-23).
 - **A short code in uploaded names**, to make a same-name replacement
-  easier to notice. Names are 10 characters on the GP-50 and 15 or 16 on
+  easier to notice. Names are 10 characters on the GP-50 and 15 on
   the GP-200, and it would show on the pedal. Raised by Claude, not decided (journal Q11).
 - **The name shown in the app** (journal Q12). The repo is
   `GP-200-GP-50-IR-NAM-Manager` since 2026-12-23 (developer).

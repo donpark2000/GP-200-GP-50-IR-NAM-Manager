@@ -20,29 +20,17 @@ and points there rather than copying.
   SnapTone upload to the GP-200 (1.8.0) and GP-50 (1.1.0), as done by VLTN
   Tone Studio, gp200-studio and NamtoClo (SURVEY.md). Stages 3-4. Needs
   Q2 first. (2026-12-20.)
-- **Q4. Can the pedal report anything about an IR or SnapTone besides its
-  name** (size, checksum)? *Almost certainly not.* GP-50: names and a
-  filled/not flag only (firmware report). GP-200: the reply has a field
-  where the upload carries a checksum, but it reads 0 in the one real
-  reply found, for a loaded IR (2026-12-23 entry). Closes when our own
-  GP-200 is read (Q18). (2026-12-20.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
 - **Q11. Add a short code to uploaded names?** It would make different
   contents under the same name easier to notice, but names are short (10
-  characters on the GP-50, 15 or 16 on the GP-200) and it would show on
+  characters on the GP-50, 15 as read from the GP-200) and it would show on
   the pedal. (2026-12-21.)
 - **Q12. A new project name?** The repo is renamed
   `GP-200-GP-50-IR-NAM-Manager` (developer, 2026-12-23). Still open: the
   name shown in the app, and the default folder names (`Valeton Tracker`
   is a placeholder). (2026-12-21.)
-- **Q14. How does the name on the pedal follow from the file name when
-  Valeton's software loads it?** Found by reading (2026-12-23 entry), not
-  checked on our pedals: GP-50 SnapTones keep letters and digits only, cut
-  to 10; GP-50 IRs keep spaces and punctuation, cut to 10; the GP-200
-  keeps spaces and punctuation, cut to 16 when sent. Closes with Q18.
-  (2026-12-22.)
 - **Q15. May the web app load from or send to other sites?** Hosting is
   decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
   The repo stays private during development, with the app run locally
@@ -50,12 +38,19 @@ and points there rather than copying.
   repo, so it goes public before hosting. All
   Pages projects under one account share one site's browser storage.
   (2026-12-22; narrowed 2026-12-23.)
-- **Q18. Do our pedals answer the name reads as published?** Read-only
-  check on both, then again after loading a file with Valeton's software:
-  filled/empty flags, name rules (Q14), the GP-200's checksum field (Q4).
-  Needs the pedals connected. (2026-12-23.)
 
 ## Resolved
+
+- **Q4. Can the pedal report anything about an IR or SnapTone besides its
+  name?** No, only loaded or not. The GP-200's checksum field read 0 for a
+  loaded IR and a loaded SnapTone on our own pedal ("Name check results",
+  2026-12-23).
+- **Q14. How does the pedal's name follow from the file name?** Seen for
+  one IR and one NAM on each pedal; the table is in "Name check results"
+  (2026-12-23). Other characters and shorter names not tried.
+- **Q18. Do our pedals answer the name reads as published?** Yes, with two
+  corrections: how the GP-50 names empty SnapTones, and that its NAM names
+  keep spaces ("Name check results", 2026-12-23).
 
 - **Q10. Does a pedal report anything that identifies the physical unit?**
   Nothing usable found: the model only. The USB serial looks like a fixed
@@ -717,7 +712,7 @@ uses fake pedals), code in `src/`, tests run by `npm test`.
 - The comparison with the last read is lost when the page is reloaded, so
   part 2 must be done without reloading.
 
-## 2026-12-23: Status (start here next session)
+## 2026-12-23: Status (superseded after the name check)
 
 - **Done:** the name check page, tried with fake pedals only (entry above).
   The PC folder rename is finished. Nothing sent to a pedal yet.
@@ -729,6 +724,77 @@ uses fake pedals), code in `src/`, tests run by `npm test`.
 - **To decide with the developer, before the tracking screens:** the three
   proposals in "Stage 2 reading"; the app's language and build; other sites
   (Q15); the name shown in the app (Q12).
+- **Later:** test a missing backup drive when backups are built.
+- **VLTN discussion post (#154):** no follow-up; the developer will say if
+  a reply comes. Don't bring it up (developer, 2026-12-23).
+
+## 2026-12-23: Name check results
+
+Run by the developer in Edge 160, on the GP-50 (1.1.0, read from the pedal)
+and the GP-200 (1.8.0, not read). Two reads of each pedal with nothing
+loaded, then an IR `T-1 Lead_Cab M1965.wav` and a NAM `T-1 Lead_Amp
+M1965.nam` loaded on each with Valeton's software, then one more read of
+each. The page wasn't reloaded in between.
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Every place answers | Pass: 100 and 30 places, in all 6 reads, no re-reads |
+| 2 | Second read the same | Pass: 0 changes on both |
+| 3 | Matches Valeton's software | Pass for empty and names (nothing was loaded; Valeton Suite also says "Empty 3"). The page wrongly called the GP-50's 30 empty SnapTones "not as expected"; fixed |
+| 4 | Pedals play normally afterwards | **Not confirmed yet** by the developer |
+| 5 | Exactly the loaded places change | Pass: 2 of 100 and 2 of 30 |
+| 6 | Names are what the pedal and software show | Developer: "saw what was expected"; exact names in Valeton's software not noted |
+
+**Where they landed:** GP-50 User IR 3 and SnapTone 53 (Valeton Suite's
+"Empty 3"); GP-200 User IR 1 and SnapTone 3. The GP-200's software doesn't
+number the IR places (developer), so the user can't easily say where a file
+went: a reason for proposal 2, comparing before and after.
+
+**Names read:**
+
+| Pedal | IR | NAM |
+|---|---|---|
+| GP-50 | `T-1 Lead_C` (first 10, all kept) | `T1 LeadAmp` (`-` and `_` dropped, **space kept**, then first 10) |
+| GP-200 | `T-1 Lead_Cab M1` (first **15**) | `T-1 Lead_Amp M1` (first **15**) |
+
+The NAM's name comes from the file name, not from the name stored inside it
+(`HK40D Lead DCO M1965`).
+
+**Corrections to the reading notes:** the GP-50's empty SnapTones are
+"Empty 1" to "Empty 30", not "Empty"; its NAM names keep spaces, so the four
+EVH files would be `PNPTFR EVH` there, still all the same; the GP-200 reads
+back 15 characters, whatever is sent.
+
+**Checksum field:** 0 for every GP-200 place, loaded or empty. Different
+contents under the same name can't be detected.
+
+**Also seen:** empty GP-200 IRs carry four leftover bytes after the name's
+end, the same in all 59 replies; reading stops at the end mark, so they
+don't show. Times: 0.3 s for the GP-50, 2.1 s for the GP-200 (mostly our own
+pauses and one request per place).
+
+**Kept:** the last read of each pedal is `tests/fixtures/real-replies.json`;
+the fakes now give the same bytes (`tests/real-replies.test.js`).
+
+**Doesn't prove:** other firmware versions, other characters in names, or
+what happens after a rename or delete.
+
+## 2026-12-23: Status (start here next session)
+
+- **Done:** the name check passed on both pedals (entry above), except that
+  the developer hasn't yet said both play normally. Tracking can rest on
+  names and loaded/empty flags.
+- **To decide with the developer, before the tracking screens:** the three
+  proposals in "Stage 2 reading"; the app's language and build (the check
+  page is plain JavaScript modules, no build); other sites (Q15); the name
+  shown in the app (Q12).
+- **Next:** those decisions, then the tracking app for the GP-50.
+- **Both pedals still hold the test files** (places above): handy for the
+  next hardware test.
+- **To purge once the developer agrees:**
+  `GP-200-GP-50-IR-NAM-Manager-testing\2026-12-23_name-check`.
+- **During development** the repo stays private and the app runs locally
+  (developer).
 - **Later:** test a missing backup drive when backups are built.
 - **VLTN discussion post (#154):** no follow-up; the developer will say if
   a reply comes. Don't bring it up (developer, 2026-12-23).

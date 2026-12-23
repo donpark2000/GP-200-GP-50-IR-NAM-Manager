@@ -40,7 +40,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-21 | **The core is separate from the screens**, so another project can reuse it. | Claude's proposal, accepted |
 | 2026-12-21 | ~~**Reuse a published NAM converter** (GPL-3.0-compatible, with credit).~~ Dropped 2026-12-22: VLTN's and NamtoClo's are rebuilt from Valeton's code, so their licence labels may not be enough (journal, 2026-12-22). | Claude's proposal, withdrawn |
 | 2026-12-22 | **Save only the originals** (NAM and IR files), not the converted SnapTone or IR data: like keeping source code, not compiled files. Note which software and version did the conversion. | Developer; noting the version is Claude's proposal, accepted |
-| 2026-12-22 | **Build order:** tracking first, with files loaded by Valeton's software; then IR upload from our tool; then NAM upload with our own converter, if still wanted. | Claude's proposal, accepted |
+| 2026-12-22 | ~~**Build order:** tracking first, with files loaded by Valeton's software; then IR upload; then NAM upload.~~ Replaced 2026-12-23. | Claude's proposal, accepted |
 | 2026-12-22 | **Each NAM and IR is stored once**, in a library shared by all pedals; each pedal has its own file saying what is in which place. See "Storage layout". | Developer; layout details Claude's proposal, accepted |
 | 2026-12-22 | **A web app**, for Chrome and Edge. No install, automatic updates, any system, no separate builds. Folder trial passed in Edge, 2026-12-23 (journal, "Folder trial"). | Developer |
 | 2026-12-22 | **The data is plain files in a real folder** the user chooses once; the app suggests `Documents\Valeton Tracker` (placeholder name, journal Q12). Not the browser's private storage, not hidden, not a database. Folder trial passed in Edge, 2026-12-23. | Claude's proposal, accepted; Documents confirmed by the developer |
@@ -53,6 +53,8 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-23 | **Installable as a PWA**; installing is optional, and it also runs in a browser tab. | Developer |
 | 2026-12-23 | **A short `README.txt` in the data folder**: which app it belongs to and how to back it up. | Claude's proposal, accepted |
 | 2026-12-23 | **The file's name and the name on the pedal are two separate pieces of data**, both kept. If our tool ever renames on the pedal, only the second changes. A rename made in Valeton's software shows as a mismatch. | Developer |
+| 2026-12-23 | **Uploads proven first**, then one app that uploads and tracks. Tested the same day; see the stage plan. | Developer |
+| 2026-12-23 | *Awaiting review:* gp200-studio's NAM converter; the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
 ## What is recorded
 
@@ -143,22 +145,15 @@ of our pedals, 2026-12-23; journal, "Name check results"). So the tool can say "
 | Empty, but we have a record | Deleted or reset | Ignore, put ours back, or mark it empty |
 | Filled, but we have no record | Loaded by other software | Ignore, record the name as "contents unknown", or supply the file |
 
-In the tracking stage the tool never writes to the pedal: "put ours back"
-means a restore list (this file, that place) for loading with Valeton's
-software. When the user supplies a file, only loading it again makes the
-record certain. Not detectable: different contents under the
+"Put ours back" loads our file again, once the user confirms. When the user
+supplies a file for something other software loaded, only loading it again
+makes the record certain. Not detectable: different contents under the
 same name.
 
 ## Not decided
 
 - **Whether anything is loaded from or sent to other sites** (journal
   Q15).
-- **Language and build**: the sibling project is plain JavaScript ES
-  modules with no build step; not yet decided here.
-- **Write rules for uploads** (journal Q2): needed before Stage 3.
-- **How a physical pedal is recognised**: a pedal reports its model but
-  nothing usable that identifies the unit. Proposed: the user picks when
-  there are two of one model (journal, 2026-12-23).
 - **A short code in uploaded names**, to make a same-name replacement
   easier to notice. Names are 10 characters on the GP-50 and 15 on
   the GP-200, and it would show on the pedal. Raised by Claude, not decided (journal Q11).
@@ -167,19 +162,18 @@ same name.
 
 ## Stage plan (a draft to revise, not a rule)
 
-Revised 2026-12-22. Stages may be throwaway.
+Revised 2026-12-23 (developer: prove uploads before anything else).
 
 1. ~~Survey existing editors~~: done 2026-12-20 (`SURVEY.md`).
-2. **Tracking, NAMs and IRs.** The user loads files with Valeton's
-   software and tells our tool what went where. The tool keeps the files,
-   compares names with the pedal, and gives a restore list. Never writes
-   to the pedal. Starts with reading up on name reads and pedal identity.
-   Weakness: it relies on the user recording each load; the name
-   comparison at each connect should catch most of what is forgotten.
-3. **IR upload** from our tool. The conversion is simple (resample to
-   44.1 kHz, keep the first 512 samples on the GP-50, 1,024 on the
-   GP-200) and ours to write. Upload write rules agreed first.
-4. **NAM upload** from our tool, with our own converter written from
-   published facts. The biggest piece; decide then whether it's wanted.
+2. **Can it be done?** Load an IR and a NAM on both pedals with our own code.
+   Passed on 2026-12-23 as far as the pedals can report (journal, "Upload
+   test results"). Sound and a power cycle: the developer's test.
+3. **The app:** upload and tracking together. First version built 2026-12-23,
+   in review (`REVIEW.md`).
+4. **Decide with the developer:** go on with both kinds, IRs only, or
+   tracking only, from the listening test.
+5. **Finish and publish:** installable, on GitHub Pages.
 
-Within each stage, GP-50 first, then GP-200.
+The code: `src/core` (no screens, reusable), `src/ui`, `src/vendor` (the
+converter), `src/dev` (fake pedals and folder). `index.html?fake` runs with
+fake pedals. `check.html` is the old read-only name check.

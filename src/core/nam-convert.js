@@ -9,8 +9,6 @@ import { fitSnapTone } from "../vendor/gp200-studio/snaptone/fit.js";
 import { namTarget } from "../vendor/gp200-studio/snaptone/target.js";
 import { buildSnapToneData, LONG_FILTER, snapToneProblem } from "./snaptone-data.js";
 
-/** Saved with each upload, so a later converter can be told apart. Change it when results change. */
-export const NAM_CONVERTER = "gp200-studio 9c2b40c";
 const CHECK_LEVELS_DB = [-30, -15, -3];
 
 /** Parses the file; throws, saying why, if it can't be converted. */

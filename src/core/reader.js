@@ -8,7 +8,7 @@ import { toHex } from "./bytes.js";
 export const TIMING = Object.freeze({ timeoutMs: 2500, gapMs: 50, quietMs: 1000 });
 export const TRIES = 3;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : null);
 
 export class Reader {
   /** @param {(msg: Uint8Array) => boolean} mayBeSent the pedal's list of allowed messages */

@@ -20,7 +20,7 @@ async function readGp50(reader, places) {
 async function readGp200(reader, places) {
   const model = gp200.decodeModel(await reader.ask("GP-200 identity", gp200.REQUESTS.identity, () => gp200.replyTo("identity")));
   reader.send(gp200.REQUESTS.editorMode); // as the Patch Manager does on connecting
-  await new Promise((r) => setTimeout(r, reader.timing.gapMs * 2));
+  if (reader.timing.gapMs) await new Promise((r) => setTimeout(r, reader.timing.gapMs * 2));
   for (const kind of ["ir", "snapTone"]) {
     for (const [i, msg] of gp200.REQUESTS[kind].entries()) {
       places.push(gp200.decodePlace(kind, await reader.ask(placeLabel({ kind, number: i + 1 }), msg, () => gp200.replyTo(kind, i))));

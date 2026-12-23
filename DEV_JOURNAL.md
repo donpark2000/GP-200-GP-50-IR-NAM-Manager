@@ -15,11 +15,11 @@ and points there rather than copying.
   delete. Needed before Stage 3 (IR upload), not for tracking. To set
   with the developer before any write to a pedal
   (CLAUDE.md, "Writing to the pedal"). (2026-12-20; globals and styles
-  dropped 2026-12-21.)
-- **Q3. Do the published upload protocols work on our firmware?** IR and
-  SnapTone upload to the GP-200 (1.8.0) and GP-50 (1.1.0), as done by VLTN
-  Tone Studio, gp200-studio and NamtoClo (SURVEY.md). Stages 3-4. Needs
-  Q2 first. (2026-12-20.)
+  dropped 2026-12-21.) Rules W1-W7 drafted and used 2026-12-23; the
+  developer's review is `REVIEW.md`, choice 2.
+- **Q20. Does our NAM conversion sound right, and does the GP-50 treat the
+  data like the GP-200?** The developer's listening test (`REVIEW.md`, test
+  2). (2026-12-23.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
@@ -40,6 +40,10 @@ and points there rather than copying.
   (2026-12-22; narrowed 2026-12-23.)
 
 ## Resolved
+
+- **Q3. Do the published upload protocols work on our firmware?** Yes, on
+  the GP-50 (1.1.0) and GP-200 (1.8.0): 10 of 10 uploads taken, 2026-12-23
+  ("Upload test results"). Sound is Q20.
 
 - **Q19. Why was the GP-200's current patch silent after the name check?**
   Not our reads, as far as could be tested; dropped as not worth pursuing
@@ -924,3 +928,52 @@ GP-50 treats the data like the GP-200 does is an assumption.
   than the NAM in that model, so ours may play louder.
 
 **The GP-200's DST places** (SnapTone 6-10) weren't tried.
+
+## 2026-12-23: First app version
+
+Built the same day, on Claude's calls (list in `REVIEW.md`). Pages for each
+pedal, files and backups; design in `DESIGN.md`.
+
+**Checked:**
+- Real pedals, from node, through the app's own load sequence
+  (`src/core/loader.js`): an IR and a NAM on each, recorded and matching
+  afterwards. GP-50 User IR 6 and SnapTone 57; GP-200 User IR 6 and SnapTone
+  6 (DST, so that bank works too). All 356 patches still unchanged.
+- The page, in the desktop app's browser with fake pedals and the browser's
+  private storage: first start, loading an IR and a real NAM (in a worker),
+  a pedal changed behind the app's back (stopped), a reset pedal ("Load 1
+  again"), sorting out, history, files, backup.
+
+**Not checked:** Edge talking to a pedal for uploads (the desktop app's
+browser refuses MIDI, and it wasn't worked around); real folders and their
+permission windows. Restore through the page worked with private storage.
+
+**Found while testing:** the wait for the GP-200's "stored" reply started
+before sending, not after. A hidden tab's slowed timers could have made a
+good upload look failed. Fixed in the code.
+
+**Suite speed:** Windows rounds each short timer up to about 15 ms; the
+fakes used hundreds. Zero-length waits are now skipped.
+
+## 2026-12-23: Status (start here next session)
+
+- **Done:** uploads work on both pedals; first app version (entries above).
+- **Next, the developer:** the tests and choices in `REVIEW.md`. The first
+  question is Q20, how it sounds: it decides whether NAM upload stays.
+- **Then:** fixes from the review; installable and hosted (needs the repo
+  public, with the developer's OK).
+- **On the pedals:** the developer's own test files plus 5 of ours on each
+  (table in `REVIEW.md`).
+- **Purged 2026-12-23** (developer's OK): the `2026-12-23_name-check` testing
+  folder, to the Recycle Bin. `2026-12-23_upload-test` (logs) stays until the
+  review is done.
+- **Still open:** other sites (Q15; the app contacts none); names (Q12).
+- **Later:** a missing backup drive, for real.
+- **VLTN discussion post (#154):** don't bring it up (developer, 2026-12-23).
+
+**Proposed additions to the standards skill** (Claude, 2026-12-23; also for
+the list near the top):
+- Look before creating a file: `.claude/launch.json` was overwritten unseen
+  (restored from git), as `.gitignore` had been earlier the same week.
+- Test a wait's clock from the moment it matters: a reply timer that began
+  before a long send passed on fast hardware and failed in slow tests.

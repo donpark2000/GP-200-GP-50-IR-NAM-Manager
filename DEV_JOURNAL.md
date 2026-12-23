@@ -647,7 +647,10 @@ doesn't expose them.
 
 - **Done:** GitHub Pages, installable as a PWA, `README.txt` in the data
   folder decided (`DESIGN.md`); repo renamed from `Valeton-Pedal-Editor` to
-  `GP-200-GP-50-IR-NAM-Manager` (folders on the PC keep the old name);
+  `GP-200-GP-50-IR-NAM-Manager`; the PC folders renamed to match
+  (developer, to avoid confusion later). The testing folder is done; the
+  developer renames the repo folder once no session is using it. Entries
+  before this one use the old names;
   Stage 2 reading finished (entry above). No app code yet; nothing sent to
   a pedal.
 - **During development** the repo stays private and the app runs locally

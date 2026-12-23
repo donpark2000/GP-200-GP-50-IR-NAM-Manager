@@ -2,8 +2,7 @@
 
 This repository is the **GP-200 & GP-50 IR & NAM Manager**
 (`GP-200-GP-50-IR-NAM-Manager` on GitHub), started on 2026-12-20 as the
-Valeton Pedal Editor and renamed on 2026-12-23. The folders on the PC keep
-the old name.
+Valeton Pedal Editor and renamed on 2026-12-23, with its folders on the PC.
 Since 2026-12-21 (developer) it is a smaller, standalone tool, not an
 editor: it keeps track of exactly which IR and NAM files were loaded onto
 Valeton pedals (GP-50 and GP-200) and where, so it can be repeated, and
@@ -158,13 +157,13 @@ nothing to apply to unless the scope grows again.
 
 | Place | Holds | Lifetime |
 |---|---|---|
-| `C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\Valeton-Pedal-Editor\` (this repo) | code, tests, docs, journal only | permanent (git) |
+| `C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\GP-200-GP-50-IR-NAM-Manager\` (this repo) | code, tests, docs, journal only | permanent (git) |
 | `C:\Users\dpark\Documents\GP-200\` (`Backups`, `IR`, `GP-200 Nam`, `Reference`, ...) | the developer's real backups, IR and NAM files, reference reports | permanent, the developer's |
-| `C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\Valeton-Pedal-Editor-testing\<date>_<topic>\` | one test session's files: captures, exports, logs | disposable |
+| `C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\GP-200-GP-50-IR-NAM-Manager-testing\<date>_<topic>\` | one test session's files: captures, exports, logs | disposable |
 
 Each project keeps its own testing folder, since work may be under way
 in several projects at once (developer, 2026-12-20). This one's is
-`Valeton-Pedal-Editor-testing`; the sibling project's is `GP-200-testing`.
+`GP-200-GP-50-IR-NAM-Manager-testing`; the sibling project's is `GP-200-testing`.
 
 - Never put test output in the repo folder. Files Claude makes for a test
   go in the session folder; Claude's own helper scripts stay in its

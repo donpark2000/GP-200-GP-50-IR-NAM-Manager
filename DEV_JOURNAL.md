@@ -21,34 +21,27 @@ and points there rather than copying.
   Tone Studio, gp200-studio and NamtoClo (SURVEY.md). Stages 3-4. Needs
   Q2 first. (2026-12-20.)
 - **Q4. Can the pedal report anything about an IR or SnapTone besides its
-  name** (size, checksum)? If so, the audit could verify more than names.
-  Known so far: the GP-50 has reads for IR names (0x20) and SnapTone names
-  (0x24); a firmware-based report (developer's copy,
-  `Documents\GP-200\Reference\IR_SNAPTONE_BACKUP_REPORT.md`, GP-50 1.1.0)
-  says no stock message returns their data, and that the pedal stores
-  uploaded bytes unchanged, so re-uploading saved bytes restores the same
-  sound. GP-200 not examined. (Sibling journal Q21; 2026-12-20.)
+  name** (size, checksum)? *Almost certainly not.* GP-50: names and a
+  filled/not flag only (firmware report). GP-200: the reply has a field
+  where the upload carries a checksum, but it reads 0 in the one real
+  reply found, for a loaded IR (2026-12-23 entry). Closes when our own
+  GP-200 is read (Q18). (2026-12-20.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
-- **Q10. Does a pedal report anything that identifies the physical unit**
-  (a serial number)? Data is kept per physical pedal; if there's nothing
-  to read, the user picks which pedal is connected. Stage 2 reading.
-  (2026-12-21.)
 - **Q11. Add a short code to uploaded names?** It would make different
-  contents under the same name easier to notice, but names are about 15
-  characters and it would show on the pedal. (2026-12-21.)
+  contents under the same name easier to notice, but names are short (10
+  characters on the GP-50, 15 or 16 on the GP-200) and it would show on
+  the pedal. (2026-12-21.)
 - **Q12. A new project name?** The repo is renamed
   `GP-200-GP-50-IR-NAM-Manager` (developer, 2026-12-23). Still open: the
   name shown in the app, and the default folder names (`Valeton Tracker`
   is a placeholder). (2026-12-21.)
-- **Q13. What does the GP-200 report about its IRs and SnapTones?** Other
-  projects read their names; the firmware report covers only the GP-50.
-  Stage 2 reading. (2026-12-21; the format half is answered in the
-  2026-12-22 entry.)
 - **Q14. How does the name on the pedal follow from the file name when
-  Valeton's software loads it?** Names are cut to about 15 characters.
-  Matching a pedal's names to our files depends on it. Stage 2.
+  Valeton's software loads it?** Found by reading (2026-12-23 entry), not
+  checked on our pedals: GP-50 SnapTones keep letters and digits only, cut
+  to 10; GP-50 IRs keep spaces and punctuation, cut to 10; the GP-200
+  keeps spaces and punctuation, cut to 16 when sent. Closes with Q18.
   (2026-12-22.)
 - **Q15. May the web app load from or send to other sites?** Hosting is
   decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
@@ -57,9 +50,20 @@ and points there rather than copying.
   repo, so it goes public before hosting. All
   Pages projects under one account share one site's browser storage.
   (2026-12-22; narrowed 2026-12-23.)
+- **Q18. Do our pedals answer the name reads as published?** Read-only
+  check on both, then again after loading a file with Valeton's software:
+  filled/empty flags, name rules (Q14), the GP-200's checksum field (Q4).
+  Needs the pedals connected. (2026-12-23.)
 
 ## Resolved
 
+- **Q10. Does a pedal report anything that identifies the physical unit?**
+  Nothing usable found: the model only. The USB serial looks like a fixed
+  date per model, and a web app can't read it over Web MIDI (2026-12-23
+  entry, with what isn't proven).
+- **Q13. What does the GP-200 report about its IRs and SnapTones?** For
+  each place, a filled/empty flag and the name, one request per place
+  (2026-12-23 entry).
 - **Q17. How does a user find their folders again after clearing browser
   data?** Fixed default names and places, plus a settings file in the data
   folder that names the backup folder (developer, 2026-12-23; `DESIGN.md`,
@@ -164,6 +168,12 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   one, and prepares exact names and places itself. *Evidence:* in the
   folder trial's first run a dense list of steps ended with "all done",
   while the log showed no restart at all, so three of six went untested.
+
+- **A field named in someone's code isn't evidence of what it holds**
+  *(candidate)*. Find one real message and decode it before designing on
+  it. *Evidence:* two projects' code names a `sum` in the GP-200's name
+  reply, which would have allowed checking contents; the one captured
+  reply has 0 there.
 
 ## 2026-12-20: Status (superseded 2026-12-21)
 
@@ -542,7 +552,7 @@ the files themselves). Everything the design needs passed.
 testing folder (page, logs, Edge profiles), sent to the Recycle Bin. The
 developer had removed the first run's folders.
 
-## 2026-12-23: Status (start here next session)
+## 2026-12-23: Status (superseded the same day)
 
 - **Done:** web app, folder storage, automatic backups and how folders are
   found again decided (`DESIGN.md`); folder trial passed in Edge and its
@@ -562,5 +572,90 @@ developer had removed the first run's folders.
   2026-12-23).
 - **To decide with the developer:** other sites (Q15); the name shown in the
   app (Q12).
+- **VLTN discussion post (#154):** no follow-up; the developer will say if
+  a reply comes. Don't bring it up (developer, 2026-12-23).
+
+## 2026-12-23: Stage 2 reading: names and pedal identity
+
+Read: VLTN Tone Studio (`c18bf5c`), gp200-studio (`9c2b40c`),
+drewmerc302/valeton-gp50 (`47b2b58`), phash/gp200editor's handshake notes
+and issue #93, the GP-50 firmware report, the sibling journal's Q21. Facts
+only, no code copied. Nothing sent to a pedal.
+
+**GP-50, reading names.** Two requests give everything:
+- `12 20`: 20 flags, then 20 names of 16 bytes (User IR 1-20).
+- `12 24`: 80 flags, then 80 names of 16 bytes (SnapTones; 0-49 factory,
+  50-79 the user's).
+- Flag 0 = loaded by the user, 1 = factory or empty; empty ones are named
+  "Empty" or "User IR n". VLTN marks this as verified on hardware; the
+  sources agree on the layout.
+- **Never send `12 25`** (the unfinished SnapTone read-back): the firmware
+  report expects it to stop edits until a power cycle.
+
+**GP-200, reading names.** One request per place, 30 in all: record
+`0x1009` for User IR 1-20, `0x1012` for SnapTones (10: 0-4 play in AMP,
+5-9 in DST).
+- Reply: place, flag, a 4-byte field, 16-byte name. Flag 0 = loaded, 1 =
+  empty. Evidence: a user's GP-200 (1.8.2) compared with Valeton's editor
+  (VLTN PR #51), and a capture on 1.8.0. VLTN had it backwards until then.
+- Empty IRs read "User IR"; empty SnapTones read a blank name.
+- A GP-200LT on 1.6.0 never answered the IR name read (VLTN changelog), so
+  no answer must mean "unknown", never "empty".
+
+**The checksum field (Q4).** An upload carries a sum of its contents, and
+VLTN and gp200-studio both label the same position in the name reply `sum`.
+Returned by the pedal, it would show different contents under the same
+name. But the one real reply found (phash's capture, 1.8.0, User IR 1
+loaded as "YA HWAT 412 FN5"), decoded here, has 0 there. One place on one
+pedal: likely unused, not proven. Neither project uses the value.
+
+**File name to pedal name (Q14).** From VLTN's reading of Valeton Suite
+2.1.0 (the version on the developer's PC) and issue #93's captures of the
+GP-200 editor:
+
+| Pedal | NAM | IR |
+|---|---|---|
+| GP-50 | letters and digits only, first 10 | spaces and most punctuation kept, first 10 |
+| GP-200 | spaces and `_` kept, first 16 (`Fender DRRI _ Cl`) | same (`DELUXE REVERB OX`) |
+
+The GP-200's name read may show 15: a comment in VLTN says 15 plus an end
+mark, #93 says all 16 are usable. The editor on the PC is 1.8.1.
+
+**What that does to matching:** the developer's four files `PNPTFR EVH
+5150 EDGE OF BRKUP / HIGH GAIN / LOWGAIN / MIDGAIN FOR VALETON.nam` would
+all be `PNPTFREVH5` on the GP-50 and `PNPTFR EVH 5150` on the GP-200 (by the
+rules above, not tried). Names alone can't tell them apart.
+
+**Pedal identity (Q10).** The GP-200's hello gives a device type (2 =
+GP-200, 3 = LT, 4 = JR); the GP-50 is known by its port name. No project
+reads a serial number. Windows on this PC has USB serials `20220118` for
+the GP-200 and `20250226` for the GP-50: dates, so probably the same on
+every unit of a model (inferred; no second unit to compare). Web MIDI
+doesn't expose them.
+
+**Proposed by Claude, not decided:**
+1. The app recognises the model; with two pedals of one model on record,
+   the user picks which is connected.
+2. **Record a load by comparing before and after:** the app reads the names
+   before and after the user loads files, shows which places changed, and
+   the user only says which file went in each. No typing of places or
+   names, and the real name is recorded instead of a predicted one.
+3. **Warn when two files would get the same pedal name**, and suggest a
+   different name before loading.
+
+## 2026-12-23: Status (start here next session)
+
+- **Done:** GitHub Pages, installable as a PWA, `README.txt` in the data
+  folder decided (`DESIGN.md`); repo renamed from `Valeton-Pedal-Editor` to
+  `GP-200-GP-50-IR-NAM-Manager` (folders on the PC keep the old name);
+  Stage 2 reading finished (entry above). No app code yet; nothing sent to
+  a pedal.
+- **During development** the repo stays private and the app runs locally
+  (developer).
+- **To decide with the developer:** the three proposals in the entry above;
+  other sites (Q15); the name shown in the app (Q12).
+- **Next:** a small read-only check page, run on both pedals (Q18), with
+  its goal and pass criteria set first.
+- **Later:** test a missing backup drive when backups are built.
 - **VLTN discussion post (#154):** no follow-up; the developer will say if
   a reply comes. Don't bring it up (developer, 2026-12-23).

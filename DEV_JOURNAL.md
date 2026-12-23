@@ -48,10 +48,12 @@ and points there rather than copying.
   Valeton's software loads it?** Names are cut to about 15 characters.
   Matching a pedal's names to our files depends on it. Stage 2.
   (2026-12-22.)
-- **Q15. Where is the web app hosted, and may it load from or send to
-  other sites?** The second half was to be decided with the platform
-  (CLAUDE.md, B6). All GitHub Pages projects under one account share one
-  site's browser storage. (2026-12-22.)
+- **Q15. May the web app load from or send to other sites, and when does
+  the repo become public?** Hosting is decided: GitHub Pages, as an
+  installable PWA (developer, 2026-12-23). The repo is private (checked
+  2026-12-23); on a free GitHub account Pages needs a public repo. All
+  Pages projects under one account share one site's browser storage.
+  (2026-12-22; narrowed 2026-12-23.)
 
 ## Resolved
 
@@ -547,7 +549,9 @@ developer had removed the first run's folders.
   (Q10), from the sibling journal's Q21, the firmware report,
   gp200-studio, VLTN and drewmerc302.
 - **Later:** test a missing backup drive when backups are built.
-- **To decide with the developer:** hosting and other sites (Q15); the
-  `README.txt`.
+- **Decided 2026-12-23 (developer):** GitHub Pages, installable as a PWA,
+  and a `README.txt` in the data folder (`DESIGN.md`).
+- **To decide with the developer:** other sites, and when the repo goes
+  public (Q15).
 - **Optional, developer:** the VLTN discussion post (#154) describes the
   bigger idea; a short follow-up there would bring it up to date.

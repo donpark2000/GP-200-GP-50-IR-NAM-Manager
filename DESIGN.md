@@ -49,6 +49,9 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-22 | **Checks:** every link leads to a file, each time the app opens; every file matches its checksum, on backup and restore. | Claude's proposal, accepted |
 | 2026-12-22 | **Backups are automatic**, to a second folder the user chooses, with a "Back up now" button. See "Backups". | Developer (automatic, not in the data folder); details Claude's proposal, accepted |
 | 2026-12-23 | **Default folder names and places, and a settings file in the data folder**, so folders can be found again after clearing browser data. See "Finding the folders again". | Developer (default folders, remembered); details Claude's proposal, accepted |
+| 2026-12-23 | **Hosted on GitHub Pages** (`donpark2000.github.io`), like the Patch Manager. The shared-host rules in `CLAUDE.md` (B8) apply. | Developer |
+| 2026-12-23 | **Installable as a PWA**; installing is optional, and it also runs in a browser tab. | Developer |
+| 2026-12-23 | **A short `README.txt` in the data folder**: which app it belongs to and how to back it up. | Claude's proposal, accepted |
 
 ## What is recorded
 
@@ -74,6 +77,7 @@ library/
 pedals/
   my-gp50.json      which file is in which place
   my-gp200.json
+README.txt          which app this folder belongs to, how to back it up
 settings.json       the backup folder's name, and where the user says it is
 ```
 
@@ -146,8 +150,8 @@ same name.
 
 ## Not decided
 
-- **Where the web app is hosted**, and whether anything is loaded from or
-  sent to other sites (journal Q15).
+- **Whether anything is loaded from or sent to other sites**, and when the
+  repo becomes public (journal Q15).
 - **Language and build**: the sibling project is plain JavaScript ES
   modules with no build step; not yet decided here.
 - **Write rules for uploads** (journal Q2): needed before Stage 3.

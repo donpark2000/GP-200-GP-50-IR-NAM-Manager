@@ -159,7 +159,8 @@ same name.
 - **A short code in uploaded names**, to make a same-name replacement
   easier to notice. Names are about 15 characters and it would show on
   the pedal. Raised by Claude, not decided (journal Q11).
-- **The project's name**: "Editor" no longer fits (journal Q12).
+- **The name shown in the app** (journal Q12). The repo is
+  `GP-200-GP-50-IR-NAM-Manager` since 2026-12-23 (developer).
 
 ## Stage plan (a draft to revise, not a rule)
 

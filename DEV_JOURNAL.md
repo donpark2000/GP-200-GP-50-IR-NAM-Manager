@@ -38,10 +38,10 @@ and points there rather than copying.
 - **Q11. Add a short code to uploaded names?** It would make different
   contents under the same name easier to notice, but names are about 15
   characters and it would show on the pedal. (2026-12-21.)
-- **Q12. A new project name?** "Editor" no longer fits. The
-  developer is considering renaming the repo (2026-12-23); best done
-  before hosting, since a GitHub Pages address changes with the repo name
-  and doesn't redirect. (2026-12-21.)
+- **Q12. A new project name?** The repo is renamed
+  `GP-200-GP-50-IR-NAM-Manager` (developer, 2026-12-23). Still open: the
+  name shown in the app, and the default folder names (`Valeton Tracker`
+  is a placeholder). (2026-12-21.)
 - **Q13. What does the GP-200 report about its IRs and SnapTones?** Other
   projects read their names; the firmware report covers only the GP-50.
   Stage 2 reading. (2026-12-21; the format half is answered in the
@@ -554,9 +554,13 @@ developer had removed the first run's folders.
 - **Later:** test a missing backup drive when backups are built.
 - **Decided 2026-12-23 (developer):** GitHub Pages, installable as a PWA,
   and a `README.txt` in the data folder (`DESIGN.md`).
+- **Repo renamed** from `Valeton-Pedal-Editor` to
+  `GP-200-GP-50-IR-NAM-Manager`, before hosting because a GitHub Pages
+  address changes with the repo name and doesn't redirect. Folders on the
+  PC keep the old name (developer, 2026-12-23).
 - **Private repo, app run locally, during development** (developer,
   2026-12-23).
-- **To decide with the developer:** other sites (Q15); a new repo name
-  (Q12).
+- **To decide with the developer:** other sites (Q15); the name shown in the
+  app (Q12).
 - **VLTN discussion post (#154):** no follow-up; the developer will say if
   a reply comes. Don't bring it up (developer, 2026-12-23).

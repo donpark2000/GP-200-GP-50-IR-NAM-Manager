@@ -1,6 +1,9 @@
 # Notes for Claude
 
-This repository is the **Valeton Pedal Editor**, started on 2026-12-20.
+This repository is the **GP-200 & GP-50 IR & NAM Manager**
+(`GP-200-GP-50-IR-NAM-Manager` on GitHub), started on 2026-12-20 as the
+Valeton Pedal Editor and renamed on 2026-12-23. The folders on the PC keep
+the old name.
 Since 2026-12-21 (developer) it is a smaller, standalone tool, not an
 editor: it keeps track of exactly which IR and NAM files were loaded onto
 Valeton pedals (GP-50 and GP-200) and where, so it can be repeated, and

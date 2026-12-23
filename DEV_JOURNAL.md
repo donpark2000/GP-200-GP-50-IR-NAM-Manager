@@ -146,6 +146,12 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   both a month earlier, with findings the handoff didn't mention (an
   effect list not to redistribute, the IR/SnapTone firmware report).
 
+- **Hands-on test steps that tick themselves** *(candidate)*. When the
+  test tool can see a step happen, it marks it done and shows the next
+  one, and prepares exact names and places itself. *Evidence:* in the
+  folder trial's first run a dense list of steps ended with "all done",
+  while the log showed no restart at all, so three of six went untested.
+
 ## 2026-12-20: Status (superseded 2026-12-21)
 
 - **Done:** Stage 1 survey (`SURVEY.md`); decision to start fresh;
@@ -488,7 +494,18 @@ restart, so criteria 2-4 are untested.
 - **Unexplained:** four folder choices ended as "aborted" (17:49-17:57),
   the last around when an empty `OneDrive\Valeton Trial Data` was made.
   Edge reports a cancelled window and a refused permission in much the
-  same way. Developer to be asked.
+  same way. Not followed up; the trial starts fresh.
+
+**Second run prepared** (developer's choice, 2026-12-22: start fresh). The
+first run's steps were too dense and a skipped step didn't show. Now the
+launcher makes both folders (`Documents\Valeton trial` in home,
+`OneDrive\Valeton trial backups`), the page gives their paths to paste,
+and each step is ticked only when it has been seen to happen; a restart
+counts only if Edge had fully closed. Same command; new Edge profile, and
+new files: `trial-2.log`, `progress-2.json`. Criterion 6 passed in the
+first run and isn't repeated. The ticking was checked with the private
+file area standing in for folders: a plain reload doesn't count as a
+restart.
 
 ## 2026-12-22: Status (start here next session)
 
@@ -496,8 +513,7 @@ restart, so criteria 2-4 are untested.
   above; `DESIGN.md`). No code yet; nothing sent to a pedal.
 - **Next, in either order:**
   - The folder trial (Q16), before any app code relies on it: first
-    run done, restart, clearing data and a missing drive still to test
-    (entry above).
+    run partial, second run ready for the developer (entry above).
   - Stage 2 reading, no pedal needed: how to read IR and SnapTone names on
     both pedals (Q13, Q14) and whether a pedal identifies itself (Q10),
     from the sibling journal's Q21, the firmware report, gp200-studio,

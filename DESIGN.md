@@ -42,8 +42,8 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-22 | **Save only the originals** (NAM and IR files), not the converted SnapTone or IR data: like keeping source code, not compiled files. Note which software and version did the conversion. | Developer; noting the version is Claude's proposal, accepted |
 | 2026-12-22 | **Build order:** tracking first, with files loaded by Valeton's software; then IR upload from our tool; then NAM upload with our own converter, if still wanted. | Claude's proposal, accepted |
 | 2026-12-22 | **Each NAM and IR is stored once**, in a library shared by all pedals; each pedal has its own file saying what is in which place. See "Storage layout". | Developer; layout details Claude's proposal, accepted |
-| 2026-12-22 | **A web app**, for Chrome and Edge. No install, automatic updates, any system, no separate builds. Reopened if the folder trial goes badly (journal, "Web app, with its data in a folder"). | Developer |
-| 2026-12-22 | **The data is plain files in a real folder** the user chooses once; the app suggests `Documents\Valeton Tracker` (placeholder name, journal Q12). Not the browser's private storage, not hidden, not a database. Reopened if the folder trial goes badly. | Claude's proposal, accepted; Documents confirmed by the developer |
+| 2026-12-22 | **A web app**, for Chrome and Edge. No install, automatic updates, any system, no separate builds. Folder trial passed in Edge, 2026-12-23 (journal, "Folder trial"). | Developer |
+| 2026-12-22 | **The data is plain files in a real folder** the user chooses once; the app suggests `Documents\Valeton Tracker` (placeholder name, journal Q12). Not the browser's private storage, not hidden, not a database. Folder trial passed in Edge, 2026-12-23. | Claude's proposal, accepted; Documents confirmed by the developer |
 | 2026-12-22 | **Back up and Restore use a single zip** of the whole folder. | Claude's proposal, accepted |
 | 2026-12-22 | **A file that a pedal's record still uses can't be deleted**; the user changes the record first. | Claude's proposal, accepted |
 | 2026-12-22 | **Checks:** every link leads to a file, each time the app opens; every file matches its checksum, on backup and restore. | Claude's proposal, accepted |
@@ -130,6 +130,8 @@ same name.
 
 - **Where the web app is hosted**, and whether anything is loaded from or
   sent to other sites (journal Q15).
+- **How a user finds their folders again** after clearing browser data
+  (journal Q17).
 - **Language and build**: the sibling project is plain JavaScript ES
   modules with no build step; not yet decided here.
 - **Write rules for uploads** (journal Q2): needed before Stage 3.

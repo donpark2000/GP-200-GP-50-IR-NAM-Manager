@@ -52,12 +52,18 @@ and points there rather than copying.
   other sites?** The second half was to be decided with the platform
   (CLAUDE.md, B6). All GitHub Pages projects under one account share one
   site's browser storage. (2026-12-22.)
-- **Q16. Does the chosen-folder storage work well enough in practice?**
-  To be settled by the small trial (2026-12-22 entry, "Web app, with its
-  data in a folder"). (2026-12-22.)
+- **Q17. How does a user find their folders again after clearing browser
+  data?** The app can't tell them: the browser gives it only a folder's
+  name, not its path, and forgets even that. In the trial the developer
+  didn't know where they were. This PC also has two Documents folders.
+  (2026-12-23.)
 
 ## Resolved
 
+- **Q16. Does the chosen-folder storage work well enough in practice?**
+  Yes, in Edge 160: remembered across restarts, asked once more and then
+  never, and all data back after clearing browser data (trial, second
+  run, 2026-12-23). Not tried: Chrome, and a removed backup drive.
 - **Q1. Where does the app run: web app or desktop?** A web app, for
   Chrome and Edge, with its data in a folder the user chooses (developer,
   2026-12-22). Reasoning: "Web app, with its data in a folder" below.
@@ -507,13 +513,30 @@ first run and isn't repeated. The ticking was checked with the private
 file area standing in for folders: a plain reload doesn't count as a
 restart.
 
+**Second run** (developer, 2026-12-23, Edge 160; from `trial-2.log` and
+the files themselves). Everything the design needs passed.
+- **1, choosing and writing: passed**, data in home's Documents, backups
+  in OneDrive. 40 files (11 MB) took 4.3 s to write; the backup 0.7 s.
+- **2, restart: passed.** Both folders remembered. One press of Reconnect
+  and one permission window covered both folders.
+- **3, every visit: passed.** The next restart asked nothing.
+- **4, clearing browser data: passed.** Both folders were forgotten;
+  choosing them again brought everything back, same creation time, 40 of
+  40 files matching. No needless backup followed.
+- **5, missing drive:** not tested yet (needs a USB stick).
+- **On disk, checked separately:** 40 of 40 files match, in the folder and
+  in the zip.
+- **Finding:** at step 4 the developer didn't know where the folders were
+  (Q17). The page had hidden the paths by then.
+
 ## 2026-12-22: Status (start here next session)
 
 - **Done:** web app, folder storage and automatic backups decided (entry
   above; `DESIGN.md`). No code yet; nothing sent to a pedal.
 - **Next, in either order:**
-  - The folder trial (Q16), before any app code relies on it: first
-    run partial, second run ready for the developer (entry above).
+  - The folder trial: passed (2026-12-23, entry above), so the web app
+    and folder decisions stand. Left: the optional missing-drive step, and
+    clearing up its folders with the developer's OK.
   - Stage 2 reading, no pedal needed: how to read IR and SnapTone names on
     both pedals (Q13, Q14) and whether a pedal identifies itself (Q10),
     from the sibling journal's Q21, the firmware report, gp200-studio,

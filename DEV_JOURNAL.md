@@ -431,12 +431,51 @@ second folder has to be chosen anyway, so the app suggests a safer place.
 Five zips are kept so that a mistake in the newest leaves older good
 ones. Space not measured. Decided: `DESIGN.md`, "Backups".
 
+## 2026-12-22: Folder trial: goal, pass criteria, tool
+
+**Goal:** find out whether folders the user chooses can be the web app's
+storage and backup place (Q16), before any app code relies on it.
+
+**Passes if**, in Edge with real folders:
+1. Both folders can be chosen, one in Documents and one in OneDrive, and
+   written to.
+2. After a full browser restart both are remembered, and reconnecting
+   takes at most one button press and one permission window per folder.
+3. Once allowed on every visit, a later restart asks nothing.
+4. After clearing browser data, choosing the same folders again brings
+   everything back: the data check passes with the original creation time.
+5. With the backup drive removed, the app says the backup wasn't made.
+6. A data folder in OneDrive takes repeated writes with no failed check.
+
+1, 2 and 4 are needed for the design. If 3 fails it still works, with a
+button press at each start. If 5 or 6 fails, we adjust the app or advise
+against that location.
+
+**Tool** (throwaway, not in the repo):
+`Valeton-Pedal-Editor-testing\2026-12-22_folder-trial\`, `python trial.py`.
+Serves a page with 40 made-up files of 300 KB, checksums, one pedal file
+and zip backups, and opens it in an Edge profile of its own, so clearing
+data touches nothing else. Steps are on the page; events go to
+`trial.log`. Chrome isn't installed on the developer's PC, so this covers
+Edge only.
+
+**Checked by Claude, in the desktop app's browser with its private file
+area standing in for real folders:** writing, checking, change, automatic
+and manual backup, five kept, other files left alone, backup folder inside
+the data folder refused. One flipped bit and one deleted file were both
+reported by name, and no automatic backup followed; a missing backup
+folder was reported with the last good date. The zip opens in Python and
+Windows. **Not covered by that:** folder windows, permissions, restarts,
+clearing data, OneDrive, a removed drive. Those are the trial.
+
 ## 2026-12-22: Status (start here next session)
 
 - **Done:** web app, folder storage and automatic backups decided (entry
   above; `DESIGN.md`). No code yet; nothing sent to a pedal.
 - **Next, in either order:**
-  - The folder trial (Q16), before any app code relies on it.
+  - The folder trial (Q16), before any app code relies on it: built,
+    waiting for the developer to run it (entry above). Results are in its
+    `trial.log`.
   - Stage 2 reading, no pedal needed: how to read IR and SnapTone names on
     both pedals (Q13, Q14) and whether a pedal identifies itself (Q10),
     from the sibling journal's Q21, the firmware report, gp200-studio,

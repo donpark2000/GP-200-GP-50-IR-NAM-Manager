@@ -787,7 +787,7 @@ the fakes now give the same bytes (`tests/real-replies.test.js`).
 **Doesn't prove:** other firmware versions, other characters in names, or
 what happens after a rename or delete.
 
-## 2026-12-23: Status (start here next session)
+## 2026-12-23: Status (superseded the same day)
 
 - **Done:** the name check (entry above). Tracking can rest on names and
   loaded/empty flags. The GP-200's one silent
@@ -827,3 +827,100 @@ what happens after a rename or delete.
 - **Later:** test a missing backup drive when backups are built.
 - **VLTN discussion post (#154):** no follow-up; the developer will say if
   a reply comes. Don't bring it up (developer, 2026-12-23).
+
+## 2026-12-23: Uploads tested first; write rules for this run
+
+**Plan changed** (developer): "validating the ability to upload NAM and IRs
+should be done soon - if that is in question, nothing else matters."
+Uploads are tested before the app is built, and the app then does upload
+and tracking together (`DESIGN.md`, "Stage plan"). Claude had first
+proposed trying other people's apps before writing our own; dropped,
+because their code gives the exact messages and our own code is what has to
+work.
+
+**Go-ahead** (developer, before going out for a few hours): proceed with
+write tests; nothing on either pedal is precious and a factory reset is
+fine; both pedals stay on and connected; uploading the same files to a
+different place could be interesting; if feasibility passes, go on to the
+app.
+
+**Write rules used for this run.** Drafted by Claude, not yet reviewed by
+the developer (Q2):
+- W1. Only two kinds of write exist in the code: upload an IR, upload a
+  SnapTone. No delete, no rename, never firmware, never GP-50 `12 25`.
+- W2. Only user places: IR 1-20 on both; SnapTone 51-80 on the GP-50 (1-50
+  are factory), 1-10 on the GP-200. The one function that sends checks
+  every message.
+- W3. All names are read before and after. Only the chosen place may differ.
+- W4. Tests use empty places, so the two files on each pedal stay as they
+  are for comparison.
+- W5. GP-50: one frame, then wait for its acknowledgement; a refused or
+  unanswered frame is sent again, up to 3 tries. GP-200: paced frames,
+  then wait for its "stored" reply; never repeated automatically.
+- W6. Anything unexpected stops the run and is reported.
+- W7. In the app, an upload happens only after the user confirms it, seeing
+  the file, the place, and what is there now.
+
+**Pass criteria, per pedal, for one IR and one NAM:**
+1. the pedal accepts every frame (GP-50) or replies "stored" (GP-200);
+2. the names read afterwards show the chosen place loaded with the expected
+   name, and no other place changed;
+3. a second read, on a new connection, gives the same;
+4. patches read the same before and after;
+5. *developer:* still there after a power cycle;
+6. *developer:* sounds like the same file loaded by Valeton's software.
+
+1-4 decide whether to build the app; 5 and 6 need hands and ears.
+
+## 2026-12-23: Upload test results
+
+Run by Claude with both pedals on USB, from node through a small Python MIDI
+bridge (scratch, not kept), using the app's own code in `src/core`. The
+browser was not involved. Logs:
+`GP-200-GP-50-IR-NAM-Manager-testing\2026-12-23_upload-test`.
+
+**Before sending:** the messages for all four uploads (IR and SnapTone, both
+pedals) equal VLTN Tone Studio's own encoder byte for byte. The GP-50
+firmware report describes the same GP-50 layout independently.
+
+**Loaded, all into empty places** (the IR and NAM of the name check):
+
+| Place | GP-50 | GP-200 | Contents |
+|---|---|---|---|
+| User IR 5, `Own Cab` | 0.1 s | 0.6 s | our conversion of the WAV |
+| SnapTone 55 / 4, `Own Amp` | 0.2 s | 1.3 s | our conversion of the NAM |
+| SnapTone 56 / 5, `Val Amp` | 0.2 s | 1.3 s | Valeton's own conversion, sent by us |
+
+`Val Amp` is a control: if it sounds like the one Valeton's software loaded
+(SnapTone 53 / 3) and `Own Amp` doesn't, sending is right and the converter
+is the difference. Its data came from Valeton's leftover file, `HTCache\
+namClo.clo`, written when the developer loaded that NAM today.
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Accepted | Pass, 6 of 6: every GP-50 frame acknowledged first time; the GP-200 replied "stored" (1) |
+| 2 | Right place and name, nothing else changed | Pass, 6 of 6 (100 and 30 places compared each time) |
+| 3 | Same on a new connection | Pass on both |
+| 4 | Patches the same | Pass: 100 and 256 patches, checksums equal. Two reads before any upload were equal too, so the check is steady |
+| 5 | Survives a power cycle | *Developer* |
+| 6 | Sounds the same as Valeton's | *Developer* |
+
+**Settles Q3** (the published protocols work on 1.1.0 and 1.8.0) as far as
+the pedals can report. It does not prove the sound: a pedal reports only a
+name.
+
+**The NAM converter** is gp200-studio's (`src/vendor/NOTICE.md`). The
+2026-12-22 decision ruled out VLTN's and NamtoClo's, which are rebuilt from
+Valeton's code; this one is its author's own method. Its fitting option for
+the long filter's length gives the GP-50's 512 values directly. That the
+GP-50 treats the data like the GP-200 does is an assumption.
+- 42-44 s per NAM on this PC.
+- In its own model of the pedal, error against the NAM at -30/-15/-3 dB
+  input: GP-200 -15/-12/-7 dB, GP-50 -11/-8/-5 dB. "Close" at low level,
+  "noticeably different" when driven hard.
+- Valeton's conversion scores about 0 dB there. That measure compares
+  waveforms, so a small delay or flipped polarity would also give 0 dB; it
+  doesn't show that ours sounds better. Valeton's is also 2.5-8 dB quieter
+  than the NAM in that model, so ours may play louder.
+
+**The GP-200's DST places** (SnapTone 6-10) weren't tried.

@@ -804,14 +804,24 @@ what happens after a rename or delete.
      show what changed, the user says which file it was.
   3. Warn when two files would get the same name on the pedal.
   4. Plain JavaScript modules, no build step, like the Patch Manager.
+- **Idea from the developer (2026-12-23), to build in:** show what a place
+  held before as well as what it holds now, as the name check page did.
+  Claude's suggestion for how, for the review file: keep every earlier entry
+  for a place in the pedal's file (file, name on the pedal, dates), not only
+  the last one, so "what was in User IR 3 before?" can be answered and put
+  back. The screen shows the last one; the rest on request. To settle: may a
+  library file be deleted when only a past entry uses it? Suggested: yes,
+  after saying so; the entry keeps the name and checksum.
 - **Still open:** other sites (Q15); the name shown in the app (Q12).
 - **Next:** the tracking app for the GP-50 (Stage 2).
 - **Both pedals still hold the test files** (places above): handy for the
   next hardware test. They are renamed copies: the IR of `Marshall 1960 Lead
   4x12, Celestion G12M 1973, Beyerdynamic M201.wav`, the NAM of `HK40D Lead
   DCO M1965.nam`, both in `Documents\GP-200`.
-- **To purge once the developer agrees:**
-  `GP-200-GP-50-IR-NAM-Manager-testing\2026-12-23_name-check`.
+- **To purge, agreed by the developer 2026-12-23:**
+  `GP-200-GP-50-IR-NAM-Manager-testing\2026-12-23_name-check`. The first try
+  failed because the folder was in use (probably the terminal running the
+  page's server). Send it to the Recycle Bin, then note it here.
 - **During development** the repo stays private and the app runs locally
   (developer).
 - **Later:** test a missing backup drive when backups are built.

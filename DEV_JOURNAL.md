@@ -52,14 +52,16 @@ and points there rather than copying.
   other sites?** The second half was to be decided with the platform
   (CLAUDE.md, B6). All GitHub Pages projects under one account share one
   site's browser storage. (2026-12-22.)
-- **Q17. How does a user find their folders again after clearing browser
-  data?** The app can't tell them: the browser gives it only a folder's
-  name, not its path, and forgets even that. In the trial the developer
-  didn't know where they were. This PC also has two Documents folders.
-  (2026-12-23.)
 
 ## Resolved
 
+- **Q17. How does a user find their folders again after clearing browser
+  data?** Fixed default names and places, plus a settings file in the data
+  folder that names the backup folder (developer, 2026-12-23; `DESIGN.md`,
+  "Finding the folders again"). The app gets only a folder's name from the
+  browser, never its path. The developer suggested a config file such as
+  `.V_Pedal_config`; a web app can read files only in a folder already
+  chosen, so it goes inside the data folder.
 - **Q16. Does the chosen-folder storage work well enough in practice?**
   Yes, in Edge 160: remembered across restarts, asked once more and then
   never, and all data back after clearing browser data (trial, second
@@ -535,11 +537,11 @@ the files themselves). Everything the design needs passed.
 had removed the first run's folders. `2026-12-22_folder-trial` in the
 testing folder is approved too, waiting for the trial to be stopped.
 
-## 2026-12-22: Status (start here next session)
+## 2026-12-23: Status (start here next session)
 
-- **Done:** web app, folder storage and automatic backups decided (entry
-  above; `DESIGN.md`). No code yet; nothing sent to a pedal.
-- **Next, in either order:**
+- **Done:** web app, folder storage, automatic backups and how folders are
+  found again decided (`DESIGN.md`); folder trial passed. No code yet; nothing sent to a pedal.
+- **Next:**
   - The folder trial: passed (2026-12-23, entry above), so the web app
     and folder decisions stand. Left: recycle
     `2026-12-22_folder-trial` in the testing folder (approved) once the

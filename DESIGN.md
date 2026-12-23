@@ -48,6 +48,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-22 | **A file that a pedal's record still uses can't be deleted**; the user changes the record first. | Claude's proposal, accepted |
 | 2026-12-22 | **Checks:** every link leads to a file, each time the app opens; every file matches its checksum, on backup and restore. | Claude's proposal, accepted |
 | 2026-12-22 | **Backups are automatic**, to a second folder the user chooses, with a "Back up now" button. See "Backups". | Developer (automatic, not in the data folder); details Claude's proposal, accepted |
+| 2026-12-23 | **Default folder names and places, and a settings file in the data folder**, so folders can be found again after clearing browser data. See "Finding the folders again". | Developer (default folders, remembered); details Claude's proposal, accepted |
 
 ## What is recorded
 
@@ -73,6 +74,7 @@ library/
 pedals/
   my-gp50.json      which file is in which place
   my-gp200.json
+settings.json       the backup folder's name, and where the user says it is
 ```
 
 - **A pedal file** holds the pedal's model, the user's name for it, and a
@@ -90,6 +92,22 @@ pedals/
   no records; the user picks the folder again.
 - If storage ever moves to a database such as SQLite: one table with a
   pedal column, not a table per pedal.
+
+## Finding the folders again
+
+The browser remembers both folders until its data is cleared. For the
+first time, and after a clear:
+
+1. **Fixed default names and places**, shown on the choosing screen both
+   times (placeholder names, journal Q12): `Valeton Tracker` in Documents,
+   where the window opens, and `Valeton Tracker backups` on another drive
+   or in a synced folder. The app can't create these itself; the user
+   makes them with "New folder".
+2. **A small settings file in the data folder** records the backup
+   folder's name and an optional note from the user on where it is ("USB
+   stick"). The browser tells the app only the name.
+3. **After a clear**, the user chooses the data folder; the app then names
+   the backup folder and where it was, and asks for it again.
 
 ## Backups
 
@@ -130,8 +148,6 @@ same name.
 
 - **Where the web app is hosted**, and whether anything is loaded from or
   sent to other sites (journal Q15).
-- **How a user finds their folders again** after clearing browser data
-  (journal Q17).
 - **Language and build**: the sibling project is plain JavaScript ES
   modules with no build step; not yet decided here.
 - **Write rules for uploads** (journal Q2): needed before Stage 3.

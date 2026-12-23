@@ -150,8 +150,8 @@ same name.
 
 ## Not decided
 
-- **Whether anything is loaded from or sent to other sites**, and when the
-  repo becomes public (journal Q15).
+- **Whether anything is loaded from or sent to other sites** (journal
+  Q15).
 - **Language and build**: the sibling project is plain JavaScript ES
   modules with no build step; not yet decided here.
 - **Write rules for uploads** (journal Q2): needed before Stage 3.

@@ -38,8 +38,10 @@ and points there rather than copying.
 - **Q11. Add a short code to uploaded names?** It would make different
   contents under the same name easier to notice, but names are about 15
   characters and it would show on the pedal. (2026-12-21.)
-- **Q12. A new project name?** "Editor" no longer fits. Not urgent.
-  (2026-12-21.)
+- **Q12. A new project name?** "Editor" no longer fits. The
+  developer is considering renaming the repo (2026-12-23); best done
+  before hosting, since a GitHub Pages address changes with the repo name
+  and doesn't redirect. (2026-12-21.)
 - **Q13. What does the GP-200 report about its IRs and SnapTones?** Other
   projects read their names; the firmware report covers only the GP-50.
   Stage 2 reading. (2026-12-21; the format half is answered in the
@@ -48,10 +50,11 @@ and points there rather than copying.
   Valeton's software loads it?** Names are cut to about 15 characters.
   Matching a pedal's names to our files depends on it. Stage 2.
   (2026-12-22.)
-- **Q15. May the web app load from or send to other sites, and when does
-  the repo become public?** Hosting is decided: GitHub Pages, as an
-  installable PWA (developer, 2026-12-23). The repo is private (checked
-  2026-12-23); on a free GitHub account Pages needs a public repo. All
+- **Q15. May the web app load from or send to other sites?** Hosting is
+  decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
+  The repo stays private during development, with the app run locally
+  (developer, 2026-12-23); on a free GitHub account Pages needs a public
+  repo, so it goes public before hosting. All
   Pages projects under one account share one site's browser storage.
   (2026-12-22; narrowed 2026-12-23.)
 
@@ -551,7 +554,9 @@ developer had removed the first run's folders.
 - **Later:** test a missing backup drive when backups are built.
 - **Decided 2026-12-23 (developer):** GitHub Pages, installable as a PWA,
   and a `README.txt` in the data folder (`DESIGN.md`).
-- **To decide with the developer:** other sites, and when the repo goes
-  public (Q15).
-- **Optional, developer:** the VLTN discussion post (#154) describes the
-  bigger idea; a short follow-up there would bring it up to date.
+- **Private repo, app run locally, during development** (developer,
+  2026-12-23).
+- **To decide with the developer:** other sites (Q15); a new repo name
+  (Q12).
+- **VLTN discussion post (#154):** no follow-up; the developer will say if
+  a reply comes. Don't bring it up (developer, 2026-12-23).

@@ -523,11 +523,17 @@ the files themselves). Everything the design needs passed.
 - **4, clearing browser data: passed.** Both folders were forgotten;
   choosing them again brought everything back, same creation time, 40 of
   40 files matching. No needless backup followed.
-- **5, missing drive:** not tested yet (needs a USB stick).
+- **5, missing drive:** skipped (developer, 2026-12-23). To be tested when
+  the real backup feature is built.
 - **On disk, checked separately:** 40 of 40 files match, in the folder and
   in the zip.
 - **Finding:** at step 4 the developer didn't know where the folders were
   (Q17). The page had hidden the paths by then.
+
+**Purge** (developer's OK, 2026-12-23): `Documents\Valeton trial` and
+`OneDrive\Valeton trial backups` sent to the Recycle Bin. The developer
+had removed the first run's folders. `2026-12-22_folder-trial` in the
+testing folder is approved too, waiting for the trial to be stopped.
 
 ## 2026-12-22: Status (start here next session)
 
@@ -535,8 +541,9 @@ the files themselves). Everything the design needs passed.
   above; `DESIGN.md`). No code yet; nothing sent to a pedal.
 - **Next, in either order:**
   - The folder trial: passed (2026-12-23, entry above), so the web app
-    and folder decisions stand. Left: the optional missing-drive step, and
-    clearing up its folders with the developer's OK.
+    and folder decisions stand. Left: recycle
+    `2026-12-22_folder-trial` in the testing folder (approved) once the
+    trial is stopped. Test a missing backup drive with the real feature.
   - Stage 2 reading, no pedal needed: how to read IR and SnapTone names on
     both pedals (Q13, Q14) and whether a pedal identifies itself (Q10),
     from the sibling journal's Q21, the firmware report, gp200-studio,

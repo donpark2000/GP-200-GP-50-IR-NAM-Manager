@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; --line: #8886; --mark: #d9770633; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem; }
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { margin: 2rem 0 0; font-size: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+button { font: inherit; padding: .45rem 1rem; }
+.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; align-items: start; }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding: .5rem 0; }
+th, td { text-align: left; padding: .2rem .5rem; border-bottom: 1px solid var(--line); }
+td.name { white-space: pre-wrap; }
+tr.changed, tr.unexpected { background: var(--mark); }
+.problem { font-weight: 600; }

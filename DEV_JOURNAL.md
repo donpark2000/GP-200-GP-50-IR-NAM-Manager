@@ -643,7 +643,7 @@ doesn't expose them.
 3. **Warn when two files would get the same pedal name**, and suggest a
    different name before loading.
 
-## 2026-12-23: Status (start here next session)
+## 2026-12-23: Status (superseded the same day)
 
 - **Done:** GitHub Pages, installable as a PWA, `README.txt` in the data
   folder decided (`DESIGN.md`); repo renamed from `Valeton-Pedal-Editor` to
@@ -659,6 +659,76 @@ doesn't expose them.
   other sites (Q15); the name shown in the app (Q12).
 - **Next:** a small read-only check page, run on both pedals (Q18), with
   its goal and pass criteria set first.
+- **Later:** test a missing backup drive when backups are built.
+- **VLTN discussion post (#154):** no follow-up; the developer will say if
+  a reply comes. Don't bring it up (developer, 2026-12-23).
+
+## 2026-12-23: Name check (Q18): goal and pass criteria
+
+Set before the page was built and before any pedal was read.
+
+**Goal:** find out whether the developer's own GP-50 (1.1.0) and GP-200
+(1.8.0) report their IR and SnapTone names the way the published code
+says, since all of tracking rests on it.
+
+**Tool:** `check.html`, a page that only reads. It sends a fixed list of
+messages and refuses anything else.
+
+**Part 1, pedals as they are.** Passes on each pedal if:
+1. every place answers and passes its checks: 100 on the GP-50 (20 IRs, 80
+   SnapTones), 30 on the GP-200 (20 IRs, 10 SnapTones);
+2. a second read straight after gives the same answer;
+3. filled or empty, and the name, match what Valeton's software shows, for
+   every User IR and user SnapTone place (the developer compares);
+4. the pedal still plays and switches patches normally afterwards.
+
+**Part 2, after loading files with Valeton's software** (one IR and one NAM
+on each pedal, names over 16 characters with a space and punctuation).
+Passes if:
+5. the page reports exactly the places that were loaded as changed;
+6. the names it reads are what the pedal and Valeton's software show.
+
+**Recorded, not pass or fail:** how the file name became the pedal's name
+(Q14); the GP-200's checksum field, zero or not, for a loaded file (Q4);
+re-reads needed; time taken.
+
+**If it fails:** no answer means "unknown", never "empty". The page stops
+at the first place that doesn't answer in 3 tries. Then compare the log
+with the published formats before trying anything else.
+
+**Built, tried with fake pedals only.** `check.html` (`check.html?fake`
+uses fake pedals), code in `src/`, tests run by `npm test`.
+- **Read only:** 3 messages can go to the GP-50 and 32 to the GP-200;
+  anything else is refused at the one place that sends.
+- **Checked against the published bytes:** the GP-200's IR, SnapTone and
+  identity requests and its connect message equal VLTN's test vectors. The
+  one real captured reply (1.8.0) decodes, and the fake GP-200 produces it
+  byte for byte. The GP-50 fake's replies come to 18 and 72 messages, the
+  counts valeton-gp50's code expects (0x12 and 0x48).
+- **Tests:** 25 pass. Five deliberate breaks (send gate open, gate
+  skipped, flag backwards, late reply accepted, checksum not compared)
+  each made at least one fail.
+- **Doesn't prove** anything about our pedals: that is Q18.
+- Framing, log and connect messages come from the Patch Manager. The page
+  is plain JavaScript modules like that project; whether the app will be is
+  still undecided (`DESIGN.md`).
+- Port 8010, because the Patch Manager uses 8000-8002 and browser storage
+  is kept per address and port.
+- The comparison with the last read is lost when the page is reloaded, so
+  part 2 must be done without reloading.
+
+## 2026-12-23: Status (start here next session)
+
+- **Done:** the name check page, tried with fake pedals only (entry above).
+  The PC folder rename is finished. Nothing sent to a pedal yet.
+- **Next, needs the developer and both pedals:** part 1 of the name check,
+  then part 2 (criteria above). Session folder:
+  `GP-200-GP-50-IR-NAM-Manager-testing\2026-12-23_name-check`.
+- **During development** the repo stays private and the app runs locally
+  (developer).
+- **To decide with the developer, before the tracking screens:** the three
+  proposals in "Stage 2 reading"; the app's language and build; other sites
+  (Q15); the name shown in the app (Q12).
 - **Later:** test a missing backup drive when backups are built.
 - **VLTN discussion post (#154):** no follow-up; the developer will say if
   a reply comes. Don't bring it up (developer, 2026-12-23).

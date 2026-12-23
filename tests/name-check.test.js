@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { Logger } from "../src/core/log.js";
+import { compareReads, describeComparison, readNames, summary } from "../src/core/name-check.js";
+import { Reader } from "../src/core/reader.js";
+import { FakeGp200, FakeGp50 } from "../src/dev/fake-pedals.js";
+
+const FAST = { timeoutMs: 40, gapMs: 0, quietMs: 1 };
+
+async function read(name, pedal) {
+  const log = new Logger({ now: () => 0 });
+  log.debugEnabled = true;
+  const result = await readNames(name, { ...pedal, log, timing: FAST });
+  return { result, log: log.lines.join("\n") };
+}
+
+test("GP-50: every place is read, with three requests", async () => {
+  const pedal = new FakeGp50();
+  pedal.load("ir", 20, "Mesa 4x12");
+  const { result, log } = await read("GP-50", pedal);
+  assert.equal(result.error, null);
+  assert.equal(result.places.length, 100);
+  assert.equal(pedal.sent.length, 3);
+  assert.match(summary(result), /^GP-50, firmware 1\.1\.0\. 100 of 100 places read, 1 loaded, 49 empty, 50 factory, 0 re-reads/);
+  assert.match(log, /User IR 20: loaded, flag 0, "Mesa 4x12"/);
+  assert.match(log, /DEBUG -> f0 /);
+  assert.equal(pedal.input.onmidimessage, null, "lets go of the port");
+});
+
+test("GP-200: every place is read, one request each", async () => {
+  const pedal = new FakeGp200();
+  pedal.load("snapTone", 6, "Fuzz");
+  const { result } = await read("GP-200", pedal);
+  assert.equal(result.error, null);
+  assert.equal(result.places.length, 30);
+  assert.equal(pedal.sent.length, 32);
+  assert.match(summary(result), /^GP-200\. 30 of 30 places read, 1 loaded, 29 empty, 0 re-reads/);
+});
+
+for (const [name, Fake, fault, reason] of [
+  ["GP-50", FakeGp50, "corrupt", /CRC/], ["GP-50", FakeGp50, "missing", /17 of 18 frames/],
+  ["GP-50", FakeGp50, "silent", /no reply/], ["GP-200", FakeGp200, "silent", /no reply/],
+]) {
+  test(`${name}: a ${fault} reply is read again, and the log says so`, async () => {
+    const pedal = new Fake();
+    pedal.faults = [null, name === "GP-50" ? fault : null, name === "GP-50" ? null : fault];
+    const { result, log } = await read(name, pedal);
+    assert.equal(result.error, null);
+    assert.equal(result.rereads, 1);
+    assert.equal(result.places.length, result.total);
+    assert.match(log, reason);
+  });
+}
+
+test("a pedal that stops answering ends the read after 3 tries; the rest is unread, not empty", async () => {
+  const pedal = new FakeGp200();
+  const send = pedal.output.send;
+  pedal.output.send = (m) => { if (pedal.sent.length === 7) pedal.dead = true; send(m); };
+  const { result } = await read("GP-200", pedal);
+  assert.match(result.error, /User IR 6: no reply within 40 ms, 3 times/);
+  assert.equal(result.places.length, 5);
+  assert.equal(pedal.sent.length, 10, "7 answered, then 3 tries and no more");
+  assert.match(summary(result), /5 of 30 places read.*Stopped:/);
+});
+
+test("nothing outside the list reaches the pedal", async () => {
+  const pedal = new FakeGp50();
+  const reader = new Reader({ ...pedal, log: new Logger({ now: () => 0 }), mayBeSent: () => false, timing: FAST });
+  await assert.rejects(reader.ask("x", Uint8Array.of(0xc0, 1), () => ({})), /Refused to send/);
+  assert.equal(pedal.sent.length, 0);
+});
+
+test("comparing two reads names exactly what changed", async () => {
+  const pedal = new FakeGp200();
+  pedal.load("ir", 1, "Same", 5);
+  const { result: before } = await read("GP-200", pedal);
+  const { result: again } = await read("GP-200", pedal);
+  assert.deepEqual(compareReads(before, again), { compared: 30, total: 30, changes: [] });
+  pedal.load("ir", 1, "Same", 6); // only the sum differs
+  pedal.load("snapTone", 3, "New");
+  const { result: after } = await read("GP-200", pedal);
+  const c = compareReads(before, after);
+  assert.deepEqual(c.changes.map((x) => [x.after.kind, x.after.number]), [["ir", 1], ["snapTone", 3]]);
+  assert.match(describeComparison(c)[2], /SnapTone 3: empty, flag 1, "", sum 0 {2}-> {2}SnapTone 3: loaded, flag 0, "New"/);
+});
+
+test("a comparison with a read that stopped says how little it compared", async () => {
+  const { result: before } = await read("GP-200", new FakeGp200());
+  const c = compareReads(before, { ...before, places: before.places.slice(0, 4) });
+  assert.match(describeComparison(c)[0], /4 of 30 places compared, 0 changed/);
+});

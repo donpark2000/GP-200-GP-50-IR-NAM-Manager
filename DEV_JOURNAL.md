@@ -1011,3 +1011,22 @@ SnapTones are described as made with a cabinet. On the GP-200 a SnapTone
 plays in AMP or DST, leaving CAB free.
 - Also shows that Valeton's software lists our uploads like its own, by the
   same names our tool reads. It doesn't prove the sound (Q20).
+
+**Test 2, listening, GP-200** (criterion 6; Q20). The developer copied the
+empty patch in 1-A to 64-A to 64-D, with only the volume pedal, AMP and CAB
+on, and one file different from 64-A in each of the others.
+
+| Slot | AMP | CAB | Developer |
+|---|---|---|---|
+| 64-A | T-1 Lead_Amp M1 | T-1 Lead_Cab M1 | the reference, by Valeton's software |
+| 64-B | T-1 Lead_Amp M1 | Own Cab | "almost the same" |
+| 64-C | Val Amp | T-1 Lead_Cab M1 | "almost the same" |
+| 64-D | Own Amp | T-1 Lead_Cab M1 | louder; close with its volume at about 30 |
+
+- **IR upload and sending a SnapTone:** no clear difference heard. By ear, on
+  one pedal, with one IR and one NAM.
+- **Our conversion is louder**, as predicted (Valeton's was 2.5-8 dB quieter
+  in our model of the pedal). Whether its tone is as good at equal
+  loudness: asked, not yet answered.
+- **Idea (Claude), not decided:** match Valeton's loudness in our converter.
+- **GP-50:** not listened to yet.

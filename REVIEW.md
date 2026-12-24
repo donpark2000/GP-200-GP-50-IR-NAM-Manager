@@ -60,7 +60,8 @@ What Claude loaded, all from the same IR and NAM you used today:
 
 ## Choices to confirm
 
-1. **NAM converter.** *You'll see:* NAMs load straight from the app. *The
+1. **NAM converter.** (Taken as settled on Dec 24 after the listening test:
+   keep it.) *You'll see:* NAMs load straight from the app. *The
    choice:* gp200-studio's converter, with credit. *Why:* on Dec 22 you and I
    ruled out two converters because they're rebuilt from Valeton's code; this
    one is its author's own method, and is GPL-3.0 like us. *Alternative:*

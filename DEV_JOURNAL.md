@@ -17,9 +17,9 @@ and points there rather than copying.
   (CLAUDE.md, "Writing to the pedal"). (2026-12-20; globals and styles
   dropped 2026-12-21.) Rules W1-W7 drafted and used 2026-12-23; the
   developer's review is `REVIEW.md`, choice 2.
-- **Q20. Does our NAM conversion sound right, and does the GP-50 treat the
-  data like the GP-200?** The developer's listening test (`REVIEW.md`, test
-  2). (2026-12-23.)
+- **Q20. Does the GP-50 treat our NAM data like the GP-200?** On the GP-200
+  our conversion sounds close to Valeton's once turned down (2026-12-24).
+  Left: one listen on the GP-50 (`REVIEW.md`, test 2). (2026-12-23.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
@@ -1026,7 +1026,28 @@ on, and one file different from 64-A in each of the others.
 - **IR upload and sending a SnapTone:** no clear difference heard. By ear, on
   one pedal, with one IR and one NAM.
 - **Our conversion is louder**, as predicted (Valeton's was 2.5-8 dB quieter
-  in our model of the pedal). Whether its tone is as good at equal
-  loudness: asked, not yet answered.
-- **Idea (Claude), not decided:** match Valeton's loudness in our converter.
+  in our model of the pedal).
+- **No finer comparison needed** (developer): the same sound and level as
+  Valeton's software from the same NAM "is all that matters. And even then,
+  it does not matter that much", because anyone who loads an amp starts by
+  adjusting its settings. Claude takes this as: NAM loading stays, with
+  our converter.
 - **GP-50:** not listened to yet.
+
+**Can our level match Valeton's?** Measured again in our model of the pedal,
+one NAM (`HK40D Lead DCO M1965.nam`, loudness -26.2 in its own metadata),
+Valeton's data from `C:\ProgramData\HTCache\namClo.clo`:
+
+| Input level | Valeton's, against the NAM | Ours, against the NAM |
+|---|---|---|
+| -30 dB | -8.1 dB | 0.0 dB |
+| -15 dB | -4.4 dB | +0.4 dB |
+| -3 dB | -3.5 dB | +0.5 dB |
+
+- The gap changes with how hard the NAM is driven, so no single volume change
+  matches it everywhere; about 4 dB would fit normal playing.
+- One NAM can't tell a fixed cut from Valeton setting every NAM to the same
+  loudness. A cut based on it could make other NAMs worse.
+- **Left as it is** (Claude, from the developer's view above). To settle it
+  if it ever matters: load two or three quite different NAMs with Valeton's
+  software and measure `namClo.clo` after each; it's overwritten every time.

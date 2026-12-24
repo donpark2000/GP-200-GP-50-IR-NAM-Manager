@@ -55,7 +55,8 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-23 | **The file's name and the name on the pedal are two separate pieces of data**, both kept. If our tool ever renames on the pedal, only the second changes. A rename made in Valeton's software shows as a mismatch. | Developer |
 | 2026-12-23 | **Uploads proven first**, then one app that uploads and tracks. Tested the same day; see the stage plan. | Developer |
 | 2026-12-24 | **The GP-200's DST SnapTones are shown as DST SnapTone 1-5**, as Valeton's software numbers them. The records keep the pedal's own 6-10. | Claude's proposal, from the developer's screenshot |
-| 2026-12-23 | *Awaiting review:* gp200-studio's NAM converter; the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
+| 2026-12-24 | **NAM loading stays, with gp200-studio's converter.** Its NAMs come out louder than Valeton's; not corrected, since users adjust an amp's settings anyway. | Developer's view of the listening test; Claude's reading of it |
+| 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
 ## What is recorded
 
@@ -171,8 +172,8 @@ Revised 2026-12-23 (developer: prove uploads before anything else).
    test results"). Sound and a power cycle: the developer's test.
 3. **The app:** upload and tracking together. First version built 2026-12-23,
    in review (`REVIEW.md`).
-4. **Decide with the developer:** go on with both kinds, IRs only, or
-   tracking only, from the listening test.
+4. ~~Decide: both kinds, IRs only, or tracking only~~: both kinds, 2026-12-24,
+   from the listening test on the GP-200.
 5. **Finish and publish:** installable, on GitHub Pages.
 
 The code: `src/core` (no screens, reusable), `src/ui`, `src/vendor` (the

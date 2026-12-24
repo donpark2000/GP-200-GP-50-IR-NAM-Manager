@@ -70,7 +70,7 @@ async function sendGp200(messages, item, { input, output, log, timing, onProgres
  * the name and nothing else changed; `after` is what the pedal holds now, or null if it can't be read.
  */
 export async function upload(pedal, item, before, { input, output, log, timing = UPLOAD_TIMING, readTiming, onProgress = () => {} }) {
-  const label = placeLabel(item);
+  const label = placeLabel(pedal, item);
   const messages = buildUpload(pedal, item);
   const check = readUpload(pedal, messages);
   if (check.kind !== item.kind || check.number !== item.number || check.name !== item.name || !sameBytes(check.data, item.data)) {
@@ -98,7 +98,7 @@ export async function upload(pedal, item, before, { input, output, log, timing =
   const now = after.places.find((p) => p.kind === item.kind && p.number === item.number);
   const others = compareReads(before, after).changes.filter((c) => c.after !== now);
   if (!problem && (now.state !== "loaded" || now.name !== item.name)) problem = `${label} shows "${now.name}" instead of "${item.name}".`;
-  if (others.length) problem = `${problem ? `${problem} ` : ""}Other places changed too: ${others.map((c) => placeLabel(c.after)).join(", ")}.`;
+  if (others.length) problem = `${problem ? `${problem} ` : ""}Other places changed too: ${others.map((c) => placeLabel(pedal, c.after)).join(", ")}.`;
   log.info(`${label}: ${problem ?? "loaded and checked"} (${(ms / 1000).toFixed(1)} s to send)`);
   return { ok: !problem, problem, sent, after, others, ms };
 }

@@ -72,9 +72,9 @@ async function run(pedal) {
 
 const STATE_TEXT = { loaded: "Loaded", empty: "Empty", factory: "Factory" };
 
-function table(title, places, changed, withSum) {
+function table(pedal, title, places, changed, withSum) {
   const rows = places.map((p) => el("tr", { className: changed.has(p) ? "changed" : p.state === "unexpected" ? "unexpected" : "" },
-    el("td", { textContent: p.number }),
+    el("td", { textContent: placeLabel(pedal, p) }),
     el("td", { textContent: STATE_TEXT[p.state] ?? `Not as expected (flag ${p.flag})` }),
     el("td", { className: "name", textContent: p.name }),
     ...(withSum ? [el("td", { textContent: p.sum })] : []),
@@ -95,12 +95,12 @@ function show(result, comparison) {
     el("h2", { textContent: result.pedal }),
     el("p", { textContent: summary(result), className: result.error ? "problem" : "" }));
   if (comparison) {
-    const names = comparison.changes.map((c) => placeLabel(c.after)).join(", ");
+    const names = comparison.changes.map((c) => placeLabel(result.pedal, c.after)).join(", ");
     section.append(el("p", { textContent: `Compared with the read before: ${comparison.compared} of ${comparison.total} places compared, ${names ? `changed: ${names}` : "none changed"}.` }));
   }
   section.append(el("div", { className: "tables" },
-    table("User IRs", of("ir"), changed, withSum),
-    table(factory ? `SnapTones (${factory} factory ones not shown)` : "SnapTones", snapTones, changed, withSum)));
+    table(result.pedal, "User IRs", of("ir"), changed, withSum),
+    table(result.pedal, factory ? `SnapTones (${factory} factory ones not shown)` : "SnapTones", snapTones, changed, withSum)));
   const old = document.getElementById(section.id);
   if (old) old.replaceWith(section);
   else $("#results").append(section);

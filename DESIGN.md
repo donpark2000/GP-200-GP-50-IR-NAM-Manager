@@ -54,6 +54,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-23 | **A short `README.txt` in the data folder**: which app it belongs to and how to back it up. | Claude's proposal, accepted |
 | 2026-12-23 | **The file's name and the name on the pedal are two separate pieces of data**, both kept. If our tool ever renames on the pedal, only the second changes. A rename made in Valeton's software shows as a mismatch. | Developer |
 | 2026-12-23 | **Uploads proven first**, then one app that uploads and tracks. Tested the same day; see the stage plan. | Developer |
+| 2026-12-24 | **The GP-200's DST SnapTones are shown as DST SnapTone 1-5**, as Valeton's software numbers them. The records keep the pedal's own 6-10. | Claude's proposal, from the developer's screenshot |
 | 2026-12-23 | *Awaiting review:* gp200-studio's NAM converter; the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
 ## What is recorded

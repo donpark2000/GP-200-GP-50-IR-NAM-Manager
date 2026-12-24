@@ -6,7 +6,7 @@
 import { backUp, backupFolderProblem, needsBackup, restore } from "../core/backup.js";
 import { kindOfFile, loadFile, toLoadAgain } from "../core/loader.js";
 import { Logger } from "../core/log.js";
-import { placeLabel, readNames } from "../core/name-check.js";
+import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js";
 import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
 import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIgnored } from "../core/record.js";
 import { isEmpty, Store } from "../core/store.js";
@@ -134,19 +134,19 @@ const STATUS = {
 };
 
 function placeRow(model, row) {
-  const { kind, number, pedal, entry, before, status } = row;
+  const { pedal, entry, before, status } = row;
   const shown = pedal ? (pedal.state === "empty" ? "" : pedal.name) : entry?.name ?? "";
   const was = before.find((e) => e.state === "loaded" && !(e.file === entry?.file && e.name === entry?.name));
-  const label = placeLabel(row);
+  const label = placeLabel(model, row);
   const can = connected(model) && state.reads[model];
   let action = null;
   if (PROBLEMS.includes(status) || status === "ignored") action = act("Sort out…", () => sortOut(model, row), { "aria-label": `Sort out ${label}` });
   else if (can && status !== "unexpected") action = act(status === "empty" ? "Load…" : "Replace…", () => loadDialog(model, row), { "aria-label": `Load ${label}` });
   return el("tr", { className: PROBLEMS.includes(status) ? "attention" : "" },
-    el("td", { className: "c-n", textContent: number }),
+    el("td", { className: "c-n", textContent: placeNumber(model, row) }),
     el("td", { className: "c-pedal name", textContent: shown || (status === "empty" ? "–" : "") }),
     el("td", {}, entry?.state === "loaded" ? entry.fileName ?? "" : "",
-      was ? el("button", { type: "button", className: "quiet small", textContent: `Before: ${was.fileName ?? was.name}`, onclick: () => history(row) }) : null),
+      was ? el("button", { type: "button", className: "quiet small", textContent: `Before: ${was.fileName ?? was.name}`, onclick: () => history(model, row) }) : null),
     el("td", { className: `c-status ${PROBLEMS.includes(status) ? "warn" : "muted"}`, textContent: STATUS[status] }),
     el("td", { className: "c-do" }, action));
 }
@@ -156,7 +156,7 @@ function placeTable(model, title, rows) {
   const body = [];
   for (const r of rows) {
     if (model === "GP-200" && r.kind === "snapTone" && r.number === 1) body.push(group("AMP"));
-    if (model === "GP-200" && r.kind === "snapTone" && r.number === 6) body.push(group("DST"));
+    if (isDst(model, r) && placeNumber(model, r) === 1) body.push(group("DST"));
     body.push(placeRow(model, r));
   }
   return el("table", {}, el("caption", { textContent: title }),
@@ -227,15 +227,15 @@ const renamePedal = (model) => askText(`Rename this ${model}`, "Name in this app
 const anotherPedal = (model) => askText(`Another ${model}`, "Name for this pedal", `${model} no. ${state.store.recordsOf(model).length + 1}`, "Add",
   async (name) => { state.slots[model] = Object.assign(await state.store.saveRecord(null, newRecord(model, name)), { chosen: true }); });
 
-function history(row) {
+function history(model, row) {
   const line = (e) => el("li", {}, e.state === "empty" ? "Empty" : `${e.fileName ?? "Unknown file"}, as “${e.name}”`, el("span", { className: "muted small", textContent: ` ${when(e.date)}` }));
-  open(placeLabel(row), el("h3", { textContent: "Now" }), el("ul", { className: "plain" }, line(row.entry)),
+  open(placeLabel(model, row), el("h3", { textContent: "Now" }), el("ul", { className: "plain" }, line(row.entry)),
     el("h3", { textContent: "Before" }), el("ul", { className: "plain" }, ...row.before.map(line)), actions(button("Close", close)));
 }
 
 /** Choose a file and a name, then load it: pressing Load is the user's go-ahead (W7). */
 function loadDialog(model, row, start = {}) {
-  const label = placeLabel(row);
+  const label = placeLabel(model, row);
   const read = state.reads[model];
   const files = () => state.store.library.files.filter((f) => f.kind === row.kind);
   let chosen = start.file ?? "";
@@ -247,7 +247,7 @@ function loadDialog(model, row, start = {}) {
     ...files().map((f) => el("option", { value: f.id, textContent: f.name, selected: f.id === chosen })));
   const check = () => {
     const same = read.places.filter((p) => p.state === "loaded" && p.kind === row.kind && p.number !== row.number && p.name === name.value.trim());
-    note.textContent = chosen ? nameProblem(model, name.value.trim()) ?? (same.length ? `${same.map(placeLabel).join(", ")} already has this name, so the two will look the same.` : "") : "";
+    note.textContent = chosen ? nameProblem(model, name.value.trim()) ?? (same.length ? `${same.map((p) => placeLabel(model, p)).join(", ")} already has this name, so the two will look the same.` : "") : "";
     go.disabled = !chosen || !!nameProblem(model, name.value.trim());
   };
   const suggest = () => {
@@ -288,7 +288,7 @@ function loadAgain(model, list) {
   open(`Load ${plural(list.length, "file")} again`,
     el("p", { textContent: `Puts these back on the ${model}, replacing what's in those places now.` }),
     el("ul", { className: "plain" }, ...list.map(({ item, expected }) => el("li", {},
-      `${placeLabel(item)}: ${state.store.fileById(item.file).name}`,
+      `${placeLabel(model, item)}: ${state.store.fileById(item.file).name}`,
       expected.state === "loaded" ? el("span", { className: "warn", textContent: ` replaces “${expected.name}”` }) : null))),
     actions(button("Cancel", close), button("Load", () => runLoads(model, list), { className: "main" })));
 }
@@ -303,7 +303,7 @@ async function runLoads(model, list) {
   render();
   open(`Loading onto the ${model}`, stage, bar, el("p", { className: "muted small", textContent: "Leave the pedal connected and this page open." }));
   for (const { item, expected } of list) {
-    const label = placeLabel(item);
+    const label = placeLabel(model, item);
     try {
       if (!slotOf(model)) await changeRecord(model, (r) => r);
       const { read, problem } = await pedals.use(model, (ports) => loadFile({
@@ -334,7 +334,7 @@ async function runLoads(model, list) {
     say("");
   } else {
     close();
-    say(list.length === 1 ? `Loaded “${list[0].item.name}” into ${placeLabel(list[0].item)}.` : `Loaded ${done} files.`);
+    say(list.length === 1 ? `Loaded “${list[0].item.name}” into ${placeLabel(model, list[0].item)}.` : `Loaded ${done} files.`);
   }
   if (!state.reads[model] && connected(model)) await readAll([model]);
   render();
@@ -346,7 +346,7 @@ function sortOut(model, row) {
   const file = entry?.file ? state.store.fileById(entry.file) : null;
   const ours = entry?.state === "loaded";
   const save = (text, change) => () => { close(); busy("Saving…", async () => { await changeRecord(model, change); return text; }); };
-  const label = placeLabel(row);
+  const label = placeLabel(model, row);
   const choice = (title, detail, onclick) => el("button", { type: "button", onclick }, title, el("span", { className: "small", textContent: detail }));
   const note = el("p", { className: "problem small" });
   const supply = async () => {
@@ -404,7 +404,7 @@ function filesPage() {
       el("tbody", {}, ...files.map((f) => {
         const uses = state.store.usesOf(f.id);
         return el("tr", {}, el("td", { className: "name", textContent: f.name }), el("td", { className: "c-n", textContent: KIND_NAME[f.kind] }),
-          el("td", { textContent: uses.now.map((u) => `${u.record.name}, ${placeLabel(u)}`).join("; ") || "–" }),
+          el("td", { textContent: uses.now.map((u) => `${u.record.name}, ${placeLabel(u.record.model, u)}`).join("; ") || "–" }),
           el("td", { className: "c-do" }, uses.now.length ? null : act("Delete…", () => remove(f, uses.before), { "aria-label": `Delete ${f.name}` })));
       }))) : el("p", { className: "muted", textContent: "Files you load onto a pedal are kept here." }),
   ];

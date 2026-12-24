@@ -33,7 +33,7 @@ What Claude loaded, all from the same IR and NAM you used today:
 | **Yours**, by Valeton's software | User IR 3, SnapTone 53 | User IR 1, SnapTone 3 |
 | **Our conversion** | User IR 5, SnapTone 55 | User IR 5, SnapTone 4 |
 | **Valeton's conversion, sent by us** | SnapTone 56 | SnapTone 5 |
-| Ours again, by the app's own steps | User IR 6, SnapTone 57 | User IR 6, SnapTone 6 (DST) |
+| Ours again, by the app's own steps | User IR 6, SnapTone 57 | User IR 6, DST SnapTone 1 |
 
 1. **Checks: the files survive being switched off.** Turn each pedal off and
    on. The places above should still show their names.

@@ -23,15 +23,20 @@ async function readGp200(reader, places) {
   if (reader.timing.gapMs) await new Promise((r) => setTimeout(r, reader.timing.gapMs * 2));
   for (const kind of ["ir", "snapTone"]) {
     for (const [i, msg] of gp200.REQUESTS[kind].entries()) {
-      places.push(gp200.decodePlace(kind, await reader.ask(placeLabel({ kind, number: i + 1 }), msg, () => gp200.replyTo(kind, i))));
+      places.push(gp200.decodePlace(kind, await reader.ask(placeLabel("GP-200", { kind, number: i + 1 }), msg, () => gp200.replyTo(kind, i))));
     }
   }
   return model;
 }
 
-export const placeLabel = ({ kind, number }) => `${kind === "ir" ? "User IR" : "SnapTone"} ${number}`;
+/** The GP-200's SnapTones 6-10 play in DST, and Valeton's software numbers those from 1 again (seen 2026-12-24). */
+export const isDst = (pedal, { kind, number }) => pedal === "GP-200" && kind === "snapTone" && number > 5;
+/** The number to show. Records and messages keep 1-10. */
+export const placeNumber = (pedal, place) => (isDst(pedal, place) ? place.number - 5 : place.number);
+export const placeLabel = (pedal, place) =>
+  `${isDst(pedal, place) ? "DST " : ""}${place.kind === "ir" ? "User IR" : "SnapTone"} ${placeNumber(pedal, place)}`;
 
-const describe = (p) => `${placeLabel(p)}: ${p.state}, flag ${p.flag}, "${p.name}"${p.sum === undefined ? "" : `, sum ${p.sum}`}`;
+const describe = (pedal, p) => `${placeLabel(pedal, p)}: ${p.state}, flag ${p.flag}, "${p.name}"${p.sum === undefined ? "" : `, sum ${p.sum}`}`;
 
 /**
  * One full read. Never throws for a pedal problem: places not read are simply
@@ -53,7 +58,7 @@ export async function readNames(pedal, { input, output, log, timing }) {
   } finally {
     reader.close();
   }
-  for (const p of places) log.info(`  ${describe(p)}`);
+  for (const p of places) log.info(`  ${describe(pedal, p)}`);
   const result = { pedal, device, places, total, error, rereads: reader.rereads, ms: Math.round(performance.now() - t0) };
   log.info(`${pedal}: ${summary(result)}`);
   return result;
@@ -76,10 +81,10 @@ export function compareReads(before, after) {
   const changes = both
     .map((p) => ({ before: old.get(key(p)), after: p }))
     .filter(({ before: a, after: b }) => a.flag !== b.flag || a.name !== b.name || a.sum !== b.sum);
-  return { compared: both.length, total: after.total, changes };
+  return { pedal: after.pedal, compared: both.length, total: after.total, changes };
 }
 
-export function describeComparison({ compared, total, changes }) {
+export function describeComparison({ pedal, compared, total, changes }) {
   const head = `Compared with the read before: ${compared} of ${total} places compared, ${changes.length} changed`;
-  return [head, ...changes.map(({ before, after }) => `  ${describe(before)}  ->  ${describe(after)}`)];
+  return [head, ...changes.map(({ before, after }) => `  ${describe(pedal, before)}  ->  ${describe(pedal, after)}`)];
 }

@@ -987,7 +987,12 @@ switched both pedals off and on, then looked in Valeton's desktop software.
   All as loaded; the other places visible are empty.
 - **GP-200 SnapTone 6 `App Amp`:** also there, first of the SnapTones in the
   DST module's list (developer). So all seven GP-200 files survived: pass.
-  The developer calls that place DST SnapTone 1; we number it 6.
+  Valeton's DST list then goes on "SnapTone 2" to "SnapTone 5" (screenshot),
+  so its numbers start at 1 again there.
+- **Changed to match:** our app now shows those five places as DST SnapTone
+  1-5, not SnapTone 6-10. Labels only: records and messages keep 6-10. Notes
+  and logs before today use the old numbers. Suite 54 pass; seen on the page
+  with fake pedals.
 - **Not seen yet:** the GP-50.
 - Also shows that Valeton's software lists our uploads like its own, by the
   same names our tool reads. It doesn't prove the sound (Q20).

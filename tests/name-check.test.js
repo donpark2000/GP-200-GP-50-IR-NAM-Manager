@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Logger } from "../src/core/log.js";
-import { compareReads, describeComparison, readNames, summary } from "../src/core/name-check.js";
+import { compareReads, describeComparison, placeLabel, readNames, summary } from "../src/core/name-check.js";
 import { Reader } from "../src/core/reader.js";
 import { FakeGp200, FakeGp50 } from "../src/dev/fake-pedals.js";
 
@@ -30,9 +30,10 @@ test("GP-50: every place is read, with three requests", async () => {
 test("GP-200: every place is read, one request each", async () => {
   const pedal = new FakeGp200();
   pedal.load("snapTone", 6, "Fuzz");
-  const { result } = await read("GP-200", pedal);
+  const { result, log } = await read("GP-200", pedal);
   assert.equal(result.error, null);
   assert.equal(result.places.length, 30);
+  assert.match(log, /DST SnapTone 1: loaded, flag 0, "Fuzz"/);
   assert.equal(pedal.sent.length, 32);
   assert.match(summary(result), /^GP-200\. 30 of 30 places read, 1 loaded, 29 empty, 0 re-reads/);
 });
@@ -75,7 +76,7 @@ test("comparing two reads names exactly what changed", async () => {
   pedal.load("ir", 1, "Same", 5);
   const { result: before } = await read("GP-200", pedal);
   const { result: again } = await read("GP-200", pedal);
-  assert.deepEqual(compareReads(before, again), { compared: 30, total: 30, changes: [] });
+  assert.deepEqual(compareReads(before, again), { pedal: "GP-200", compared: 30, total: 30, changes: [] });
   pedal.load("ir", 1, "Same", 6); // only the sum differs
   pedal.load("snapTone", 3, "New");
   const { result: after } = await read("GP-200", pedal);
@@ -88,4 +89,12 @@ test("a comparison with a read that stopped says how little it compared", async 
   const { result: before } = await read("GP-200", new FakeGp200());
   const c = compareReads(before, { ...before, places: before.places.slice(0, 4) });
   assert.match(describeComparison(c)[0], /4 of 30 places compared, 0 changed/);
+});
+
+test("places are numbered as Valeton's software shows them: the GP-200's DST ones start at 1 again", () => {
+  const all = (pedal, kind, from, to) => Array.from({ length: to - from + 1 }, (_, i) => placeLabel(pedal, { kind, number: from + i }));
+  const five = (what) => [1, 2, 3, 4, 5].map((n) => `${what} ${n}`);
+  assert.deepEqual(all("GP-200", "snapTone", 1, 10), [...five("SnapTone"), ...five("DST SnapTone")]);
+  assert.deepEqual(all("GP-200", "ir", 5, 6), ["User IR 5", "User IR 6"]);
+  assert.deepEqual(all("GP-50", "snapTone", 5, 6), ["SnapTone 5", "SnapTone 6"], "the GP-50 has one list");
 });

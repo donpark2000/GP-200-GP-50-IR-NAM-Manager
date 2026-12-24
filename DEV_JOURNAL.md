@@ -977,3 +977,15 @@ the list near the top):
   (restored from git), as `.gitignore` had been earlier the same week.
 - Test a wait's clock from the moment it matters: a reply timer that began
   before a long send passed on fast hardware and failed in slow tests.
+
+## 2026-12-24: Developer's review tests (`REVIEW.md`), results as they come
+
+**Test 1, power cycle** (criterion 5 of the upload test). The developer
+switched both pedals off and on, then looked in Valeton's desktop software.
+- **GP-200, seen in two screenshots:** SnapTone 3 `T-1 Lead_Amp M1`, 4 `Own
+  Amp`, 5 `Val Amp`; User IR 1 `T-1 Lead_Cab M1`, 5 `Own Cab`, 6 `App Cab`.
+  All as loaded; the other places visible are empty. Pass for these six.
+- **Not seen yet:** GP-200 SnapTone 6 `App Amp` (it plays in DST, so it isn't
+  in the AMP list), and the GP-50.
+- Also shows that Valeton's software lists our uploads like its own, by the
+  same names our tool reads. It doesn't prove the sound (Q20).

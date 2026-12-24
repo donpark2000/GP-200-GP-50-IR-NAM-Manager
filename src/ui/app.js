@@ -466,13 +466,16 @@ function backupPage() {
       el("dl", {}, el("dt", { textContent: "Folder" }), el("dd", { textContent: folder ? folder.name + (state.backupDir ? "" : " (not open)") : "No backup folder chosen" }),
         el("dt", { textContent: "Last backup" }), el("dd", { textContent: last ? when(last.date) : "None" })),
       state.backupProblem ? el("p", { className: "problem", textContent: state.backupProblem }) : null,
-      el("p", { className: "muted", textContent: "A backup is made when the app opens, if anything changed. The last five are kept. Use another drive or a synced folder." }),
+      el("p", { textContent: "Each backup is one zip file with everything in your data folder: your saved files, and the record of what's on each pedal." }),
+      el("p", { textContent: "The app makes a new one when it opens, if you've loaded files or changed the record since the last backup. So what you do today is backed up the next time you open the app, or when you press “Back up now”." }),
+      el("p", { textContent: "The 5 most recent backups are kept. Older ones are deleted." }),
+      folder ? null : el("p", { textContent: "The backup folder can be anywhere except inside your data folder. A different drive, or a folder that's copied online such as OneDrive, is safest: a failed drive then can't take both." }),
       folder ? el("label", { className: "field" }, el("span", { textContent: "Where the folder is, as a reminder" }), where) : null,
       el("div", { className: "bar" },
         state.backupDir ? act("Back up now", () => busy("Backing up…", backUpNow), { className: "main" }) : folder ? act(`Open “${folder.name}”`, reopen, { className: "main" }) : null,
         act(folder ? "Choose another folder…" : "Choose a backup folder…", chooseBackupDir, folder ? {} : { className: "main" }))),
-    el("section", { className: "panel" }, el("h3", { textContent: "Data folder" }), el("p", { textContent: `“${dir.name}”` }),
-      el("p", { className: "muted", textContent: "To restore a backup, choose an empty folder with “Use another folder…” on the Home page; the app then asks which backup." })),
+    el("section", { className: "panel" }, el("h3", { textContent: "Restoring a backup" }),
+      el("p", { textContent: `A backup is restored into a new, empty folder, so your present data folder, “${dir.name}”, isn't changed. On the Home page, press “Use another folder…” and choose the empty folder. The app then lets you pick the backup.` })),
   ];
 }
 

@@ -1135,3 +1135,15 @@ less. A check of every page's buttons for a missing fill or border finds none.
 **Proposed for the standards skill** (`WEB-UI.md`; the developer's principles):
 one clear way to do a thing on a screen; anything pressable looks pressable.
 Evidence: this session, one first use of the app hit both within minutes.
+
+**Backup page** (developer): "if anything changed", "the last five are kept"
+and "use another drive or a synced folder" were each unclear, the last also on
+whether it's a must. Rewritten in full sentences; restoring has its own section.
+- The developer expected a current copy at all times plus four before it, and
+  asked whether six loads in one session use up all five. They don't: a
+  session makes one backup, the next time the app opens. But until then its
+  loads aren't backed up, and "Back up now" pressed several times in a day does
+  push out older ones.
+- **Proposed (Claude), waiting for the developer:** update the day's backup
+  after every load, and keep one per day for the last five days the app was
+  used. It would replace "Backups" 2 and 3 in `DESIGN.md`.

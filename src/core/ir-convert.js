@@ -26,10 +26,14 @@ export function readWav(bytes) {
       let code = view.getUint16(body, true);
       if (code === EXTENSIBLE && size >= 40) code = view.getUint16(body + 24, true);
       format = { code, channels: view.getUint16(body + 2, true), rate: view.getUint32(body + 4, true), bits: view.getUint16(body + 14, true) };
-    } else if (tag(at) === "data") data = { at: body, size: Math.min(size, bytes.length - body) };
+    } else if (tag(at) === "data") {
+      const here = bytes.length - body;
+      // Programs that can't go back to fill in the size leave it at the maximum.
+      data = { at: body, size: Math.min(size, here), cut: size > here && size < 0x7ffff000 };
+    }
     at = body + size + (size & 1);
   }
-  if (!format || !data) throw new Error("This WAV file is incomplete.");
+  if (!format || !data) throw new Error("This WAV file is damaged or cut short.");
   const { code, channels, rate, bits } = format;
   const read = {
     [`${PCM} 16`]: (o) => view.getInt16(o, true) / 0x8000,
@@ -38,13 +42,13 @@ export function readWav(bytes) {
     [`${FLOAT} 32`]: (o) => view.getFloat32(o, true),
     [`${FLOAT} 64`]: (o) => view.getFloat64(o, true),
   }[`${code} ${bits}`];
-  if (!read) throw new Error(`This kind of WAV isn't supported (type ${code}, ${bits}-bit).`);
-  if (!channels || rate < 8000 || rate > 384000) throw new Error("This WAV file's header makes no sense.");
+  if (!read) throw new Error(`This kind of WAV isn't supported (type ${code}, ${bits}-bit). Use a 16, 24 or 32-bit one.`);
+  if (!channels || rate < 8000 || rate > 384000) throw new Error("This WAV file is damaged.");
   const step = channels * bits / 8;
   const samples = Float32Array.from({ length: Math.floor(data.size / step) }, (_, i) => read(data.at + i * step));
   if (!samples.length) throw new Error("This WAV file has no audio.");
-  if (!samples.every(Number.isFinite)) throw new Error("This WAV file has damaged samples.");
-  return { samples, channels, rate, bits };
+  if (!samples.every(Number.isFinite)) throw new Error("This WAV file is damaged.");
+  return { samples, channels, rate, bits, cut: data.cut };
 }
 
 export function convertIr(pedal, bytes) {
@@ -52,7 +56,9 @@ export function convertIr(pedal, bytes) {
   const wav = readWav(bytes);
   const seconds = wav.samples.length / wav.rate;
   // Only the start is kept, so only the start is resampled (with room for the filter's tail).
-  const start = wav.samples.subarray(0, Math.ceil((count + 256) * wav.rate / IR_RATE));
+  const wanted = Math.ceil((count + 256) * wav.rate / IR_RATE);
+  if (wav.cut && wav.samples.length < wanted) throw new Error("This WAV file is cut short.");
+  const start = wav.samples.subarray(0, wanted);
   const at44 = wav.rate === IR_RATE ? start : resample(start, wav.rate, IR_RATE);
   const data = new Uint8Array(count * 4);
   const view = new DataView(data.buffer);

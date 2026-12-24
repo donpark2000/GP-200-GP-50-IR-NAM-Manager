@@ -114,7 +114,7 @@ test("IR: 24-bit samples are kept exactly, the first channel is used, other rate
 test("IR: silent, cut short and other files are refused", () => {
   assert.throws(() => convertIr("GP-50", wavFile({ at: () => 0 })), /silent/);
   assert.throws(() => readWav(new TextEncoder().encode("{\"version\": 1}")), /isn't a WAV/);
-  assert.throws(() => readWav(wavFile().subarray(0, 30)), /incomplete/);
+  assert.throws(() => readWav(wavFile().subarray(0, 30)), /cut short/);
 });
 
 test("names from files fit the pedal", () => {

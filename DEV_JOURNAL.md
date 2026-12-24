@@ -32,6 +32,10 @@ and points there rather than copying.
   `SURVEY.md`, "For the next survey". Not to be raised before then.
 - **Q22. Back up after every load, and keep one backup per day?** Proposed by
   Claude in the entry of 2026-12-24, "Backup page". (2026-12-24.)
+- **Q23. Say so when a file is usable but doubtful?** (a) a NAM the converter
+  can't match closely; (b) a WAV far too long to be a cab IR; (c) an IR whose
+  peaks are clipped. Claude suggests one plain sentence before Load, never a
+  refusal. (2026-12-24.)
 - **Q15. May the web app load from or send to other sites?** Hosting is
   decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
   The repo stays private during development, with the app run locally
@@ -1167,3 +1171,33 @@ whether it's a must. Rewritten in full sentences; restoring has its own section.
   whether the pedals are built in or found by port; how to see the first
   screens again (a private window); when backups are made and how many are
   kept; a different drive for backups: suggestion or requirement.
+
+**Test 3, loading from Edge to the real pedals: works.** The developer loaded
+both pedals from the app; Valeton's desktop programs show every file as loaded
+correctly. Not yet listened to.
+
+**Bad files** (developer: "A graceful fail with an useful error message is
+great. A crash or corrupted upload is not."). About 40 broken or odd WAVs,
+20,000 randomly damaged ones, and about 20 damaged copies each of an A1 NAM and
+an A2 one were put through the readers; five nonsense NAMs the reader took were
+converted in full.
+- **Already right:** conversion and its checks come before anything is sent.
+  No WAV crashed it or gave data a pedal can't take.
+- **Found and fixed:** (1) a NAM was checked only at Load, after it had been
+  saved; now when it's added, and nothing refused is saved. (2) A silent NAM
+  and one 64 dB over full level would have been loaded; both refused. (3) A
+  sample rate of 1e9 ended in "Array buffer allocation failed", and 7 was
+  taken; both refused. (4) A WAV cut short before the part a pedal keeps was
+  taken silently; refused. (5) Messages reworded without jargon. (6) A file of
+  the wrong kind was refused but saved anyway; no longer.
+- **Not refused, on purpose: a poor match.** Of the developer's ten NAMs,
+  `Recti_HG711` and `Super Lead` come out "very different" from the original by
+  the converter's own measure (error -4 to -2 dB; the other eight -15 to -5).
+  A limit there would refuse real files. Whether to say so on screen: Q23.
+- A single wild weight (1e30) gives a poor match and is loaded: it can't be
+  told from those two, and its level is ordinary.
+- **Left as is:** a two-minute song is taken as an IR (its first 12 or 23 ms);
+  a float WAV above full level is clipped without a word. Q23.
+- Suite 59 pass, including 3,000 randomly damaged WAVs and "nothing is sent for
+  a file that can't be converted". Six refusals seen on the page with fake
+  pedals; nothing was saved.

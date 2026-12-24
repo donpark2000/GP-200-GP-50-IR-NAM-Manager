@@ -7,6 +7,7 @@ import { backUp, backupFolderProblem, needsBackup, restore } from "../core/backu
 import { kindOfFile, loadFile, toLoadAgain } from "../core/loader.js";
 import { Logger } from "../core/log.js";
 import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js";
+import { readNam } from "../core/nam-read.js";
 import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
 import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withTheirs } from "../core/record.js";
 import { isEmpty, Store } from "../core/store.js";
@@ -84,11 +85,18 @@ function pickFile(accept) {
   });
 }
 
-async function addToLibrary(file) {
+/** Checks and saves a file for one kind of place. Throws, saying why and saving nothing, if it can't be used there. */
+async function addToLibrary(file, wanted) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const kind = kindOfFile(bytes);
   if (!kind) throw new Error(`“${file.name}” isn't a WAV or NAM file.`);
-  if (kind === "ir") await convert("GP-200", "ir", bytes); // says why if it can't be used
+  if (kind !== wanted) throw new Error(`“${file.name}” is ${kind === "ir" ? "an IR" : "a NAM"}. This place takes ${wanted === "ir" ? "an IR" : "a NAM"}.`);
+  try {
+    if (kind === "ir") await convert("GP-200", "ir", bytes);
+    else readNam(new TextDecoder().decode(bytes));
+  } catch (e) {
+    throw new Error(`“${file.name}” can't be added. ${e.message}`);
+  }
   return state.store.addFile({ name: file.name, kind, bytes });
 }
 
@@ -262,8 +270,7 @@ function loadDialog(model, row, start = {}) {
     const [file] = await pickFile(row.kind === "ir" ? ".wav" : ".nam");
     if (!file) return;
     try {
-      const added = await addToLibrary(file);
-      if (added.kind !== row.kind) throw new Error(`“${file.name}” is ${added.kind === "ir" ? "an IR" : "a NAM"}; this place takes ${row.kind === "ir" ? "an IR" : "a NAM"}. It's in the library.`);
+      const added = await addToLibrary(file, row.kind);
       chosen = added.id;
       fill();
       suggest();
@@ -351,8 +358,7 @@ function addTheirFile(model, row) {
     const [picked] = await pickFile(kind === "ir" ? ".wav" : ".nam");
     if (!picked) return;
     try {
-      const added = await addToLibrary(picked);
-      if (added.kind !== kind) throw new Error(`“${picked.name}” is ${added.kind === "ir" ? "an IR" : "a NAM"}; this place holds ${kind === "ir" ? "an IR" : "a NAM"}.`);
+      const added = await addToLibrary(picked, kind);
       close();
       await busy("Saving…", async () => {
         await changeRecord(model, (r) => withIdentity(r, kind, number, { file: added, name: pedal.name, date: new Date().toISOString() }));

@@ -45,6 +45,19 @@ test("every way the pedal and the record can differ", async () => {
   assert.equal(status(r, await read(fake))[1], "different"); // changed again: pointed out again
 });
 
+test("a file that can't be converted never reaches the pedal, and nothing is recorded", async () => {
+  const s = await setUp();
+  const bad = await s.store.addFile({ name: "Cut.wav", kind: "ir", bytes: wavFile().slice(0, 344) });
+  let sent = 0;
+  const send = s.fake.output.send.bind(s.fake.output);
+  s.fake.output.send = (...a) => { sent++; return send(...a); };
+  await assert.rejects(load(s, { item: { kind: "ir", number: 2, name: "Cut", file: bad.id } }), /cut short/);
+  assert.equal(sent, 0);
+  assert.deepEqual(s.slot.record, newRecord("GP-50", "Mine"));
+  await load(s);
+  assert.ok(sent > 0); // the counter does count
+});
+
 test("a place remembers what it held before, newest first", () => {
   let r = newRecord("GP-50", "Mine");
   for (const n of ["A", "B", "C", "C"]) r = withEntry(r, "ir", 1, loaded(n, n));

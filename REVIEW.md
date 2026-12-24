@@ -44,6 +44,10 @@ What Claude loaded, all from the same IR and NAM you used today:
      works.
    - NAM: yours against our conversion. This one may differ, and ours may be
      louder. Is it as good, better or worse?
+   - GP-50: turning on the SnapTone (NS) turns AMP and CAB off. So compare
+     the IRs with NS off and any amp on, and the NAMs with NS alone. Without
+     a cab they sound harsh; compare them with each other. The GP-200 can
+     use both at once.
 3. **Checks: Edge can load a file.** Start the app, choose a new empty folder
    when asked, and press Connect. Edge asks about MIDI: allow it. Load an IR,
    then a NAM, into empty places on each pedal. A NAM takes about a minute.

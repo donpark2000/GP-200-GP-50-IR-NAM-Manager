@@ -1000,6 +1000,14 @@ switched both pedals off and on, then looked in Valeton's desktop software.
 - **Test 1: pass on both pedals, 14 of 14 files.** Criterion 5 of the upload
   test is met.
 - Valeton Suite gives the SnapTones no numbers, but calls our 54 "Empty 4"
-  and our 58 "Empty 8". What the GP-50's own screen shows: to ask.
+  and our 58 "Empty 8". On the pedal the developer finds them by name; our
+  numbers 51-80 stay.
+
+**GP-50: a SnapTone and a user IR can't play together.** Turning on NS
+disables AMP and CAB (developer; GP-50 manual, page 15). Claude's listening
+instructions had used both at once there; corrected in `REVIEW.md`. So a NAM
+of an amp alone has no cab on the GP-50, and most of the pedal's factory amp
+SnapTones are described as made with a cabinet. On the GP-200 a SnapTone
+plays in AMP or DST, leaving CAB free.
 - Also shows that Valeton's software lists our uploads like its own, by the
   same names our tool reads. It doesn't prove the sound (Q20).

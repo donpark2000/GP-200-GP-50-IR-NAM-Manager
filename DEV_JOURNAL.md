@@ -17,9 +17,6 @@ and points there rather than copying.
   (CLAUDE.md, "Writing to the pedal"). (2026-12-20; globals and styles
   dropped 2026-12-21.) Rules W1-W7 drafted and used 2026-12-23; the
   developer's review is `REVIEW.md`, choice 2.
-- **Q20. Does the GP-50 treat our NAM data like the GP-200?** On the GP-200
-  our conversion sounds close to Valeton's once turned down (2026-12-24).
-  Left: one listen on the GP-50 (`REVIEW.md`, test 2). (2026-12-23.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
@@ -40,6 +37,11 @@ and points there rather than copying.
   (2026-12-22; narrowed 2026-12-23.)
 
 ## Resolved
+
+- **Q20. Does our NAM conversion sound right, and does the GP-50 treat the
+  data like the GP-200?** Yes, by the developer's ear, with one NAM. GP-200:
+  close to Valeton's once turned down. GP-50: the same, with at most a very
+  slight volume difference. (Resolved 2026-12-24; entry of that date.)
 
 - **Q3. Do the published upload protocols work on our firmware?** Yes, on
   the GP-50 (1.1.0) and GP-200 (1.8.0): 10 of 10 uploads taken, 2026-12-23
@@ -1032,7 +1034,14 @@ on, and one file different from 64-A in each of the others.
   it does not matter that much", because anyone who loads an amp starts by
   adjusting its settings. Claude takes this as: NAM loading stays, with
   our converter.
-- **GP-50:** not listened to yet.
+- **GP-50, NAM** (empty patch, only NS on): `T1 LeadAmp` and `Own Amp` "sound
+  the same", with maybe a very slight volume difference. So the converter's
+  assumption, that the GP-50 handles the data like the GP-200, holds by ear.
+- **Not explained:** ours is clearly louder on the GP-200 but not on the
+  GP-50. Our model of the pedal predicts a gap on both. The level table below
+  uses a leftover file from the GP-200 or GP-50 load, not known which. Not
+  chased: it changes nothing the user can't adjust.
+- **GP-50, IR:** not reported. To hear during the Edge test.
 
 **Can our level match Valeton's?** Measured again in our model of the pedal,
 one NAM (`HK40D Lead DCO M1965.nam`, loudness -26.2 in its own metadata),

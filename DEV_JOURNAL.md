@@ -28,6 +28,8 @@ and points there rather than copying.
   `GP-200-GP-50-IR-NAM-Manager` (developer, 2026-12-23). Still open: the
   name shown in the app, and the default folder names (`Valeton Tracker`
   is a placeholder). (2026-12-21.)
+- **Next monthly survey, about 2027-01-09:** leads are collected in
+  `SURVEY.md`, "For the next survey". Not to be raised before then.
 - **Q22. Back up after every load, and keep one backup per day?** Proposed by
   Claude in the entry of 2026-12-24, "Backup page". (2026-12-24.)
 - **Q15. May the web app load from or send to other sites?** Hosting is

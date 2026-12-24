@@ -180,6 +180,24 @@ TypeScript code. Both are GPL-3.0, so the licences allow it.
 - Do the published GP-200 and GP-50 upload protocols work on our firmware
   (GP-200 1.8.0, GP-50 1.1.0)? This is Stage 2, verified on hardware.
 
+## For the next survey (about 2027-01-09)
+
+Leads to look at in the monthly survey, which serves this project and the
+Patch Manager. Not researched yet.
+
+- **Stratum Audio** (from the developer, 2026-12-24):
+  https://github.com/StratumAudio/stratumaudio.github.io and
+  https://stratumaudio.github.io/index.html. As the developer describes it: a
+  GP-5 editor, and three custom firmwares for the GP-5, each for a different
+  instrument; patches made for that firmware need that editor. **Licence
+  unclear to the developer: check it first**, and copy no code unless it is
+  GPL-3.0-compatible. The GP-5 and firmware are both out of scope for us, so
+  the interest is in what can be learned.
+- **GitHub topic lists** (from the developer, 2026-12-24):
+  https://github.com/topics/valeton and https://github.com/topics/valeton-gp5.
+  They seem to list several open-source projects; check them for ones we don't
+  know, at every survey.
+
 ## Sources
 
 GitHub repos linked in the table above;

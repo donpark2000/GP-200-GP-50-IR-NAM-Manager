@@ -28,6 +28,13 @@ and points there rather than copying.
   `GP-200-GP-50-IR-NAM-Manager` (developer, 2026-12-23). Still open: the
   name shown in the app, and the default folder names (`Valeton Tracker`
   is a placeholder). (2026-12-21.)
+- **Q21. What form should the help take?** The developer: a Help page, or
+  small "i" buttons beside parts of the screen that open a short explanation.
+  Claude suggests both, with separate jobs: "i" for what one thing on the
+  screen is, the page for how it all works. Written once the screens have
+  settled (after tests 3-5 in `REVIEW.md`). (2026-12-24.)
+- **Q22. Back up after every load, and keep one backup per day?** Proposed by
+  Claude in the entry of 2026-12-24, "Backup page". (2026-12-24.)
 - **Q15. May the web app load from or send to other sites?** Hosting is
   decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
   The repo stays private during development, with the app run locally

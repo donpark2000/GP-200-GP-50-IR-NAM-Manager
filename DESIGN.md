@@ -12,7 +12,10 @@ can be repeated. The pedals can't send those files back. (Developer,
 problem is unsolved, patches already have a good backup tool, and a small
 tool is easier for an editor project to reuse.)
 
-1. **Upload** IR and NAM files (later stages; see the stage plan).
+**Designed so that anyone could use it**, not only the developer, although
+the repo is private for now (developer, 2026-12-24).
+
+1. **Upload** IR and NAM files (see the stage plan).
 2. **Keep track** of exactly what was uploaded and where, well enough to
    repeat it.
 3. **Detect**, where possible, pedal changes that don't match our record,
@@ -176,7 +179,8 @@ Revised 2026-12-23 (developer: prove uploads before anything else).
    in review (`REVIEW.md`).
 4. ~~Decide: both kinds, IRs only, or tracking only~~: both kinds, 2026-12-24,
    from the listening test on the GP-200.
-5. **Finish and publish:** installable, on GitHub Pages.
+5. **Finish and publish:** help for people new to the app (developer,
+   2026-12-24; its form is journal Q21), installable, on GitHub Pages.
 
 The code: `src/core` (no screens, reusable), `src/ui`, `src/vendor` (the
 converter), `src/dev` (fake pedals and folder). `index.html?fake` runs with

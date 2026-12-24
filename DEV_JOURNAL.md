@@ -28,11 +28,6 @@ and points there rather than copying.
   `GP-200-GP-50-IR-NAM-Manager` (developer, 2026-12-23). Still open: the
   name shown in the app, and the default folder names (`Valeton Tracker`
   is a placeholder). (2026-12-21.)
-- **Q21. What form should the help take?** The developer: a Help page, or
-  small "i" buttons beside parts of the screen that open a short explanation.
-  Claude suggests both, with separate jobs: "i" for what one thing on the
-  screen is, the page for how it all works. Written once the screens have
-  settled (after tests 3-5 in `REVIEW.md`). (2026-12-24.)
 - **Q22. Back up after every load, and keep one backup per day?** Proposed by
   Claude in the entry of 2026-12-24, "Backup page". (2026-12-24.)
 - **Q15. May the web app load from or send to other sites?** Hosting is
@@ -44,6 +39,9 @@ and points there rather than copying.
   (2026-12-22; narrowed 2026-12-23.)
 
 ## Resolved
+
+- **Q21. What form should the help take?** A Help page plus a few "i" buttons,
+  written after tests 3-5 (developer, 2026-12-24; `DESIGN.md`).
 
 - **Q20. Does our NAM conversion sound right, and does the GP-50 treat the
   data like the GP-200?** Yes, by the developer's ear, with one NAM. GP-200:
@@ -1154,3 +1152,16 @@ whether it's a must. Rewritten in full sentences; restoring has its own section.
 - **Proposed (Claude), waiting for the developer:** update the day's backup
   after every load, and keep one per day for the last five days the app was
   used. It would replace "Backups" 2 and 3 in `DESIGN.md`.
+
+**Help: what to cover** (collected as questions come up; Q21).
+- **"i" buttons**, only where a clear label isn't enough: "Not loaded by this
+  app", "Check for changes", "Before: …", how backups work.
+- **Help page:** quick start; browsers, pedals and firmware; what IRs, NAMs and
+  SnapTones are ("N->S" on the GP-50); a SnapTone turns AMP and CAB off on the
+  GP-50, not on the GP-200; a name can be checked on the pedal, the contents
+  can't; restoring a backup; when something goes wrong; not Valeton's software.
+- **Asked by the developer so far:** what "Upload from mobile" is (Edge's own
+  button); why no question came up on connecting (MIDI already allowed);
+  whether the pedals are built in or found by port; how to see the first
+  screens again (a private window); when backups are made and how many are
+  kept; a different drive for backups: suggestion or requirement.

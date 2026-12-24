@@ -58,6 +58,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-23 | **The file's name and the name on the pedal are two separate pieces of data**, both kept. If our tool ever renames on the pedal, only the second changes. A rename made in Valeton's software shows as a mismatch. | Developer |
 | 2026-12-23 | **Uploads proven first**, then one app that uploads and tracks. Tested the same day; see the stage plan. | Developer |
 | 2026-12-24 | **The GP-200's DST SnapTones are shown as DST SnapTone 1-5**, as Valeton's software numbers them. The records keep the pedal's own 6-10. | Claude's proposal, from the developer's screenshot |
+| 2026-12-24 | **Help: a Help page for how it all works, and a few "i" buttons for what one thing on the screen is.** Written after tests 3-5. An "i" never makes up for an unclear screen. | Developer's idea; both together is Claude's proposal, accepted |
 | 2026-12-24 | **Nothing touches a pedal until its own Connect button is pressed**, on a Home page like the Patch Manager's. Plugging one in, or opening the app, doesn't connect it. | Developer; the page itself is Claude's |
 | 2026-12-24 | **Files loaded by other software need nothing from the user.** The words "not identified", "identify" and "record names" are gone. Only a changed or missing file of ours is pointed out. | Developer found them unclear; the solution is Claude's |
 | 2026-12-24 | **NAM loading stays, with gp200-studio's converter.** Its NAMs come out louder than Valeton's; not corrected, since users adjust an amp's settings anyway. | Developer's view of the listening test; Claude's reading of it |
@@ -180,7 +181,7 @@ Revised 2026-12-23 (developer: prove uploads before anything else).
 4. ~~Decide: both kinds, IRs only, or tracking only~~: both kinds, 2026-12-24,
    from the listening test on the GP-200.
 5. **Finish and publish:** help for people new to the app (developer,
-   2026-12-24; its form is journal Q21), installable, on GitHub Pages.
+   2026-12-24; see "Decisions"), installable, on GitHub Pages.
 
 The code: `src/core` (no screens, reusable), `src/ui`, `src/vendor` (the
 converter), `src/dev` (fake pedals and folder). `index.html?fake` runs with

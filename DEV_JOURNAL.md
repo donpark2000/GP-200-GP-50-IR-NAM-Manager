@@ -1060,3 +1060,21 @@ Valeton's data from `C:\ProgramData\HTCache\namClo.clo`:
 - **Left as it is** (Claude, from the developer's view above). To settle it
   if it ever matters: load two or three quite different NAMs with Valeton's
   software and measure `namClo.clo` after each; it's overwritten every time.
+
+**Test 3, Edge: first screens** (developer, real pedals, before any load).
+Works: choosing a folder, starting new, and reading both pedals in Edge. The
+pedals connected without a question, because Edge had already been allowed
+MIDI for this address in the name check. What was confusing, and the change:
+
+| Seen | Changed to |
+|---|---|
+| A folder with other files was refused at the bottom of the screen, unseen; the button "looked like it had done nothing" | A window says so and offers "Choose another folder…". All messages are now at the top, and stay there when scrolling |
+| "Start new" and "Restore a backup" looked like text boxes | Buttons have a grey fill everywhere; Start new is the main one, each with a line on what it does |
+| "7 places need attention" for files loaded by other software; "not sure what I am supposed to do" | A panel says the pedal has files this app didn't load, what to do about them, and how to load one. Those rows say "Not identified", with an "Identify…" button; only real mismatches are pointed out in orange |
+
+- **New:** "Record all names", and a name-only place can be identified later
+  (it couldn't be before). Identifying it doesn't add to its history.
+- "Upload from mobile" in the folder window is Edge's own button, not ours.
+- **Checked** with fake pedals: refused folder, start new, record names,
+  identify, a load, a mismatch, a silent pedal; light and dark. Suite 55 pass.
+  Not yet seen by the developer on the real pedals.

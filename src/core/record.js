@@ -27,6 +27,22 @@ export function withEntry(record, kind, number, entry) {
   return { ...record, places: { ...record.places, [key]: { entries: [...(same ? past.slice(0, -1) : past), entry] } } };
 }
 
+/** A copy that keeps the names of files other software loaded; what's in them stays unknown. `rows` come from compare(). */
+export function withNames(record, rows, date) {
+  return rows.reduce((r, { kind, number, pedal }) => withEntry(r, kind, number,
+    { state: "loaded", file: null, fileName: null, name: pedal.name, date, by: "unknown", converter: null }), record);
+}
+
+/** A copy that says which library file a place's file is. That's the same load, now known, so a name-only entry is replaced. */
+export function withIdentity(record, kind, number, { file, name, date }) {
+  const key = placeKey(kind, number);
+  const past = record.places[key]?.entries ?? [];
+  const last = past.at(-1);
+  const known = last?.state === "loaded" && last.file === null && last.name === name ? past.slice(0, -1) : past;
+  return withEntry({ ...record, places: { ...record.places, [key]: { entries: known } } }, kind, number,
+    { state: "loaded", file: file.id, fileName: file.name, name, date, by: "other software, as told by the user", converter: null });
+}
+
 /** A copy that stops pointing out what this place shows now, until it shows something else. */
 export function withIgnored(record, kind, number, { state, name }) {
   const key = placeKey(kind, number);

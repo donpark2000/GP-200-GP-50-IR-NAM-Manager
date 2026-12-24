@@ -145,7 +145,7 @@ of our pedals, 2026-12-23; journal, "Name check results"). So the tool can say "
 | Same name | Probably ours | None needed, or load it again to be sure |
 | Different name | Renamed or replaced; can't tell which | Ignore, put ours back, or accept the pedal's |
 | Empty, but we have a record | Deleted or reset | Ignore, put ours back, or mark it empty |
-| Filled, but we have no record | Loaded by other software | Ignore, record the name as "contents unknown", or supply the file |
+| Filled, but we have no record | Loaded by other software | Identify it (supply the file), record the name only, or ignore. Not counted as a mismatch |
 
 "Put ours back" loads our file again, once the user confirms. When the user
 supplies a file for something other software loaded, only loading it again

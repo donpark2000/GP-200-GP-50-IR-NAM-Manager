@@ -8,14 +8,14 @@ import { kindOfFile, loadFile, toLoadAgain } from "../core/loader.js";
 import { Logger } from "../core/log.js";
 import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js";
 import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
-import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIgnored } from "../core/record.js";
+import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withNames } from "../core/record.js";
 import { isEmpty, Store } from "../core/store.js";
 import { convert } from "./convert.js";
 import { $, button, el, plural, when } from "./dom.js";
 import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 1";
+const VERSION = "test version 2";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -129,9 +129,12 @@ const connect = () => busy("Looking for pedals…", async () => {
 });
 
 const STATUS = {
-  match: "Name matches", recorded: "On record", empty: "", unknown: "Contents unknown", ignored: "Ignored",
-  different: "Different name", missing: "Missing", new: "Not on record", unexpected: "Can't tell",
+  match: "Name matches", recorded: "On record", empty: "", unknown: "Name only", ignored: "Ignored",
+  different: "Different name", missing: "Missing", new: "Not identified", unexpected: "Can't tell",
 };
+
+/** The pedal and the record disagree. A "new" file is no disagreement: other software loaded it. */
+const MISMATCH = PROBLEMS.filter((s) => s !== "new");
 
 function placeRow(model, row) {
   const { pedal, entry, before, status } = row;
@@ -140,14 +143,15 @@ function placeRow(model, row) {
   const label = placeLabel(model, row);
   const can = connected(model) && state.reads[model];
   let action = null;
-  if (PROBLEMS.includes(status) || status === "ignored") action = act("Sort out…", () => sortOut(model, row), { "aria-label": `Sort out ${label}` });
+  if (can && ["new", "unknown"].includes(status)) action = act("Identify…", () => sortOut(model, row), { "aria-label": `Identify ${label}` });
+  else if (MISMATCH.includes(status) || status === "ignored") action = act("Sort out…", () => sortOut(model, row), { "aria-label": `Sort out ${label}` });
   else if (can && status !== "unexpected") action = act(status === "empty" ? "Load…" : "Replace…", () => loadDialog(model, row), { "aria-label": `Load ${label}` });
-  return el("tr", { className: PROBLEMS.includes(status) ? "attention" : "" },
+  return el("tr", { className: MISMATCH.includes(status) ? "attention" : status === "new" ? "fresh" : "" },
     el("td", { className: "c-n", textContent: placeNumber(model, row) }),
     el("td", { className: "c-pedal name", textContent: shown || (status === "empty" ? "–" : "") }),
     el("td", {}, entry?.state === "loaded" ? entry.fileName ?? "" : "",
       was ? el("button", { type: "button", className: "quiet small", textContent: `Before: ${was.fileName ?? was.name}`, onclick: () => history(model, row) }) : null),
-    el("td", { className: `c-status ${PROBLEMS.includes(status) ? "warn" : "muted"}`, textContent: STATUS[status] }),
+    el("td", { className: `c-status ${MISMATCH.includes(status) ? "warn" : "muted"}`, textContent: STATUS[status] }),
     el("td", { className: "c-do" }, action));
 }
 
@@ -165,14 +169,30 @@ function placeTable(model, title, rows) {
     el("tbody", {}, ...body));
 }
 
+/** Files that other software put on the pedal, and what to do next. */
+function foundPanel(model, found) {
+  const keep = () => busy("Saving…", async () => {
+    await changeRecord(model, (r) => withNames(r, found, new Date().toISOString()));
+    return `${plural(found.length, "name")} recorded.`;
+  });
+  return el("section", { className: "panel found" },
+    el("h3", { textContent: `This ${model} has ${plural(found.length, "file")} that this app didn't load` }),
+    el("p", { textContent: found.length === 1
+      ? "It's marked “Not identified”. If you know which file it is, press Identify… beside it, or record just its name for now. You can also leave it."
+      : "They're marked “Not identified”. If you know which file one is, press Identify… beside it, or record just the names for now. You can also leave them." }),
+    el("p", { textContent: "To load a file, press Load… beside an empty place." }),
+    act(found.length === 1 ? "Record the name" : `Record all ${found.length} names`, keep));
+}
+
 function pedalPage(model) {
   const slot = slotOf(model);
   const slots = state.store.recordsOf(model);
   const on = connected(model) && state.reads[model];
   const rows = rowsOf(model);
-  const attention = rows.filter((r) => PROBLEMS.includes(r.status)).length;
+  const attention = rows.filter((r) => MISMATCH.includes(r.status)).length;
+  const found = rows.filter((r) => r.status === "new");
   const again = on && slot ? toLoadAgain(rows, slot.record, state.store) : [];
-  const text = on ? `Connected (${on.device}). ${attention ? `${plural(attention, "place needs", "places need")} attention.` : "Everything matches the record."}`
+  const text = on ? `Connected (${on.device}). ${attention ? `${plural(attention, "place doesn't", "places don't")} match the record.` : found.length ? "" : "Everything matches the record."}`
     : !connected(model) ? "Not connected. This is the record."
       : state.errors[model] ? "Connected, but it couldn't be read. This is the record." : state.busy ? "Reading the pedal…" : "Connected, not read yet. This is the record.";
   const which = slots.length > 1 ? el("select", {
@@ -186,6 +206,7 @@ function pedalPage(model) {
       el("span", { className: attention ? "warn" : "muted", textContent: text }), el("span", { className: "grow" }),
       again.length ? act(`Load ${again.length} again…`, () => loadAgain(model, again)) : null,
       connected(model) ? act("Read again", () => readAll([model])) : act("Connect", connect, { className: "main" })),
+    on && found.length ? foundPanel(model, found) : null,
     el("div", { className: "columns" },
       placeTable(model, "User IRs", rows.filter((r) => r.kind === "ir")),
       placeTable(model, "SnapTones (NAM)", rows.filter((r) => r.kind === "snapTone"))),
@@ -355,25 +376,22 @@ function sortOut(model, row) {
     try {
       const added = await addToLibrary(picked);
       if (added.kind !== kind) throw new Error(`“${picked.name}” is the wrong kind of file for this place.`);
-      save(`${label} recorded.`, (r) => withEntry(r, kind, number, {
-        state: "loaded", file: added.id, fileName: added.name, name: pedal.name, date: new Date().toISOString(), by: "other software, as told by the user", converter: null,
-      }))();
+      save(`${label} recorded.`, (r) => withIdentity(r, kind, number, { file: added, name: pedal.name, date: new Date().toISOString() }))();
     } catch (e) {
       log.error(e.message);
       note.textContent = e.message;
     }
   };
-  const unknown = save(`${label} recorded.`, (r) => withEntry(r, kind, number,
-    { state: "loaded", file: null, fileName: null, name: pedal.name, date: new Date().toISOString(), by: "unknown", converter: null }));
+  const unknown = save(`${label} recorded.`, (r) => withNames(r, [row], new Date().toISOString()));
   open(label,
     el("dl", {}, el("dt", { textContent: "On the pedal" }), el("dd", { className: "name", textContent: pedal.state === "empty" ? "Empty" : pedal.name }),
-      el("dt", { textContent: "On record" }), el("dd", { className: "name", textContent: ours ? `${entry.name}${entry.fileName ? ` (${entry.fileName})` : ""}` : "Nothing" })),
+      el("dt", { textContent: "On record" }), el("dd", { className: "name", textContent: status === "unknown" ? "The name only" : ours ? `${entry.name}${entry.fileName ? ` (${entry.fileName})` : ""}` : "Nothing" })),
     el("div", { className: "choices" },
       ours && file ? choice("Load ours again", "Replaces what's on the pedal.", () => loadDialog(model, row, { file: file.id, name: entry.name })) : null,
       pedal.state === "loaded" ? choice("Choose the file it is…", "You know which file was loaded there.", supply) : null,
-      pedal.state === "loaded" ? choice("Record the name only", "The contents stay unknown.", unknown) : null,
+      pedal.state === "loaded" && status !== "unknown" ? choice("Record the name only", "The contents stay unknown.", unknown) : null,
       pedal.state === "empty" ? choice("Record it as empty", "", save(`${label} recorded as empty.`, (r) => withEntry(r, kind, number, { state: "empty", date: new Date().toISOString() }))) : null,
-      status !== "ignored" ? choice("Ignore", "Until it changes again.", save("", (r) => withIgnored(r, kind, number, pedal))) : null,
+      !["ignored", "unknown"].includes(status) ? choice("Ignore", "Until it changes again.", save("", (r) => withIgnored(r, kind, number, pedal))) : null,
       choice("Load something else…", "Replaces what's on the pedal.", () => loadDialog(model, row))),
     note, actions(button("Cancel", close)));
 }
@@ -500,8 +518,16 @@ async function useStore(store) {
 
 async function openData(dir) {
   if (await isEmpty(dir)) return welcome(dir);
-  await busy("Opening…", async () => useStore(await Store.open(dir)));
-  await autoConnect();
+  let refused = null;
+  await busy("Opening…", async () => {
+    const store = await Store.open(dir).catch((e) => { refused = e; });
+    if (store) await useStore(store);
+  });
+  if (!refused) return autoConnect();
+  // In a window: a line at the edge of the page was missed (developer, 2026-12-24).
+  log.error(`Folder not opened: ${refused.message}`);
+  open("That folder can't be used", el("p", { textContent: refused.message }),
+    actions(button("Cancel", close), button("Choose another folder…", () => { close(); chooseData(); }, { className: "main" })));
 }
 
 const chooseData = async () => {
@@ -521,7 +547,9 @@ function welcome(dir) {
     await busy("Restoring…", async () => { await useStore(await restore(new Uint8Array(await zip.arrayBuffer()), dir)); return "Backup restored."; });
     await autoConnect();
   };
-  open(`“${dir.name}” is empty`, el("div", { className: "choices" }, button("Start new here", start), button("Restore a backup…", bring)), actions(button("Cancel", close)));
+  open(`“${dir.name}” is empty`, el("div", { className: "choices" },
+    el("button", { type: "button", className: "main", onclick: start }, "Start new here", el("span", { className: "small", textContent: "Keep your files and records in this folder." })),
+    el("button", { type: "button", onclick: bring }, "Restore a backup…", el("span", { className: "small", textContent: "Bring back everything from a backup zip." }))), actions(button("Cancel", close)));
 }
 
 function startPage() {

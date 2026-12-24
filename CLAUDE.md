@@ -90,6 +90,8 @@ This project only:
   action (B2).
 - **One clear way to do a thing on a screen**, not two buttons for the same
   thing (developer, 2026-12-24).
+- **Anything the user can press looks unambiguously pressable**, and can't be
+  mistaken for a block of text (developer, 2026-12-24).
 - **A file's pedal is decided by its content**, never its name (B4).
 - **Damage** is anything that changes how the pedal plays: patches,
   global settings, IRs, SnapTones (B5).

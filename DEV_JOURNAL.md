@@ -1126,3 +1126,12 @@ the ports found.
 they were coloured in. Changed in the empty-folder and "Sort out…" windows. The
 developer reached the first-time screens again in an Edge private window, which
 remembers no folder.
+
+**Anything pressable looks pressable** (developer; now a rule in `CLAUDE.md`).
+"Add its file…", "Before: …", "Rename…", "Use another folder…" and "Save log"
+were coloured text; all are bordered buttons now, smaller where they matter
+less. A check of every page's buttons for a missing fill or border finds none.
+
+**Proposed for the standards skill** (`WEB-UI.md`; the developer's principles):
+one clear way to do a thing on a screen; anything pressable looks pressable.
+Evidence: this session, one first use of the app hit both within minutes.

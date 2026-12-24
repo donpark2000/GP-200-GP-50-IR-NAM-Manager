@@ -1105,3 +1105,18 @@ bookkeeping. Replaced:
 **Proposed for the standards skill** (Claude): a screen for users shows what
 they can do, not the program's own states; one round of rewording didn't fix
 what removing the states did.
+
+**Third round: one clear way to do each thing** (developer: "multiple ways to
+do the same thing on one screen" is confusing; "Open GP-200" under the drawing
+could be read as "connect"). Now a rule in `CLAUDE.md`. Removed:
+- "Open" on Home: a connected pedal's page is reached by its button at the top;
+- Connect / Disconnect on the pedals' pages: only on Home;
+- "Use another folder…" on Backup, and "Backups…" on Home;
+- "Add files…" on Saved files: files are added when loading them.
+
+The developer asked whether Home is needed at all. Kept (Claude): it's where
+both pedals show side by side, as in the Patch Manager, and the only place to
+connect and to change the folder. A pedal has a page at the top only while
+connected or when something is on record for it. The two models are built in;
+the browser shows no ports until MIDI is allowed, so buttons can't come from
+the ports found.

@@ -75,9 +75,9 @@ async function changeRecord(model, change) {
   state.slots[model] = await state.store.saveRecord(slot, change(slot?.record ?? newRecord(model, model)));
 }
 
-function pickFile(accept, multiple = false) {
+function pickFile(accept) {
   return new Promise((resolve) => {
-    const input = el("input", { type: "file", accept, multiple });
+    const input = el("input", { type: "file", accept });
     input.onchange = () => resolve([...input.files]);
     input.oncancel = () => resolve([]);
     input.click();
@@ -112,7 +112,7 @@ async function portsChanged(now) {
   const gone = MODELS.filter((m) => connected(m) && !now.includes(m));
   for (const m of gone) delete state.reads[m];
   if (state.busy || !gone.length) return;
-  say(`The ${gone.join(" and the ")} was unplugged or turned off.`);
+  say(`The ${gone.join(" and the ")} was unplugged or turned off. Connect it again on the Home page.`);
   render();
 }
 
@@ -120,7 +120,7 @@ const connect = (model) => busy(`Reading the ${model}…`, async () => {
   await pedals.start();
   if (!pedals.connected().includes(model)) throw new Error(`No ${model} found. Connect it by USB and turn it on, then press “Connect ${model}” again.`);
   await readPedal(model);
-  return `${model} connected.`;
+  return `${model} connected. Its files are on the ${model} page, at the top.`;
 });
 const disconnect = (model) => { log.info(`Disconnect ${model}`); delete state.reads[model]; say(""); render(); };
 const checkAgain = (model) => busy(`Reading the ${model}…`, () => readPedal(model));
@@ -175,7 +175,7 @@ function pedalPage(model) {
   const changed = rows.filter((r) => PROBLEMS.includes(r.status)).length;
   const again = on && slot ? toLoadAgain(rows, slot.record, state.store) : [];
   const text = on ? `Connected (${on.device}). ${changed === 1 ? "1 place has changed since this app loaded it." : changed ? `${changed} places have changed since this app loaded them.` : ""}`
-    : "Not connected. This is what the app last loaded.";
+    : "Not connected: this is what the app last loaded. Connect it on the Home page.";
   const which = slots.length > 1 ? el("select", {
     disabled: state.busy, "aria-label": `Which ${model}`,
     onchange: (e) => { state.slots[model] = Object.assign(slots[e.target.value], { chosen: true }); render(); },
@@ -184,8 +184,7 @@ function pedalPage(model) {
     el("div", { className: "bar" }, which,
       el("span", { className: changed ? "warn" : "muted", textContent: text }), el("span", { className: "grow" }),
       again.length > 1 ? act(`Load ${again.length} files again…`, () => loadAgain(model, again)) : null,
-      on ? act("Check for changes", () => checkAgain(model), { title: "Reads the pedal again, for example after using Valeton's software" }) : null,
-      connectButton(model)),
+      on ? act("Check for changes", () => checkAgain(model), { title: "Reads the pedal again, for example after using Valeton's software" }) : null),
     el("div", { className: "columns" },
       placeTable(model, "User IRs", rows.filter((r) => r.kind === "ir")),
       placeTable(model, "SnapTones (NAM)", rows.filter((r) => r.kind === "snapTone"))),
@@ -392,24 +391,11 @@ function sortOut(model, row) {
 
 function filesPage() {
   const files = state.store.library.files.toSorted((a, b) => a.name.localeCompare(b.name));
-  const add = async () => {
-    const picked = await pickFile(".wav,.nam", true);
-    if (!picked.length) return;
-    busy("Adding files…", async () => {
-      const problems = [];
-      const size = state.store.library.files.length;
-      for (const f of picked) await addToLibrary(f).catch((e) => problems.push(e.message));
-      const added = state.store.library.files.length - size;
-      const same = picked.length - added - problems.length;
-      if (problems.length) throw new Error(`${added} added. ${problems.join(" ")}`);
-      return `${plural(added, "file")} added${same ? `, ${same} already here` : ""}.`;
-    });
-  };
   const remove = (f, before) => open("Delete this file?", el("p", { className: "name", textContent: f.name }),
     before.length ? el("p", { textContent: "It was on a pedal before. That history keeps its name, but the file can't be put back." }) : null,
     actions(button("Cancel", close), button("Delete", () => { close(); busy("Deleting…", async () => { await state.store.deleteFile(f.id); return "Deleted."; }); }, { className: "main" })));
   return [
-    el("div", { className: "bar" }, el("h2", { textContent: "Saved files" }), el("span", { className: "muted", textContent: "The app keeps a copy of every IR and NAM you load, so you can load it again." }), el("span", { className: "grow" }), act("Add files…", add, { className: "main" })),
+    el("div", { className: "bar" }, el("h2", { textContent: "Saved files" }), el("span", { className: "muted", textContent: "The app keeps a copy of every IR and NAM you load, so you can load it again." }),),
     files.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "File" }), el("th", { className: "c-n", textContent: "Kind" }), el("th", { textContent: "Loaded on" }), el("th", { className: "c-do" }))),
       el("tbody", {}, ...files.map((f) => {
         const uses = state.store.usesOf(f.id);
@@ -485,8 +471,7 @@ function backupPage() {
         state.backupDir ? act("Back up now", () => busy("Backing up…", backUpNow), { className: "main" }) : folder ? act(`Open “${folder.name}”`, reopen, { className: "main" }) : null,
         act(folder ? "Choose another folder…" : "Choose a backup folder…", chooseBackupDir, folder ? {} : { className: "main" }))),
     el("section", { className: "panel" }, el("h3", { textContent: "Data folder" }), el("p", { textContent: `“${dir.name}”` }),
-      el("p", { className: "muted", textContent: "To restore a backup, use an empty folder; the app then asks which backup." }),
-      act("Use another folder…", chooseData)),
+      el("p", { className: "muted", textContent: "To restore a backup, choose an empty folder with “Use another folder…” on the Home page; the app then asks which backup." })),
   ];
 }
 
@@ -552,16 +537,15 @@ function homePage() {
   const card = (model, src, height) => el("div", { className: `pedal-card ${connected(model) ? "" : "absent"}` },
     el("img", { src, height, alt: "" }),
     el("p", { textContent: connected(model) ? `${model}: connected` : model }),
-    connected(model) ? act(`Open ${model}`, () => go(model), { className: "main" }) : null,
     connectButton(model));
   const backups = state.backupProblem ? ["problem", state.backupProblem] : settings.backupFolder
-    ? (state.backupDir ? null : ["warn", `The backup folder “${settings.backupFolder.name}” isn't open, so no backups are being made.`]) : library.files.length ? ["muted", "No backups are being made yet."] : null;
+    ? (state.backupDir ? null : ["warn", `The backup folder “${settings.backupFolder.name}” isn't open, so no backups are being made. Open it on the Backup page.`]) : library.files.length ? ["muted", "No backups are being made yet: choose a folder for them on the Backup page."] : null;
   return [
     el("p", { className: "lead", textContent: "Loads IR and NAM files onto your GP-50 and GP-200, and keeps a record of which file is where." }),
     el("p", { textContent: "Plug in one pedal or both by USB and turn them on, then press each pedal's Connect button. Don't use Valeton's software at the same time." }),
     el("div", { className: "pedals" }, card("GP-200", "src/ui/pedal-gp200.svg", 200), card("GP-50", "src/ui/pedal-gp50.svg", 200)),
     el("p", { className: "where" }, `Your files and records are in the folder “${dir.name}”. `, act("Use another folder…", chooseData, { className: "quiet" })),
-    backups ? el("p", { className: "where" }, el("span", { className: backups[0], textContent: `${backups[1]} ` }), act("Backups…", () => go("Backup"), { className: "quiet" })) : null,
+    backups ? el("p", { className: "where" }, el("span", { className: backups[0], textContent: backups[1] })) : null,
   ];
 }
 
@@ -585,7 +569,9 @@ function startPage() {
 const go = (tab) => { state.tab = tab; say(""); render(); };
 
 function render() {
-  const tabs = state.store ? ["Home", ...MODELS, "Saved files", "Backup"] : [];
+  // A pedal has a page once it's connected, or if something is on record for it.
+  const tabs = state.store ? ["Home", ...MODELS.filter((m) => connected(m) || slotOf(m)), "Saved files", "Backup"] : [];
+  if (!tabs.includes(state.tab)) state.tab = "Home";
   $("#tabs").replaceChildren(...tabs.map((t) => el("button", { type: "button", "aria-current": t === state.tab ? "page" : "false", textContent: t, onclick: () => go(t) })));
   const page = !state.store ? startPage() : { Home: homePage, "Saved files": filesPage, Backup: backupPage }[state.tab]?.() ?? pedalPage(state.tab);
   $("#page").replaceChildren(...page.filter(Boolean));

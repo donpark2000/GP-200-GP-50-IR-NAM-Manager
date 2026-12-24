@@ -88,6 +88,8 @@ This project only:
   safety warnings (B1). **No screen with ambiguous or contradictory
   state**; on a one-action screen, everything shown relates to that
   action (B2).
+- **One clear way to do a thing on a screen**, not two buttons for the same
+  thing (developer, 2026-12-24).
 - **A file's pedal is decided by its content**, never its name (B4).
 - **Damage** is anything that changes how the pedal plays: patches,
   global settings, IRs, SnapTones (B5).

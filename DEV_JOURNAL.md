@@ -1120,3 +1120,9 @@ connect and to change the folder. A pedal has a page at the top only while
 connected or when something is on record for it. The two models are built in;
 the browser shows no ports until MIDI is allowed, so buttons can't come from
 the ports found.
+
+**Choices in a window are ordinary buttons with the explanation beside them**
+(developer): the wide blocks holding both still didn't look clickable after
+they were coloured in. Changed in the empty-folder and "Sort out…" windows. The
+developer reached the first-time screens again in an Edge private window, which
+remembers no folder.

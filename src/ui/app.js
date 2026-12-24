@@ -205,6 +205,8 @@ function open(title, ...content) {
 }
 const close = () => { dialog.close(); dialog.replaceChildren(); };
 const actions = (...buttons) => el("div", { className: "actions" }, ...buttons);
+/** Ordinary buttons, each with what it does beside it. A wide button holding the text didn't look like one (developer, 2026-12-24). */
+const choices = (...list) => el("div", { className: "choices" }, ...list.filter(Boolean).flatMap(([text, detail, onclick, props = {}]) => [button(text, onclick, props), el("span", { textContent: detail })]));
 
 /** A question with one text answer. */
 function askText(title, label, value, okText, onOk) {
@@ -374,16 +376,15 @@ function sortOut(model, row) {
   const save = (text, change) => () => { close(); busy("Saving…", async () => { await changeRecord(model, change); return text; }); };
   const label = placeLabel(model, row);
   const now = () => new Date().toISOString();
-  const choice = (title, detail, onclick, props = {}) => el("button", { type: "button", onclick, ...props }, title, el("span", { className: "small", textContent: detail }));
   open(`${label} has changed`,
     el("dl", {}, el("dt", { textContent: "This app loaded" }), el("dd", { className: "name", textContent: `${entry.name} (${entry.fileName})` }),
       el("dt", { textContent: "There now" }), el("dd", { className: "name", textContent: gone ? "Empty" : pedal.name })),
-    el("div", { className: "choices" },
-      file ? choice("Load it again…", gone ? "Puts the app's file back." : "Replaces what's there now.", () => loadDialog(model, row, { file: file.id, name: entry.name }), { className: "main" }) : null,
-      gone ? choice("Leave it empty", "The app stops expecting a file there.", save("", (r) => withEntry(r, kind, number, { state: "empty", date: now() })))
-        : choice("Keep what's there now", "The app stops expecting its own file there.", save("", (r) => withTheirs(r, kind, number, pedal.name, now()))),
-      status !== "ignored" ? choice("Ignore for now", "It's pointed out again if it changes again.", save("", (r) => withIgnored(r, kind, number, pedal))) : null,
-      choice("Load something else…", gone ? "Choose another file." : "Replaces what's there now.", () => loadDialog(model, row))),
+    choices(
+      file ? ["Load it again…", gone ? "Puts the app's file back." : "Replaces what's there now.", () => loadDialog(model, row, { file: file.id, name: entry.name }), { className: "main" }] : null,
+      gone ? ["Leave it empty", "The app stops expecting a file there.", save("", (r) => withEntry(r, kind, number, { state: "empty", date: now() }))]
+        : ["Keep what's there now", "The app stops expecting its own file there.", save("", (r) => withTheirs(r, kind, number, pedal.name, now()))],
+      status !== "ignored" ? ["Ignore for now", "It's pointed out again if it changes again.", save("", (r) => withIgnored(r, kind, number, pedal))] : null,
+      ["Load something else…", gone ? "Choose another file." : "Replaces what's there now.", () => loadDialog(model, row)]),
     actions(button("Cancel", close)));
 }
 
@@ -526,9 +527,9 @@ function welcome(dir) {
     close();
     await busy("Restoring…", async () => { await useStore(await restore(new Uint8Array(await zip.arrayBuffer()), dir)); return "Backup restored."; });
   };
-  open(`“${dir.name}” is empty`, el("div", { className: "choices" },
-    el("button", { type: "button", className: "main", onclick: start }, "Start new here", el("span", { className: "small", textContent: "Keep your files and records in this folder." })),
-    el("button", { type: "button", onclick: bring }, "Restore a backup…", el("span", { className: "small", textContent: "Bring back everything from a backup zip." }))), actions(button("Cancel", close)));
+  open(`“${dir.name}” is empty`, choices(
+    ["Start new here", "Keep your files and records in this folder.", start, { className: "main" }],
+    ["Restore a backup…", "Bring back everything from a backup zip.", bring]), actions(button("Cancel", close)));
 }
 
 /** Where the app opens: what it's for, a Connect button for each pedal, and where the data is. */

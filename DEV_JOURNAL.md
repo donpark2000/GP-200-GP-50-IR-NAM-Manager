@@ -984,8 +984,10 @@ the list near the top):
 switched both pedals off and on, then looked in Valeton's desktop software.
 - **GP-200, seen in two screenshots:** SnapTone 3 `T-1 Lead_Amp M1`, 4 `Own
   Amp`, 5 `Val Amp`; User IR 1 `T-1 Lead_Cab M1`, 5 `Own Cab`, 6 `App Cab`.
-  All as loaded; the other places visible are empty. Pass for these six.
-- **Not seen yet:** GP-200 SnapTone 6 `App Amp` (it plays in DST, so it isn't
-  in the AMP list), and the GP-50.
+  All as loaded; the other places visible are empty.
+- **GP-200 SnapTone 6 `App Amp`:** also there, first of the SnapTones in the
+  DST module's list (developer). So all seven GP-200 files survived: pass.
+  The developer calls that place DST SnapTone 1; we number it 6.
+- **Not seen yet:** the GP-50.
 - Also shows that Valeton's software lists our uploads like its own, by the
   same names our tool reads. It doesn't prove the sound (Q20).

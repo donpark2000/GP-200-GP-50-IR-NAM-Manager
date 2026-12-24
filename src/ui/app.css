@@ -34,6 +34,8 @@ button { background: var(--button); border: 1px solid var(--button-line); border
 button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .5; cursor: default; }
 button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.go { background: var(--ok); border-color: var(--ok); color: var(--on-accent); }
+button.stop { background: var(--bad); border-color: var(--bad); color: var(--on-accent); }
 button.quiet { border-color: transparent; color: var(--accent); background: none; padding-inline: 8px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 nav button[aria-current="page"] { background: var(--soft); border-color: var(--accent); }
@@ -49,18 +51,15 @@ input[type="text"], select { background: var(--panel); border: 1px solid var(--l
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 20px; align-items: start; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
 .panel + .panel { margin-top: 16px; }
-.found { margin-bottom: 18px; border-left: 4px solid var(--accent); }
-.panel.found p { margin: 4px 0 8px; }
 .panel p { margin: 6px 0 12px; max-width: 70ch; }
 table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--line); table-layout: fixed; }
 caption { text-align: left; font-weight: 600; padding: 0 0 6px; }
 th { text-align: left; font-weight: 600; font-size: 14px; color: var(--muted); }
 th, td { padding: 2px 9px; border-top: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: middle; }
 td { height: 37px; }
-.c-n { width: 52px; } .c-pedal { width: 25%; } .c-status { width: 19%; } .c-do { width: 116px; text-align: right; }
+.c-n { width: 52px; } .c-pedal { width: 25%; } .c-status { width: 15%; } .c-do { width: 116px; text-align: right; }
 td.c-do button { padding: 2px 9px; white-space: nowrap; }
 tr.attention td { background: var(--warn-soft); }
-tr.fresh td { background: var(--soft); }
 tr.group th { background: var(--bg); }
 td .small { display: block; }
 td button.small { padding: 0; text-align: left; }
@@ -80,3 +79,11 @@ progress { width: 100%; height: 12px; accent-color: var(--accent); }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 12px; }
 dt { color: var(--muted); } dd { margin: 0; overflow-wrap: anywhere; }
 ul.plain { margin: 6px 0; padding-left: 20px; max-height: 40vh; overflow: auto; }
+.lead { font-size: 18px; font-weight: 500; margin: 0 0 6px; }
+.pedals { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px 64px; margin: 26px 0 30px; }
+.pedal-card { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pedal-card img { display: block; width: auto; max-width: 100%; }
+.pedal-card p { margin: 0; font-weight: 600; }
+.pedal-card button { min-width: 180px; }
+.pedal-card.absent img { opacity: .4; }
+.where { margin: 4px 0; }

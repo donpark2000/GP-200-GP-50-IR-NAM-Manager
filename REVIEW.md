@@ -15,7 +15,7 @@ cd "C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\GP-200-GP-50-IR-N
 npm run serve
 ```
 
-Then open <http://localhost:8010> in Edge. To try it with no pedal, open
+Then open <http://localhost:8010> in Edge, and press the pedal's Connect button. To try it with no pedal, open
 <http://localhost:8010/?fake>.
 
 ## Tests
@@ -49,13 +49,13 @@ What Claude loaded, all from the same IR and NAM you used today:
      a cab they sound harsh; compare them with each other. The GP-200 can
      use both at once.
 3. **Checks: Edge can load a file.** Start the app, choose a new empty folder
-   when asked, and press Connect. Edge asks about MIDI: allow it. Load an IR,
+   when asked, and connect each pedal. Edge may ask about MIDI: allow it. Load an IR,
    then a NAM, into empty places on each pedal. A NAM takes about a minute.
 4. **Checks: the app notices changes.** Delete or replace one of those with
-   Valeton's software, close that software, and press Read again. The place
+   Valeton's software, close that software, and press Check for changes. The place
    should stand out, and "Sort out…" should put yours back.
 5. **Checks: backups.** On the Backup page, choose a second folder. Then
-   restore: "Use another folder…", choose a new empty folder, "Restore a
+   restore: "Use another folder…" on the Home page, choose a new empty folder, "Restore a
    backup…".
 
 ## Choices to confirm
@@ -79,7 +79,7 @@ What Claude loaded, all from the same IR and NAM you used today:
    history uses can be deleted after a warning. *Why:* your idea, so "what was
    there before?" can be answered. *Alternative:* keep only the last one.
 4. **Two pedals of one model.** *You'll see:* a list to pick from, once you
-   use "This is another pedal…". *The choice:* the app picks the record that
+   use "I have another…". *The choice:* the app picks the record that
    fits best. *Why:* the pedals give nothing that identifies them.
    *Alternative:* always ask.
 5. **Same name twice.** *You'll see:* a warning, not a refusal. *Why:* names

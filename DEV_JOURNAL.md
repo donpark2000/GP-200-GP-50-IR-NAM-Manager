@@ -1078,3 +1078,30 @@ MIDI for this address in the name check. What was confusing, and the change:
 - **Checked** with fake pedals: refused folder, start new, record names,
   identify, a load, a mismatch, a silent pedal; light and dark. Suite 55 pass.
   Not yet seen by the developer on the real pedals.
+
+**Second round on the same screens** (developer, the same day). The changes in
+the table above were still unclear, mostly because they showed the app's own
+bookkeeping. Replaced:
+
+| Developer | Changed to |
+|---|---|
+| The Patch Manager's explicit connection "feels more natural"; ours read both pedals by itself | A Home page with a Connect / Disconnect button for each pedal. The browser isn't asked for MIDI before the first one is pressed. The drawings are the developer's own from the Patch Manager |
+| "Not identified", "Identify" and "record names" aren't intuitive | Gone. Such a file says "Not loaded by this app", with "Add its file…" for someone who has the original |
+| "Read again": "why would I ever use that?" | "Check for changes" (after using Valeton's software) |
+| "Files": "no idea what that is for" | "Saved files", with a line saying what they are |
+| Backup had an unexplained orange dot | No dots. Home says in words when no backups are being made, or one failed |
+
+- Also: a place that's fine shows no status; "Rename" and a second pedal of the
+  same model moved to the foot of the page.
+- **Bug found on the way:** the browser remembers one backup folder. After
+  changing to another data folder, the app went on backing up to the old
+  one's, and would in time have deleted the old folder's backups (five are
+  kept). Now it's used only if the data folder's own settings name it. Two
+  data folders whose backup folders have the same name would still be mixed up.
+- **Checked** with fake pedals in the page: connect, disconnect, not found,
+  offline record, changed, missing, keep, other software's file, a load, saved
+  files, backups. Suite 55 pass. The page itself has no automated tests.
+
+**Proposed for the standards skill** (Claude): a screen for users shows what
+they can do, not the program's own states; one round of rewording didn't fix
+what removing the states did.

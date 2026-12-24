@@ -7,15 +7,6 @@ export class Pedals {
     Object.assign(this, { log, fake, onChange, access: null });
   }
 
-  /** True if the browser already lets this site use MIDI, so no question will come up. */
-  static async allowed() {
-    try {
-      return (await navigator.permissions.query({ name: "midi", sysex: true })).state === "granted";
-    } catch {
-      return false;
-    }
-  }
-
   async start() {
     if (this.access) return;
     if (this.fake) {

@@ -4,7 +4,7 @@ import { backUp, backupFolderProblem, needsBackup, restore } from "../src/core/b
 import { convertIr } from "../src/core/ir-convert.js";
 import { kindOfFile, loadFile, toLoadAgain } from "../src/core/loader.js";
 import { readNames } from "../src/core/name-check.js";
-import { bestRecord, compare, newRecord, withEntry, withIdentity, withIgnored, withNames } from "../src/core/record.js";
+import { bestRecord, compare, newRecord, withEntry, withIdentity, withIgnored, withTheirs } from "../src/core/record.js";
 import { Store } from "../src/core/store.js";
 import { FakeFolder } from "../src/dev/fake-folder.js";
 import { FakeGp50 } from "../src/dev/fake-pedals.js";
@@ -35,13 +35,12 @@ test("every way the pedal and the record can differ", async () => {
   fake.load("ir", 1, "Same"); fake.load("ir", 2, "Theirs"); fake.load("ir", 4, "New"); fake.load("ir", 6, "NoFile");
   const now = await read(fake);
   const status = (rec, rd) => compare(rec, rd).slice(0, 7).map((x) => x.status);
-  assert.deepEqual(status(r, now), ["match", "different", "missing", "new", "empty", "unknown", "empty"]);
+  assert.deepEqual(status(r, now), ["match", "different", "missing", "other", "empty", "other", "empty"]);
   assert.deepEqual(status(r, null), ["recorded", "recorded", "recorded", "empty", "empty", "recorded", "empty"]);
   assert.equal(compare(r, now).length, 50); // 20 IRs and 30 SnapTones, no factory ones
 
   r = withIgnored(r, "ir", 2, { state: "loaded", name: "Theirs" });
-  r = withIgnored(r, "ir", 4, { state: "loaded", name: "New" });
-  assert.deepEqual(status(r, now), ["match", "ignored", "missing", "ignored", "empty", "unknown", "empty"]);
+  assert.deepEqual(status(r, now), ["match", "ignored", "missing", "other", "empty", "other", "empty"]);
   fake.load("ir", 2, "Third");
   assert.equal(status(r, await read(fake))[1], "different"); // changed again: pointed out again
 });
@@ -54,26 +53,25 @@ test("a place remembers what it held before, newest first", () => {
   assert.deepEqual(row.before.map((e) => e.name), ["B", "A"]); // C loaded twice is one entry
 });
 
-test("files other software loaded: names recorded together, then one is identified", async () => {
+test("files other software loaded are no problem; adding one's file makes it ours", async () => {
   const fake = new FakeGp50();
   fake.load("ir", 3, "Cab"); fake.load("snapTone", 53, "Amp");
   const now = await read(fake);
-  const status = (rec) => compare(rec, now).filter((x) => x.status !== "empty").map((x) => x.status);
+  const row = (rec) => compare(rec, now).find((x) => x.number === 3);
   const empty = newRecord("GP-50", "Mine");
-  assert.deepEqual(status(empty), ["new", "new"]);
-  const names = withNames(empty, compare(empty, now).filter((x) => x.status === "new"), "d1");
-  assert.deepEqual(status(names), ["unknown", "unknown"]);
-  assert.deepEqual(empty.places, {}, "the record passed in isn't changed");
+  assert.deepEqual(compare(empty, now).filter((x) => x.status !== "empty").map((x) => x.status), ["other", "other"]);
 
   const file = { id: "f9", name: "Real cab.wav" };
-  const row = (rec) => compare(rec, now).find((x) => x.number === 3);
-  const known = row(withIdentity(names, "ir", 3, { file, name: "Cab", date: "d2" }));
-  assert.equal(known.status, "match");
-  assert.equal(known.entry.file, "f9");
-  assert.deepEqual(known.before, [], "the same load, so nothing came before it");
-  // A different file was there before: that one stays in the history.
-  const other = row(withIdentity(withEntry(empty, "ir", 3, loaded("Old")), "ir", 3, { file, name: "Cab", date: "d2" }));
-  assert.deepEqual(other.before.map((e) => e.name), ["Old"]);
+  const add = (rec) => row(withIdentity(rec, "ir", 3, { file, name: "Cab", date: "d2" }));
+  assert.equal(add(empty).status, "match");
+  assert.equal(add(empty).entry.file, "f9");
+
+  // Ours was replaced by other software, and the user keeps what's there.
+  const ours = withEntry(empty, "ir", 3, loaded("Old"));
+  assert.equal(row(ours).status, "different");
+  const kept = withTheirs(ours, "ir", 3, "Cab", "d3");
+  assert.equal(row(kept).status, "other");
+  assert.deepEqual(add(kept).before.map((e) => e.name), ["Old"], "the same load, now known, isn't history");
 });
 
 test("two pedals of one model: the record that fits is picked", async () => {

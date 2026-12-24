@@ -27,11 +27,9 @@ export function withEntry(record, kind, number, entry) {
   return { ...record, places: { ...record.places, [key]: { entries: [...(same ? past.slice(0, -1) : past), entry] } } };
 }
 
-/** A copy that keeps the names of files other software loaded; what's in them stays unknown. `rows` come from compare(). */
-export function withNames(record, rows, date) {
-  return rows.reduce((r, { kind, number, pedal }) => withEntry(r, kind, number,
-    { state: "loaded", file: null, fileName: null, name: pedal.name, date, by: "unknown", converter: null }), record);
-}
+/** A copy that no longer expects our file in a place: it holds something other software loaded, known only by name. */
+export const withTheirs = (record, kind, number, name, date) =>
+  withEntry(record, kind, number, { state: "loaded", file: null, fileName: null, name, date, by: "unknown", converter: null });
 
 /** A copy that says which library file a place's file is. That's the same load, now known, so a name-only entry is replaced. */
 export function withIdentity(record, kind, number, { file, name, date }) {
@@ -49,17 +47,13 @@ export function withIgnored(record, kind, number, { state, name }) {
   return { ...record, places: { ...record.places, [key]: { entries: [], ...record.places[key], ignored: { state, name } } } };
 }
 
-/** The statuses that need the user: the pedal and the record disagree. */
-export const PROBLEMS = Object.freeze(["different", "missing", "new"]);
+/** The statuses that need the user: the pedal no longer has what we loaded there. */
+export const PROBLEMS = Object.freeze(["different", "missing"]);
 
 function statusOf(entry, onPedal) {
-  const ours = entry?.state === "loaded";
-  if (!onPedal) return ours ? "recorded" : "empty";
-  if (onPedal.state === "loaded") {
-    if (!ours) return "new";
-    if (entry.name !== onPedal.name) return "different";
-    return entry.file ? "match" : "unknown";
-  }
+  if (!onPedal) return entry?.state === "loaded" ? "recorded" : "empty";
+  const ours = entry?.state === "loaded" && entry.file !== null;
+  if (onPedal.state === "loaded") return !ours ? "other" : entry.name === onPedal.name ? "match" : "different";
   if (onPedal.state === "empty") return ours ? "missing" : "empty";
   return "unexpected";
 }
@@ -80,8 +74,11 @@ export function compare(record, read) {
 
 /** Which of the records for this model fits the pedal best: names that agree, less those that don't. */
 export function bestRecord(records, read) {
-  const score = (r) => compare(r, read).reduce((n, { status }) =>
-    n + (["match", "unknown"].includes(status) ? 1 : ["different", "missing", "new"].includes(status) ? -1 : 0), 0);
+  const points = ({ status, entry, pedal }) => {
+    if (status === "match" || (status === "other" && entry?.name === pedal.name)) return 1;
+    return status === "other" || PROBLEMS.includes(status) ? -1 : 0;
+  };
+  const score = (r) => compare(r, read).reduce((n, row) => n + points(row), 0);
   return records.reduce((best, r) => (!best || score(r) > score(best) ? r : best), null);
 }
 

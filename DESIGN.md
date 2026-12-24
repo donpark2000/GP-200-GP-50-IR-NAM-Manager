@@ -55,6 +55,8 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-23 | **The file's name and the name on the pedal are two separate pieces of data**, both kept. If our tool ever renames on the pedal, only the second changes. A rename made in Valeton's software shows as a mismatch. | Developer |
 | 2026-12-23 | **Uploads proven first**, then one app that uploads and tracks. Tested the same day; see the stage plan. | Developer |
 | 2026-12-24 | **The GP-200's DST SnapTones are shown as DST SnapTone 1-5**, as Valeton's software numbers them. The records keep the pedal's own 6-10. | Claude's proposal, from the developer's screenshot |
+| 2026-12-24 | **Nothing touches a pedal until its own Connect button is pressed**, on a Home page like the Patch Manager's. Plugging one in, or opening the app, doesn't connect it. | Developer; the page itself is Claude's |
+| 2026-12-24 | **Files loaded by other software need nothing from the user.** The words "not identified", "identify" and "record names" are gone. Only a changed or missing file of ours is pointed out. | Developer found them unclear; the solution is Claude's |
 | 2026-12-24 | **NAM loading stays, with gp200-studio's converter.** Its NAMs come out louder than Valeton's; not corrected, since users adjust an amp's settings anyway. | Developer's view of the listening test; Claude's reading of it |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
@@ -142,12 +144,12 @@ of our pedals, 2026-12-23; journal, "Name check results"). So the tool can say "
 
 | Pedal compared with our record | Meaning | Options |
 |---|---|---|
-| Same name | Probably ours | None needed, or load it again to be sure |
-| Different name | Renamed or replaced; can't tell which | Ignore, put ours back, or accept the pedal's |
-| Empty, but we have a record | Deleted or reset | Ignore, put ours back, or mark it empty |
-| Filled, but we have no record | Loaded by other software | Identify it (supply the file), record the name only, or ignore. Not counted as a mismatch |
+| Same name | Probably ours | None needed; nothing is said |
+| Different name | Renamed or replaced; can't tell which | Load ours again, keep what's there, or ignore |
+| Empty, but we loaded a file | Deleted or reset | Load ours again, leave it empty, or ignore |
+| Filled, but not by us | Loaded by other software | None needed: shown as "Not loaded by this app". The user can add its file, so the app can load it again |
 
-"Put ours back" loads our file again, once the user confirms. When the user
+"Load it again" loads our file again, once the user confirms. When the user
 supplies a file for something other software loaded, only loading it again
 makes the record certain. Not detectable: different contents under the
 same name.

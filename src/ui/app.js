@@ -8,14 +8,14 @@ import { kindOfFile, loadFile, toLoadAgain } from "../core/loader.js";
 import { Logger } from "../core/log.js";
 import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js";
 import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
-import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withNames } from "../core/record.js";
+import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withTheirs } from "../core/record.js";
 import { isEmpty, Store } from "../core/store.js";
 import { convert } from "./convert.js";
 import { $, button, el, plural, when } from "./dom.js";
 import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 2";
+const VERSION = "test version 3";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -29,8 +29,8 @@ log.debugEnabled = true;
 const state = {
   store: null, waiting: null, // `waiting`: the remembered data folder, needing a click
   backupDir: null, backupProblem: null,
-  tab: "GP-50", busy: false,
-  reads: {}, errors: {}, slots: {}, // by model: the last full read, why it failed, the record in use
+  tab: "Home", busy: false,
+  reads: {}, slots: {}, // by model: the read made on connecting (none: not connected), the record in use
 };
 const pedals = new Pedals({ log, fake, onChange: (now) => { portsChanged(now).catch(fail); } });
 
@@ -65,9 +65,10 @@ async function busy(text, job) {
 
 const act = (text, onclick, props = {}) => button(text, onclick, { disabled: state.busy, ...props });
 const slotOf = (model) => state.slots[model] ?? null;
-const connected = (model) => pedals.connected().includes(model);
+/** Only after its own Connect button; plugging one in does nothing (as in the Patch Manager; developer, 2026-12-24). */
+const connected = (model) => Boolean(state.reads[model]);
 /** Rows for the pedal's page; an unused record stands in until something is recorded. */
-const rowsOf = (model) => compare(slotOf(model)?.record ?? newRecord(model, model), connected(model) ? state.reads[model] : null);
+const rowsOf = (model) => compare(slotOf(model)?.record ?? newRecord(model, model), state.reads[model] ?? null);
 
 async function changeRecord(model, change) {
   const slot = slotOf(model);
@@ -95,7 +96,6 @@ async function addToLibrary(file) {
 
 async function readPedal(model) {
   const read = await pedals.use(model, (ports) => readNames(model, { ...ports, log }));
-  state.errors[model] = read.error;
   if (read.error) {
     delete state.reads[model];
     throw new Error(`The ${model} couldn't be read. ${read.error}`);
@@ -109,49 +109,47 @@ async function readPedal(model) {
 }
 
 async function portsChanged(now) {
-  for (const m of MODELS) if (!now.includes(m)) delete state.reads[m];
-  if (state.busy) return;
-  const fresh = now.filter((m) => !state.reads[m]);
-  if (fresh.length) await readAll(fresh);
-  else render();
+  const gone = MODELS.filter((m) => connected(m) && !now.includes(m));
+  for (const m of gone) delete state.reads[m];
+  if (state.busy || !gone.length) return;
+  say(`The ${gone.join(" and the ")} was unplugged or turned off.`);
+  render();
 }
 
-const readAll = (models) => busy(`Reading the ${models.join(" and the ")}…`, async () => {
-  for (const m of models) await readPedal(m);
-});
-
-const connect = () => busy("Looking for pedals…", async () => {
+const connect = (model) => busy(`Reading the ${model}…`, async () => {
   await pedals.start();
-  const now = pedals.connected();
-  if (!now.length) throw new Error("No pedal found. Check that it's on and connected by USB.");
-  for (const m of now) await readPedal(m);
-  if (!now.includes(state.tab) && MODELS.includes(state.tab)) state.tab = now[0];
+  if (!pedals.connected().includes(model)) throw new Error(`No ${model} found. Connect it by USB and turn it on, then press “Connect ${model}” again.`);
+  await readPedal(model);
+  return `${model} connected.`;
 });
+const disconnect = (model) => { log.info(`Disconnect ${model}`); delete state.reads[model]; say(""); render(); };
+const checkAgain = (model) => busy(`Reading the ${model}…`, () => readPedal(model));
+const connectButton = (model) => (connected(model)
+  ? act(`Disconnect ${model}`, () => disconnect(model), { className: "stop" })
+  : act(`Connect ${model}`, () => connect(model), { className: "go" }));
 
-const STATUS = {
-  match: "Name matches", recorded: "On record", empty: "", unknown: "Name only", ignored: "Ignored",
-  different: "Different name", missing: "Missing", new: "Not identified", unexpected: "Can't tell",
-};
-
-/** The pedal and the record disagree. A "new" file is no disagreement: other software loaded it. */
-const MISMATCH = PROBLEMS.filter((s) => s !== "new");
+/** Said only when there's something to say; a place that's fine stays quiet. */
+const STATUS = { different: "Changed", missing: "Missing", ignored: "Changed, ignored", unexpected: "Can't tell" };
 
 function placeRow(model, row) {
   const { pedal, entry, before, status } = row;
   const shown = pedal ? (pedal.state === "empty" ? "" : pedal.name) : entry?.name ?? "";
   const was = before.find((e) => e.state === "loaded" && !(e.file === entry?.file && e.name === entry?.name));
   const label = placeLabel(model, row);
-  const can = connected(model) && state.reads[model];
+  const problem = PROBLEMS.includes(status);
   let action = null;
-  if (can && ["new", "unknown"].includes(status)) action = act("Identify…", () => sortOut(model, row), { "aria-label": `Identify ${label}` });
-  else if (MISMATCH.includes(status) || status === "ignored") action = act("Sort out…", () => sortOut(model, row), { "aria-label": `Sort out ${label}` });
-  else if (can && status !== "unexpected") action = act(status === "empty" ? "Load…" : "Replace…", () => loadDialog(model, row), { "aria-label": `Load ${label}` });
-  return el("tr", { className: MISMATCH.includes(status) ? "attention" : status === "new" ? "fresh" : "" },
+  if (problem || status === "ignored") action = act("Sort out…", () => sortOut(model, row), { "aria-label": `Sort out ${label}` });
+  else if (connected(model) && status !== "unexpected") action = act(status === "empty" ? "Load…" : "Replace…", () => loadDialog(model, row), { "aria-label": `Load ${label}` });
+  const theirs = status === "other" || (status === "recorded" && !entry.file);
+  const file = theirs ? [el("span", { className: "muted small", textContent: "Not loaded by this app" }),
+    status === "other" ? act("Add its file…", () => addTheirFile(model, row), { className: "quiet small", "aria-label": `Add the file for ${label}` }) : null]
+    : [entry?.state === "loaded" ? entry.fileName : ""];
+  return el("tr", { className: problem ? "attention" : "" },
     el("td", { className: "c-n", textContent: placeNumber(model, row) }),
     el("td", { className: "c-pedal name", textContent: shown || (status === "empty" ? "–" : "") }),
-    el("td", {}, entry?.state === "loaded" ? entry.fileName ?? "" : "",
+    el("td", {}, ...file,
       was ? el("button", { type: "button", className: "quiet small", textContent: `Before: ${was.fileName ?? was.name}`, onclick: () => history(model, row) }) : null),
-    el("td", { className: `c-status ${MISMATCH.includes(status) ? "warn" : "muted"}`, textContent: STATUS[status] }),
+    el("td", { className: `c-status ${problem ? "warn" : "muted"}`, textContent: STATUS[status] ?? "" }),
     el("td", { className: "c-do" }, action));
 }
 
@@ -165,51 +163,34 @@ function placeTable(model, title, rows) {
   }
   return el("table", {}, el("caption", { textContent: title }),
     el("thead", {}, el("tr", {}, el("th", { className: "c-n", textContent: "No." }), el("th", { className: "c-pedal", textContent: "On the pedal" }),
-      el("th", { textContent: "File" }), el("th", { className: "c-status", textContent: "Status" }), el("th", { className: "c-do" }))),
+      el("th", { textContent: "File" }), el("th", { className: "c-status" }), el("th", { className: "c-do" }))),
     el("tbody", {}, ...body));
-}
-
-/** Files that other software put on the pedal, and what to do next. */
-function foundPanel(model, found) {
-  const keep = () => busy("Saving…", async () => {
-    await changeRecord(model, (r) => withNames(r, found, new Date().toISOString()));
-    return `${plural(found.length, "name")} recorded.`;
-  });
-  return el("section", { className: "panel found" },
-    el("h3", { textContent: `This ${model} has ${plural(found.length, "file")} that this app didn't load` }),
-    el("p", { textContent: found.length === 1
-      ? "It's marked “Not identified”. If you know which file it is, press Identify… beside it, or record just its name for now. You can also leave it."
-      : "They're marked “Not identified”. If you know which file one is, press Identify… beside it, or record just the names for now. You can also leave them." }),
-    el("p", { textContent: "To load a file, press Load… beside an empty place." }),
-    act(found.length === 1 ? "Record the name" : `Record all ${found.length} names`, keep));
 }
 
 function pedalPage(model) {
   const slot = slotOf(model);
   const slots = state.store.recordsOf(model);
-  const on = connected(model) && state.reads[model];
+  const on = state.reads[model];
   const rows = rowsOf(model);
-  const attention = rows.filter((r) => MISMATCH.includes(r.status)).length;
-  const found = rows.filter((r) => r.status === "new");
+  const changed = rows.filter((r) => PROBLEMS.includes(r.status)).length;
   const again = on && slot ? toLoadAgain(rows, slot.record, state.store) : [];
-  const text = on ? `Connected (${on.device}). ${attention ? `${plural(attention, "place doesn't", "places don't")} match the record.` : found.length ? "" : "Everything matches the record."}`
-    : !connected(model) ? "Not connected. This is the record."
-      : state.errors[model] ? "Connected, but it couldn't be read. This is the record." : state.busy ? "Reading the pedal…" : "Connected, not read yet. This is the record.";
+  const text = on ? `Connected (${on.device}). ${changed === 1 ? "1 place has changed since this app loaded it." : changed ? `${changed} places have changed since this app loaded them.` : ""}`
+    : "Not connected. This is what the app last loaded.";
   const which = slots.length > 1 ? el("select", {
     disabled: state.busy, "aria-label": `Which ${model}`,
     onchange: (e) => { state.slots[model] = Object.assign(slots[e.target.value], { chosen: true }); render(); },
   }, ...slots.map((s, i) => el("option", { value: i, textContent: s.record.name, selected: s === slot }))) : el("h2", { textContent: slot?.record.name ?? model });
   return [
     el("div", { className: "bar" }, which,
-      slot ? act("Rename…", () => renamePedal(model), { className: "quiet" }) : null,
-      slot && on ? act("This is another pedal…", () => anotherPedal(model), { className: "quiet" }) : null,
-      el("span", { className: attention ? "warn" : "muted", textContent: text }), el("span", { className: "grow" }),
-      again.length ? act(`Load ${again.length} again…`, () => loadAgain(model, again)) : null,
-      connected(model) ? act("Read again", () => readAll([model])) : act("Connect", connect, { className: "main" })),
-    on && found.length ? foundPanel(model, found) : null,
+      el("span", { className: changed ? "warn" : "muted", textContent: text }), el("span", { className: "grow" }),
+      again.length > 1 ? act(`Load ${again.length} files again…`, () => loadAgain(model, again)) : null,
+      on ? act("Check for changes", () => checkAgain(model), { title: "Reads the pedal again, for example after using Valeton's software" }) : null,
+      connectButton(model)),
     el("div", { className: "columns" },
       placeTable(model, "User IRs", rows.filter((r) => r.kind === "ir")),
       placeTable(model, "SnapTones (NAM)", rows.filter((r) => r.kind === "snapTone"))),
+    slot ? el("p", { className: "where muted" }, `This pedal is called “${slot.record.name}” in this app. `, act("Rename…", () => renamePedal(model), { className: "quiet" }),
+      on ? act(`I have another ${model}…`, () => anotherPedal(model), { className: "quiet" }) : null) : null,
   ];
 }
 
@@ -245,7 +226,7 @@ function askText(title, label, value, okText, onOk) {
 const renamePedal = (model) => askText(`Rename this ${model}`, "Name in this app", slotOf(model).record.name, "Rename",
   (name) => changeRecord(model, (r) => ({ ...r, name })));
 
-const anotherPedal = (model) => askText(`Another ${model}`, "Name for this pedal", `${model} no. ${state.store.recordsOf(model).length + 1}`, "Add",
+const anotherPedal = (model) => askText(`Another ${model}`, "Name for the one that's connected now. It gets its own record.", `${model} no. ${state.store.recordsOf(model).length + 1}`, "Add",
   async (name) => { state.slots[model] = Object.assign(await state.store.saveRecord(null, newRecord(model, name)), { chosen: true }); });
 
 function history(model, row) {
@@ -357,43 +338,54 @@ async function runLoads(model, list) {
     close();
     say(list.length === 1 ? `Loaded “${list[0].item.name}” into ${placeLabel(model, list[0].item)}.` : `Loaded ${done} files.`);
   }
-  if (!state.reads[model] && connected(model)) await readAll([model]);
+  if (!connected(model) && pedals.connected().includes(model)) await checkAgain(model);
   render();
 }
 
-/** The pedal and the record disagree in one place. */
-function sortOut(model, row) {
-  const { kind, number, pedal, entry, status } = row;
-  const file = entry?.file ? state.store.fileById(entry.file) : null;
-  const ours = entry?.state === "loaded";
-  const save = (text, change) => () => { close(); busy("Saving…", async () => { await changeRecord(model, change); return text; }); };
-  const label = placeLabel(model, row);
-  const choice = (title, detail, onclick) => el("button", { type: "button", onclick }, title, el("span", { className: "small", textContent: detail }));
+/** For a file other software loaded: the user gives us the original, so the app can load it again. Nothing is sent. */
+function addTheirFile(model, row) {
+  const { kind, number, pedal } = row;
   const note = el("p", { className: "problem small" });
-  const supply = async () => {
+  const choose = async () => {
     const [picked] = await pickFile(kind === "ir" ? ".wav" : ".nam");
     if (!picked) return;
     try {
       const added = await addToLibrary(picked);
-      if (added.kind !== kind) throw new Error(`“${picked.name}” is the wrong kind of file for this place.`);
-      save(`${label} recorded.`, (r) => withIdentity(r, kind, number, { file: added, name: pedal.name, date: new Date().toISOString() }))();
+      if (added.kind !== kind) throw new Error(`“${picked.name}” is ${added.kind === "ir" ? "an IR" : "a NAM"}; this place holds ${kind === "ir" ? "an IR" : "a NAM"}.`);
+      close();
+      await busy("Saving…", async () => {
+        await changeRecord(model, (r) => withIdentity(r, kind, number, { file: added, name: pedal.name, date: new Date().toISOString() }));
+        return `File added for ${placeLabel(model, row)}.`;
+      });
     } catch (e) {
       log.error(e.message);
       note.textContent = e.message;
     }
   };
-  const unknown = save(`${label} recorded.`, (r) => withNames(r, [row], new Date().toISOString()));
-  open(label,
-    el("dl", {}, el("dt", { textContent: "On the pedal" }), el("dd", { className: "name", textContent: pedal.state === "empty" ? "Empty" : pedal.name }),
-      el("dt", { textContent: "On record" }), el("dd", { className: "name", textContent: status === "unknown" ? "The name only" : ours ? `${entry.name}${entry.fileName ? ` (${entry.fileName})` : ""}` : "Nothing" })),
+  open(`Do you have the file for “${pedal.name}”?`,
+    el("p", { textContent: `Add it, and the app can load it again if the ${model} ever loses it. This doesn't change the pedal.` }),
+    note, actions(button("Cancel", close), button("Choose the file…", choose, { className: "main" })));
+}
+
+/** The pedal no longer has what this app loaded in one place. */
+function sortOut(model, row) {
+  const { kind, number, pedal, entry, status } = row;
+  const file = entry?.file ? state.store.fileById(entry.file) : null;
+  const gone = pedal.state === "empty";
+  const save = (text, change) => () => { close(); busy("Saving…", async () => { await changeRecord(model, change); return text; }); };
+  const label = placeLabel(model, row);
+  const now = () => new Date().toISOString();
+  const choice = (title, detail, onclick, props = {}) => el("button", { type: "button", onclick, ...props }, title, el("span", { className: "small", textContent: detail }));
+  open(`${label} has changed`,
+    el("dl", {}, el("dt", { textContent: "This app loaded" }), el("dd", { className: "name", textContent: `${entry.name} (${entry.fileName})` }),
+      el("dt", { textContent: "There now" }), el("dd", { className: "name", textContent: gone ? "Empty" : pedal.name })),
     el("div", { className: "choices" },
-      ours && file ? choice("Load ours again", "Replaces what's on the pedal.", () => loadDialog(model, row, { file: file.id, name: entry.name })) : null,
-      pedal.state === "loaded" ? choice("Choose the file it is…", "You know which file was loaded there.", supply) : null,
-      pedal.state === "loaded" && status !== "unknown" ? choice("Record the name only", "The contents stay unknown.", unknown) : null,
-      pedal.state === "empty" ? choice("Record it as empty", "", save(`${label} recorded as empty.`, (r) => withEntry(r, kind, number, { state: "empty", date: new Date().toISOString() }))) : null,
-      !["ignored", "unknown"].includes(status) ? choice("Ignore", "Until it changes again.", save("", (r) => withIgnored(r, kind, number, pedal))) : null,
-      choice("Load something else…", "Replaces what's on the pedal.", () => loadDialog(model, row))),
-    note, actions(button("Cancel", close)));
+      file ? choice("Load it again…", gone ? "Puts the app's file back." : "Replaces what's there now.", () => loadDialog(model, row, { file: file.id, name: entry.name }), { className: "main" }) : null,
+      gone ? choice("Leave it empty", "The app stops expecting a file there.", save("", (r) => withEntry(r, kind, number, { state: "empty", date: now() })))
+        : choice("Keep what's there now", "The app stops expecting its own file there.", save("", (r) => withTheirs(r, kind, number, pedal.name, now()))),
+      status !== "ignored" ? choice("Ignore for now", "It's pointed out again if it changes again.", save("", (r) => withIgnored(r, kind, number, pedal))) : null,
+      choice("Load something else…", gone ? "Choose another file." : "Replaces what's there now.", () => loadDialog(model, row))),
+    actions(button("Cancel", close)));
 }
 
 // ---------------------------------------------------------------- library
@@ -417,14 +409,14 @@ function filesPage() {
     before.length ? el("p", { textContent: "It was on a pedal before. That history keeps its name, but the file can't be put back." }) : null,
     actions(button("Cancel", close), button("Delete", () => { close(); busy("Deleting…", async () => { await state.store.deleteFile(f.id); return "Deleted."; }); }, { className: "main" })));
   return [
-    el("div", { className: "bar" }, el("h2", { textContent: "Files" }), el("span", { className: "muted", textContent: plural(files.length, "file") }), el("span", { className: "grow" }), act("Add files…", add, { className: "main" })),
-    files.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "File" }), el("th", { className: "c-n", textContent: "Kind" }), el("th", { textContent: "On" }), el("th", { className: "c-do" }))),
+    el("div", { className: "bar" }, el("h2", { textContent: "Saved files" }), el("span", { className: "muted", textContent: "The app keeps a copy of every IR and NAM you load, so you can load it again." }), el("span", { className: "grow" }), act("Add files…", add, { className: "main" })),
+    files.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "File" }), el("th", { className: "c-n", textContent: "Kind" }), el("th", { textContent: "Loaded on" }), el("th", { className: "c-do" }))),
       el("tbody", {}, ...files.map((f) => {
         const uses = state.store.usesOf(f.id);
         return el("tr", {}, el("td", { className: "name", textContent: f.name }), el("td", { className: "c-n", textContent: KIND_NAME[f.kind] }),
           el("td", { textContent: uses.now.map((u) => `${u.record.name}, ${placeLabel(u.record.model, u)}`).join("; ") || "–" }),
           el("td", { className: "c-do" }, uses.now.length ? null : act("Delete…", () => remove(f, uses.before), { "aria-label": `Delete ${f.name}` })));
-      }))) : el("p", { className: "muted", textContent: "Files you load onto a pedal are kept here." }),
+      }))) : el("p", { className: "muted", textContent: "None yet." }),
   ];
 }
 
@@ -462,8 +454,11 @@ const chooseBackupDir = async () => {
 /** After the data folder is open: the backup folder, if it can be used without asking, and a backup if one is due. */
 async function startBackups() {
   state.backupDir = null;
+  state.backupProblem = null;
   const dir = await remembered(as("backup"));
-  if (!dir || (await permission(dir)) !== "granted") return;
+  // The browser remembers one backup folder; it's only right for the data folder that names it.
+  if (!dir || state.store.settings.backupFolder?.name !== dir.name) return;
+  if ((await permission(dir)) !== "granted") return;
   await useBackupDir(dir);
   if (await needsBackup(state.store)) await backUpNow().catch((e) => log.error(e.message));
 }
@@ -523,7 +518,7 @@ async function openData(dir) {
     const store = await Store.open(dir).catch((e) => { refused = e; });
     if (store) await useStore(store);
   });
-  if (!refused) return autoConnect();
+  if (!refused) return;
   // In a window: a line at the edge of the page was missed (developer, 2026-12-24).
   log.error(`Folder not opened: ${refused.message}`);
   open("That folder can't be used", el("p", { textContent: refused.message }),
@@ -539,17 +534,35 @@ const chooseData = async () => {
 
 /** An empty folder: a new start, or a backup to restore. */
 function welcome(dir) {
-  const start = async () => { close(); await busy("Opening…", async () => useStore(await Store.open(dir))); await autoConnect(); };
+  const start = async () => { close(); await busy("Opening…", async () => useStore(await Store.open(dir))); };
   const bring = async () => {
     const [zip] = await pickFile(".zip");
     if (!zip) return;
     close();
     await busy("Restoring…", async () => { await useStore(await restore(new Uint8Array(await zip.arrayBuffer()), dir)); return "Backup restored."; });
-    await autoConnect();
   };
   open(`“${dir.name}” is empty`, el("div", { className: "choices" },
     el("button", { type: "button", className: "main", onclick: start }, "Start new here", el("span", { className: "small", textContent: "Keep your files and records in this folder." })),
     el("button", { type: "button", onclick: bring }, "Restore a backup…", el("span", { className: "small", textContent: "Bring back everything from a backup zip." }))), actions(button("Cancel", close)));
+}
+
+/** Where the app opens: what it's for, a Connect button for each pedal, and where the data is. */
+function homePage() {
+  const { dir, library, settings } = state.store;
+  const card = (model, src, height) => el("div", { className: `pedal-card ${connected(model) ? "" : "absent"}` },
+    el("img", { src, height, alt: "" }),
+    el("p", { textContent: connected(model) ? `${model}: connected` : model }),
+    connected(model) ? act(`Open ${model}`, () => go(model), { className: "main" }) : null,
+    connectButton(model));
+  const backups = state.backupProblem ? ["problem", state.backupProblem] : settings.backupFolder
+    ? (state.backupDir ? null : ["warn", `The backup folder “${settings.backupFolder.name}” isn't open, so no backups are being made.`]) : library.files.length ? ["muted", "No backups are being made yet."] : null;
+  return [
+    el("p", { className: "lead", textContent: "Loads IR and NAM files onto your GP-50 and GP-200, and keeps a record of which file is where." }),
+    el("p", { textContent: "Plug in one pedal or both by USB and turn them on, then press each pedal's Connect button. Don't use Valeton's software at the same time." }),
+    el("div", { className: "pedals" }, card("GP-200", "src/ui/pedal-gp200.svg", 200), card("GP-50", "src/ui/pedal-gp50.svg", 200)),
+    el("p", { className: "where" }, `Your files and records are in the folder “${dir.name}”. `, act("Use another folder…", chooseData, { className: "quiet" })),
+    backups ? el("p", { className: "where" }, el("span", { className: backups[0], textContent: `${backups[1]} ` }), act("Backups…", () => go("Backup"), { className: "quiet" })) : null,
+  ];
 }
 
 function startPage() {
@@ -559,9 +572,9 @@ function startPage() {
     const saved = await remembered(as("backup"));
     if (saved) await permission(saved, true);
     await useStore(await Store.open(state.waiting));
-  }).then(autoConnect);
+  });
   return [el("section", { className: "panel" },
-    el("h3", { textContent: "Data folder" }),
+    el("h3", { textContent: "First, a folder for your files" }),
     el("p", { textContent: state.waiting ? `Your files and records are in “${state.waiting.name}”.` : "Your IR and NAM files, and what's on each pedal, are kept in a folder you choose. Make a new one, for example “Valeton Tracker” in Documents, or choose the one you used before." }),
     el("div", { className: "bar" }, state.waiting ? act(`Open “${state.waiting.name}”`, reopen, { className: "main" }) : null,
       act("Choose a folder…", chooseData, state.waiting ? {} : { className: "main" })))];
@@ -569,12 +582,12 @@ function startPage() {
 
 // ---------------------------------------------------------------- page
 
+const go = (tab) => { state.tab = tab; say(""); render(); };
+
 function render() {
-  const tabs = state.store ? [...MODELS, "Files", "Backup"] : [];
-  $("#tabs").replaceChildren(...tabs.map((t) => el("button", { type: "button", "aria-current": t === state.tab ? "page" : "false", onclick: () => { state.tab = t; say(""); render(); } },
-    MODELS.includes(t) ? el("span", { className: `dot ${connected(t) ? "on" : ""}`, title: connected(t) ? "Connected" : "Not connected" }) : null, t,
-    t === "Backup" && (state.backupProblem || !state.backupDir) ? el("span", { className: "warn", title: "Needs attention", textContent: " •" }) : null)));
-  const page = !state.store ? startPage() : state.tab === "Files" ? filesPage() : state.tab === "Backup" ? backupPage() : pedalPage(state.tab);
+  const tabs = state.store ? ["Home", ...MODELS, "Saved files", "Backup"] : [];
+  $("#tabs").replaceChildren(...tabs.map((t) => el("button", { type: "button", "aria-current": t === state.tab ? "page" : "false", textContent: t, onclick: () => go(t) })));
+  const page = !state.store ? startPage() : { Home: homePage, "Saved files": filesPage, Backup: backupPage }[state.tab]?.() ?? pedalPage(state.tab);
   $("#page").replaceChildren(...page.filter(Boolean));
 }
 
@@ -584,13 +597,6 @@ function saveLog() {
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
   el("a", { href: url, download: `ir-nam-manager_${now.toISOString().slice(0, 19).replace(/[T:]/g, "-")}.log` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
-}
-
-async function autoConnect() {
-  if (state.store && !pedals.access && (fake || (await Pedals.allowed()))) {
-    await pedals.start();
-    if (pedals.connected().length) await connect();
-  }
 }
 
 window.addEventListener("error", (e) => fail(e.error ?? new Error(e.message)));

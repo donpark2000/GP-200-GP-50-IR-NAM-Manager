@@ -993,6 +993,13 @@ switched both pedals off and on, then looked in Valeton's desktop software.
   1-5, not SnapTone 6-10. Labels only: records and messages keep 6-10. Notes
   and logs before today use the old numbers. Suite 54 pass; seen on the page
   with fake pedals.
-- **Not seen yet:** the GP-50.
+- **GP-50, seen in two screenshots of Valeton Suite:** User IR 3 `T-1
+  Lead_C`, 5 `Own Cab`, 6 `App Cab`; SnapTone 53 `T1 LeadAmp`, 55 `Own Amp`,
+  56 `Val Amp`, 57 `App Amp`. All seven as loaded; the user places around
+  them are empty.
+- **Test 1: pass on both pedals, 14 of 14 files.** Criterion 5 of the upload
+  test is met.
+- Valeton Suite gives the SnapTones no numbers, but calls our 54 "Empty 4"
+  and our 58 "Empty 8". What the GP-50's own screen shows: to ask.
 - Also shows that Valeton's software lists our uploads like its own, by the
   same names our tool reads. It doesn't prove the sound (Q20).

@@ -72,7 +72,9 @@ and points there rather than copying.
   2026-12-23).
 - **Q14. How does the pedal's name follow from the file name?** Seen for
   one IR and one NAM on each pedal; the table is in "Name check results"
-  (2026-12-23). Other characters and shorter names not tried.
+  (2026-12-23). How Valeton's software
+  treats other characters isn't known, but the pedals themselves keep every
+  sign our app allows, exactly (2026-12-24, "Results of the run").
 - **Q18. Do our pedals answer the name reads as published?** Yes, with two
   corrections: how the GP-50 names empty SnapTones, and that its NAM names
   keep spaces ("Name check results", 2026-12-23).
@@ -968,7 +970,7 @@ good upload look failed. Fixed in the code.
 **Suite speed:** Windows rounds each short timer up to about 15 ms; the
 fakes used hundreds. Zero-length waits are now skipped.
 
-## 2026-12-23: Status (start here next session)
+## 2026-12-23: Status (superseded 2026-12-24)
 
 - **Done:** uploads work on both pedals; first app version (entries above).
 - **Next, the developer:** the tests and choices in `REVIEW.md`. The first
@@ -1201,3 +1203,56 @@ converted in full.
 - Suite 59 pass, including 3,000 randomly damaged WAVs and "nothing is sent for
   a file that can't be converted". Six refusals seen on the page with fake
   pedals; nothing was saved.
+
+**Run on the real pedals while the developer is away: goal and pass criteria**
+(set before it). Goal: settle Q14 (which signs a pedal keeps in a name), and
+see that a refused file leaves a pedal alone and that the last places work.
+1. A cut-short WAV through the app's loader: refused, no message sent, all
+   names the same afterwards.
+2. All 93 signs the app allows, spread over names of full length, loaded one
+   after another into one empty place (User IR 20): each name reads back
+   exactly, nothing else changes.
+3. A real NAM (`Jcm800.nam`) in the last SnapTone place (GP-50 80, GP-200
+   10, which is DST 5): accepted and read back.
+Rules W1-W6 apply; anything unexpected stops that pedal's run. Left behind: one
+IR and one SnapTone on each pedal, not in the app's record.
+
+**Results of the run** (Claude, 2026-12-24, node with a scratch MIDI bridge and
+the app's own `src/core`; Valeton Suite and the GP-200 editor were open but
+idle). Logs: `GP-200-GP-50-IR-NAM-Manager-testing\2026-12-24_names-and-bad-files`.
+
+| # | GP-50 | GP-200 |
+|---|---|---|
+| 1. Cut-short WAV | "This WAV file is cut short."; 0 messages sent; 100 places the same | same message; 0 sent (the 32 counted are the re-read's); 30 the same |
+| 2. All 93 signs (and the space) in names | 10 of 10 names exact | 7 of 7 exact |
+| 3. `Jcm800.nam` in the last place | SnapTone 80, reads back | DST SnapTone 5, reads back |
+
+- Nothing else changed on either pedal. Before it, both showed the
+  developer's loads from Edge: GP-50 User IR 1 `Marshall 1`, SnapTone 51
+  `Jcm800`; GP-200 User IR 2 `Marshall 1960 L`, SnapTone 1 `Jcm800`.
+- The pedals report names only, so this doesn't show how anything sounds.
+- **Messages nobody asked for:** about half a second after each GP-50 load
+  came the pedal's list of IR names (19 messages, about 20 ms). Probably Valeton
+  Suite asking again after a load; not proven, as it was never closed. It ended
+  before our own read, and every load was checked correctly.
+- **Left on the pedals:** `Test only` in User IR 20 on both; `Last Place` in
+  SnapTone 80 (GP-50) and DST SnapTone 5 (GP-200). The app will show them as
+  "Not loaded by this app".
+
+## 2026-12-24: Status (start here next session)
+
+- **Done:** power-cycle and listening tests; loading from Edge to both real
+  pedals works; the screens reworked after the developer's first use (rules
+  added in `CLAUDE.md`); bad files refused clearly. Suite 59 pass.
+- **Next, the developer:** listen to today's loads (an IR on the GP-50 needs an
+  ordinary amp and the SnapTone off), then tests 4 and 5 in `REVIEW.md`. For
+  test 4, our four leftovers above will show up as not loaded by the app.
+- **To decide:** Q22 (back up after every load, one per day kept), Q23 (say so
+  when a file is usable but doubtful), then the remaining choices in
+  `REVIEW.md`, above all the write rules (Q2).
+- **Then:** the help (page and "i" buttons), installable, GitHub Pages.
+- **To purge after the review, ask first:** testing folders
+  `2026-12-23_upload-test` and `2026-12-24_names-and-bad-files`.
+- **`CLAUDE.md` is out of date** where it says uploading comes later; fix it
+  with the write rules.
+- **VLTN discussion post (#154):** don't bring it up (developer, 2026-12-23).

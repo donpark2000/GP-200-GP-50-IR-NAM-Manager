@@ -12,8 +12,11 @@ and points there rather than copying.
 ## Open questions
 
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
-  "Factory reset of the GP-50". Matters only if a reset can't be relied on to clear
-  the pedal. First: is it still there after switching off and on? (2026-12-25.)
+  "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
+  Not our way of sending: `Own Amp` was sent the same way, one place lower and
+  seconds before, and was cleared. It does no harm, since the app shows what the
+  pedal reports; look again only if a reset leaves something behind a second time.
+  (2026-12-25.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
@@ -1477,10 +1480,9 @@ wording.
   storage prefix, deletes only its own caches, a test for the `id`. The file list
   and version for offline use come from a tool, and a test fails when stale.
   It can be built and tried on localhost.
-- **Before publishing on GitHub Pages (needs the developer's OK):** the
-  developer's OK only: the write rules (Q2) are confirmed and tested. Settled 2026-12-25: the names of the app
-  and the suggested folders, and the sentence that
-  files aren't sent anywhere.
+- **Before publishing on GitHub Pages (needs the developer's OK):** nothing else is open.
+  Settled 2026-12-25: the write rules (Q2), the names of the app and the suggested
+  folders, and the sentence that files aren't sent anywhere.
 - **Also with the developer:** review of the help, sound of the Edge loads, the
   other choices in `REVIEW.md`.
 - **To purge, ask first:** testing folders `2026-12-23_upload-test`,
@@ -1546,5 +1548,5 @@ wording.
   replaced. All 20 User IRs are empty.
 - **One left:** SnapTone 56 `Val Amp` is still loaded; the other user SnapTones (51, 53,
   55, 80) are gone. It's the one with Valeton's own conversion, sent by us on Dec 23.
-  One read only, so it may also have been taken before the pedal had finished (Q24).
+  Valeton Suite and the pedal itself show it as well (developer). Cause unknown (Q24).
 - The Load window now says what a reset does.

@@ -51,7 +51,7 @@ settings. Kept in the browser, with a backup export. The README mentions
 no keeping of the files themselves, no re-upload and no GP-50.
 
 **Converters, checked 2026-12-22:** VLTN's and NamtoClo's NAM converters
-are rebuilt from Valeton's own code; gp200-studio's is its own method. See
+follow Valeton's own method, worked out from its software; gp200-studio's is its author's own. See
 `DEV_JOURNAL.md`, 2026-12-22, before using any of them.
 
 ## VLTN Tone Studio in more detail (the front-runner)
@@ -73,9 +73,8 @@ are rebuilt from Valeton's own code; gp200-studio's is its own method. See
 - **Contribution rules.** It has an automated "Slop check" that refuses
   `Co-authored-by:` trailers, AI tool files and instruction files, and
   chatbot filler. It requires Conventional Commits, a test with every
-  change, and a changelog line. Ironically, the repo has a `claude/…`
-  branch. Contributions from this workflow would need those parts left out
-  of the PRs.
+  change, and a changelog line. Contributions from this workflow would need
+  those parts left out of the PRs.
 - **Different style from the developer's own code.** It's
   Electron + React + TypeScript with a build step, and about 1,460 files.
   The developer's own projects are plain ES modules with no build.
@@ -149,8 +148,8 @@ misreading, given the developer's screenshot.
 
 2026-12-20, developer: **start fresh.** There is a lot of feasibility and
 technical investigation to do before this project would be ready to
-contribute anywhere. The developer will contact VLTN's maintainer; the
-draft post is in `VLTN-DISCUSSION-DRAFT.md`.
+contribute anywhere. The developer wrote to VLTN's maintainer
+([discussion 154](https://github.com/grzmol/VLTN-Tone-Studio/discussions/154)).
 
 If VLTN wants to collaborate later, the two projects can't be combined
 with a git merge, because their stacks are different. Joining them would

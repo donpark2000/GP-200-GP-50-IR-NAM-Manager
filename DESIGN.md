@@ -12,8 +12,9 @@ can be repeated. The pedals can't send those files back. (Developer,
 problem is unsolved, patches already have a good backup tool, and a small
 tool is easier for an editor project to reuse.)
 
-**Designed so that anyone could use it**, not only the developer, although
-the repo is private for now (developer, 2026-12-24).
+**Designed so that anyone could use it**, not only the developer, not
+released yet (developer, 2026-12-24). The repo is public since 2026-12-25, so
+that other editor projects can take this in (developer).
 
 1. **Upload** IR and NAM files (see the stage plan).
 2. **Keep track** of exactly what was uploaded and where, well enough to
@@ -41,7 +42,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-21 | **Storage is a plain folder:** the files plus a readable JSON list. | Claude's proposal, accepted |
 | 2026-12-21 | **GP-50 first, then GP-200:** the GP-50's upload and name-read messages are already documented. | Claude's proposal, accepted |
 | 2026-12-21 | **The core is separate from the screens**, so another project can reuse it. | Claude's proposal, accepted |
-| 2026-12-21 | ~~**Reuse a published NAM converter** (GPL-3.0-compatible, with credit).~~ Dropped 2026-12-22: VLTN's and NamtoClo's are rebuilt from Valeton's code, so their licence labels may not be enough (journal, 2026-12-22). | Claude's proposal, withdrawn |
+| 2026-12-21 | ~~**Reuse a published NAM converter** (GPL-3.0-compatible, with credit).~~ Dropped 2026-12-22, then settled 2026-12-24 with gp200-studio's, which is its author's own method (see below). | Claude's proposal, withdrawn |
 | 2026-12-22 | **Save only the originals** (NAM and IR files), not the converted SnapTone or IR data: like keeping source code, not compiled files. Note which software and version did the conversion. | Developer; noting the version is Claude's proposal, accepted |
 | 2026-12-22 | ~~**Build order:** tracking first, with files loaded by Valeton's software; then IR upload; then NAM upload.~~ Replaced 2026-12-23. | Claude's proposal, accepted |
 | 2026-12-22 | **Each NAM and IR is stored once**, in a library shared by all pedals; each pedal has its own file saying what is in which place. See "Storage layout". | Developer; layout details Claude's proposal, accepted |
@@ -66,6 +67,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-24 | **No warnings about how a file may sound; a WAV that can't be an IR (over 10 seconds) is refused.** Close to what Valeton's software does is good enough. | Developer; the 10 seconds is Claude's |
 | 2026-12-24 | **An "i" text closes on a click anywhere else.** | Developer |
 | 2026-12-24 | **Problems are reported as GitHub issues**, as in the Patch Manager. The saved log never holds the contents of an IR or NAM. | Developer; the log rule is Claude's |
+| 2026-12-25 | **The repo is public before the first release**, to encourage other open-source editors to add this. | Developer |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
 ## What is recorded

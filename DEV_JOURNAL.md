@@ -32,9 +32,7 @@ and points there rather than copying.
   `SURVEY.md`, "For the next survey". Not to be raised before then.
 - **Q15. May the web app load from or send to other sites?** Hosting is
   decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
-  The repo stays private during development, with the app run locally
-  (developer, 2026-12-23); on a free GitHub account Pages needs a public
-  repo, so it goes public before hosting. All
+  The repo is public since 2026-12-25; until hosting, the app is run locally. All
   Pages projects under one account share one site's browser storage.
   (2026-12-22; narrowed 2026-12-23.)
 
@@ -156,8 +154,8 @@ nothing cloned or run): full results in `SURVEY.md`. In short:
   tool/instruction files.
 
 **Decision** (developer): start fresh; ask VLTN's maintainer about the
-idea. Draft discussion post: `VLTN-DISCUSSION-DRAFT.md` (their issue
-config sends ideas to Discussions first). Recorded in `DESIGN.md`.
+idea, in a discussion post (their issue config sends ideas to Discussions
+first). Recorded in `DESIGN.md`.
 
 **Found after the survey, in the sibling journal** (Claude read it while
 setting up; it should have been read first, see the proposed addition
@@ -209,7 +207,7 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   project set up and pushed.
 - **Posted 2026-12-20** (developer): VLTN discussion
   <https://github.com/grzmol/VLTN-Tone-Studio/discussions/154> (Ideas),
-  from `VLTN-DISCUSSION-DRAFT.md` as edited by the developer. No reply
+  from Claude's draft as edited by the developer (draft file removed 2026-12-25). No reply
   expected on any timescale; check it in the monthly survey.
 - **Rules reviewed** (developer): carried into `CLAUDE.md`, "Rules";
   A15-A18 confirmed later the same day (Q8, Resolved). Working-together rules moved to the
@@ -344,8 +342,7 @@ public; no official SnapTone documentation was found.
   is 512 taps on the GP-50 and 1,024 on the GP-200.
 
 **Claude's earlier advice corrected:** "reuse any GPL or MIT converter"
-was too simple. A close copy of Valeton's code may not be the project
-author's to license.
+was too simple; what each converter is based on matters too.
 
 **Law** (developer's own research; not legal advice): in Canada, reverse
 engineering is generally not a copyright violation; copying code or images
@@ -935,8 +932,8 @@ the pedals can report. It does not prove the sound: a pedal reports only a
 name.
 
 **The NAM converter** is gp200-studio's (`src/vendor/NOTICE.md`). The
-2026-12-22 decision ruled out VLTN's and NamtoClo's, which are rebuilt from
-Valeton's code; this one is its author's own method. Its fitting option for
+2026-12-22 decision ruled out VLTN's and NamtoClo's, which follow
+Valeton's own method; this one is its author's own. Its fitting option for
 the long filter's length gives the GP-50's 512 values directly. That the
 GP-50 treats the data like the GP-200 does is an assumption.
 - 42-44 s per NAM on this PC.
@@ -1351,8 +1348,10 @@ released, to encourage other editor projects to take this in). Claude checked al
 57 commits and every file for passwords, keys, and private files: none. Same
 name and e-mail address as the public Patch Manager. A README now says what it is, how
 to try it, and how another project can use the core; a test runs its example.
-Left for the developer: remarks about other projects in `SURVEY.md`,
-`DESIGN.md` and this journal, and the old draft post.
+**Made public 2026-12-25** (developer: "Edit and go public"), after rewording
+remarks about other projects in `SURVEY.md`, `DESIGN.md`, `REVIEW.md` and this
+journal, and removing the draft of the VLTN post. The history keeps the old
+wording.
 
 ## 2026-12-24: Status (start here next session)
 
@@ -1365,8 +1364,8 @@ Left for the developer: remarks about other projects in `SURVEY.md`,
   will show as "Not loaded by this app": `Test only` in User IR 20 on both
   pedals, `Last Place` in SnapTone 80 (GP-50) and DST SnapTone 5 (GP-200).
 - **To decide:** the choices in `REVIEW.md`, above all the write rules (Q2).
-- **Making the repo public:** ready except for the wording about other projects
-  (entry above); waiting for the developer's OK.
+- **The repo is public** since 2026-12-25, not released. What's written here is
+  read by others too.
 - **Then:** installable, GitHub Pages.
 - **To purge after the review, ask first:** testing folders
   `2026-12-23_upload-test`, `2026-12-24_names-and-bad-files` and

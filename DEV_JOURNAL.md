@@ -1392,3 +1392,24 @@ wording.
 - **Test 4 is still open** on both pedals: it needs one of our own files deleted.
 - The local server had stopped by itself again (the app's log: "was stopped by the
   app"); started again.
+
+## 2026-12-25: Every outside change is pointed out
+
+- **Developer's answer to the entry above:** the whole point is to notice changes
+  made without our app: a deleted, an added or a changed file, each flagged and
+  with its own choices. This replaces Claude's narrower rule of 2026-12-24.
+- **Built** (`withNew` in `src/core/record.js`; "Sort out…" in `src/ui/app.js`;
+  the table in `DESIGN.md`). Check for changes now always says its result.
+- **Also changed:** "Missing" is now "Deleted"; "Keep what's there now" and "Leave it
+  empty" became "Add its file…", "Ignore" and "Remove from record". A pedal with
+  several new files has one button to ignore them all.
+- **Tests:** 73 pass (2 new, 2 changed to the new rule). Four deliberate breaks in
+  copies (other software's deletions ignored, new ones not flagged, a settled file
+  turned new again, saved again at every look): each failed a test.
+- **On the page, fake GP-50:** the developer's own test (one IR and one SnapTone of
+  other software deleted) now says "2 deleted". Also right: add, ignore, load
+  again, remove, ignored then changed again, and a second GP-50.
+- **Fake GP-200:** new, changed and deleted all shown.
+- **Not tested:** real pedals (test 4).
+- **Can't be found:** the two files deleted before this version, as nobody had
+  recorded them.

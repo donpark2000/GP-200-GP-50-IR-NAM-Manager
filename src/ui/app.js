@@ -9,7 +9,7 @@ import { Logger } from "../core/log.js";
 import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js";
 import { readNam } from "../core/nam-read.js";
 import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
-import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withTheirs } from "../core/record.js";
+import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withNew, withTheirs } from "../core/record.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import { isEmpty, Store } from "../core/store.js";
 import { convert } from "./convert.js";
@@ -18,7 +18,7 @@ import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 5";
+const VERSION = "test version 6";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -39,6 +39,7 @@ const state = {
   backupDir: null, backupProblem: null,
   tab: "Home", busy: false,
   reads: {}, slots: {}, // by model: the read made on connecting (none: not connected), the record in use
+  noted: {}, // by model: the record before and after new files were noted in it
 };
 const pedals = new Pedals({ log, fake, onChange: (now) => { portsChanged(now).catch(fail); } });
 
@@ -136,6 +137,32 @@ async function readPedal(model) {
   const best = bestRecord(slots.map((s) => s.record), read);
   const current = slotOf(model);
   if (!current || !current.chosen) state.slots[model] = slots.find((s) => s.record === best) ?? null;
+  await noteNew(model);
+}
+
+/** Remembers, by name, files the pedal has that aren't on record, so a later change to them is noticed too. */
+async function noteNew(model) {
+  const slot = slotOf(model);
+  const before = slot?.record ?? newRecord(model, model);
+  const after = withNew(before, state.reads[model], new Date().toISOString());
+  if (after === before) return;
+  await changeRecord(model, () => after);
+  log.info(`${model}: new files noted in the record of “${after.name}”`);
+  if (slot) state.noted[model] = { slot, before, after };
+}
+
+/** It turned out to be another pedal: its files don't belong in the record they were just noted in. */
+async function undoNoted(model) {
+  const { slot, before, after } = state.noted[model] ?? {};
+  delete state.noted[model];
+  if (slot && slot.record === after) await state.store.saveRecord(slot, before);
+}
+
+/** What the user should look at, in words: "1 new, 2 deleted", or "" if the pedal and the record agree. */
+function changesText(model) {
+  const rows = rowsOf(model);
+  return PROBLEMS.map((p) => [rows.filter((r) => r.status === p).length, STATUS[p].toLowerCase()])
+    .filter(([n]) => n).map(([n, word]) => `${n} ${word}`).join(", ");
 }
 
 async function portsChanged(now) {
@@ -150,16 +177,20 @@ const connect = (model) => busy(`Reading the ${model}…`, async () => {
   await pedals.start();
   if (!pedals.connected().includes(model)) throw new Error(`No ${model} found. Connect it by USB and turn it on, then press “Connect ${model}” again.`);
   await readPedal(model);
-  return `${model} connected. Its files are on the ${model} page, at the top.`;
+  const changes = changesText(model);
+  return backUpChanges(`${model} connected. ${changes ? `Changes: ${changes}. See` : "Its files are on"} the ${model} page, at the top.`);
 });
 const disconnect = (model) => { log.info(`Disconnect ${model}`); delete state.reads[model]; say(""); render(); };
-const checkAgain = (model) => busy(`Reading the ${model}…`, () => readPedal(model));
+const checkAgain = (model) => busy(`Reading the ${model}…`, async () => {
+  await readPedal(model);
+  return backUpChanges(`${model} checked. ${changesText(model) ? `Changes: ${changesText(model)}.` : "No changes."}`);
+});
 const connectButton = (model) => (connected(model)
   ? act(`Disconnect ${model}`, () => disconnect(model), { className: "stop" })
   : act(`Connect ${model}`, () => connect(model), { className: "go" }));
 
 /** Said only when there's something to say; a place that's fine stays quiet. */
-const STATUS = { different: "Changed", missing: "Missing", ignored: "Changed, ignored", unexpected: "Can't tell" };
+const STATUS = { new: "New", different: "Changed", missing: "Deleted", ignored: "Ignored", unexpected: "Can't tell" };
 
 function placeRow(model, row) {
   const { pedal, entry, before, status } = row;
@@ -170,8 +201,9 @@ function placeRow(model, row) {
   let action = null;
   if (problem || status === "ignored") action = act("Sort out…", () => sortOut(model, row), { "aria-label": `Sort out ${label}` });
   else if (connected(model) && status !== "unexpected") action = act(status === "empty" ? "Load…" : "Replace…", () => loadDialog(model, row), { "aria-label": `Load ${label}` });
-  const theirs = status === "other" || (status === "recorded" && !entry.file);
-  const file = theirs ? [el("span", { className: "muted small", textContent: "Not loaded by this app" }),
+  const theirs = ["new", "other"].includes(status) || (entry?.state === "loaded" && !entry.file);
+  const gone = theirs && entry && pedal && entry.name !== shown; // changed or deleted: what was there
+  const file = gone ? [el("span", { className: "muted small", textContent: `Was “${entry.name}”, not loaded by this app` })] : theirs ? [el("span", { className: "muted small", textContent: "Not loaded by this app" }),
     status === "other" ? act("Add its file…", () => addTheirFile(model, row), { className: "quiet small", "aria-label": `Add the file for ${label}` }) : null]
     : [entry?.state === "loaded" ? entry.fileName : ""];
   return el("tr", { className: problem ? "attention" : "" },
@@ -202,18 +234,25 @@ function pedalPage(model) {
   const slots = state.store.recordsOf(model);
   const on = state.reads[model];
   const rows = rowsOf(model);
-  const changed = rows.filter((r) => PROBLEMS.includes(r.status)).length;
+  const changed = changesText(model);
+  const added = rows.filter((r) => r.status === "new");
   const again = on && slot ? toLoadAgain(rows, slot.record, state.store) : [];
-  const text = on ? `Connected (${on.device}). ${changed === 1 ? "1 place has changed since this app loaded it." : changed ? `${changed} places have changed since this app loaded them.` : ""}`
-    : "Not connected: this is what the app last loaded. Connect it on the Home page.";
+  const text = on ? `Connected (${on.device}). ${changed ? `Changes: ${changed}.` : ""}`
+    : "Not connected: this is what's on record. Connect it on the Home page.";
   const which = slots.length > 1 ? el("select", {
     disabled: state.busy, "aria-label": `Which ${model}`,
-    onchange: (e) => { state.slots[model] = Object.assign(slots[e.target.value], { chosen: true }); render(); },
+    onchange: (e) => busy("Saving…", async () => {
+      await undoNoted(model);
+      state.slots[model] = Object.assign(slots[e.target.value], { chosen: true });
+      if (on) await noteNew(model);
+      return backUpChanges();
+    }),
   }, ...slots.map((s, i) => el("option", { value: i, textContent: s.record.name, selected: s === slot }))) : el("h2", { textContent: slot?.record.name ?? model });
   return [
     el("div", { className: "bar" }, which,
       el("span", { className: changed ? "warn" : "muted", textContent: text }), el("span", { className: "grow" }),
       again.length > 1 ? act(`Load ${again.length} files again…`, () => loadAgain(model, again)) : null,
+      added.length > 1 ? act(`Ignore ${added.length} new files`, () => ignoreNew(model, added)) : null,
       on ? act("Check for changes", () => checkAgain(model)) : null,
       on ? info("check") : null),
     el("div", { className: "columns" },
@@ -258,7 +297,11 @@ const renamePedal = (model) => askText(`Rename this ${model}`, "Name in this app
   (name) => changeRecord(model, (r) => ({ ...r, name })));
 
 const anotherPedal = (model) => askText(`Another ${model}`, "Name for the one that's connected now. It gets its own record.", `${model} no. ${state.store.recordsOf(model).length + 1}`, "Add",
-  async (name) => { state.slots[model] = Object.assign(await state.store.saveRecord(null, newRecord(model, name)), { chosen: true }); });
+  async (name) => {
+    await undoNoted(model);
+    state.slots[model] = Object.assign(await state.store.saveRecord(null, newRecord(model, name)), { chosen: true });
+    await noteNew(model);
+  });
 
 function history(model, row) {
   const line = (e) => el("li", {}, e.state === "empty" ? "Empty" : `${e.fileName ?? "Unknown file"}, as “${e.name}”`, el("span", { className: "muted small", textContent: ` ${when(e.date)}` }));
@@ -400,23 +443,33 @@ function addTheirFile(model, row) {
     note, actions(button("Cancel", close), button("Choose the file…", choose, { className: "main" })));
 }
 
-/** The pedal no longer has what this app loaded in one place. */
+/** New files are left on the pedal and known by name: any later change to them is still pointed out. */
+const ignoreNew = (model, rows) => busy("Saving…", async () => {
+  const date = new Date().toISOString();
+  await changeRecord(model, (r) => rows.reduce((rec, { kind, number, pedal }) => withTheirs(rec, kind, number, pedal.name, date), r));
+  return backUpChanges();
+});
+
+/** The pedal and the record differ in one place: a deleted, new or changed file, each with its own choices (developer, 2026-12-25). */
 function sortOut(model, row) {
   const { kind, number, pedal, entry, status } = row;
   const file = entry?.file ? state.store.fileById(entry.file) : null;
   const gone = pedal.state === "empty";
-  const save = (text, change) => () => { close(); busy("Saving…", async () => { await changeRecord(model, change); return backUpChanges(text); }); };
-  const label = placeLabel(model, row);
+  const isNew = status === "new";
+  const save = (change) => () => { close(); busy("Saving…", async () => { await changeRecord(model, change); return backUpChanges(); }); };
   const now = () => new Date().toISOString();
-  open(`${label} has changed`,
-    el("dl", {}, el("dt", { textContent: "This app loaded" }), el("dd", { className: "name", textContent: `${entry.name} (${entry.fileName})` }),
-      el("dt", { textContent: "There now" }), el("dd", { className: "name", textContent: gone ? "Empty" : pedal.name })),
+  const ignore = isNew || (!gone && !entry.file)
+    ? ["Ignore", "It stays on the pedal, and the app remembers its name.", () => { close(); ignoreNew(model, [row]); }]
+    : status !== "ignored" && entry.file ? ["Ignore", "It's pointed out again only if it changes again.", save((r) => withIgnored(r, kind, number, pedal))] : null;
+  open(`${placeLabel(model, row)}: ${isNew ? "a new file" : gone ? "file deleted" : "file changed"}`,
+    el("dl", {}, ...(isNew ? [] : [el("dt", { textContent: "On record" }), el("dd", { className: "name", textContent: `${entry.name} (${entry.fileName ?? "not loaded by this app"})` })]),
+      el("dt", { textContent: "On the pedal" }), el("dd", { className: "name", textContent: gone ? "Empty" : pedal.name })),
     choices(
-      file ? ["Load it again…", gone ? "Puts the app's file back." : "Replaces what's there now.", () => loadDialog(model, row, { file: file.id, name: entry.name }), { className: "main" }] : null,
-      gone ? ["Leave it empty", "The app stops expecting a file there.", save("", (r) => withEntry(r, kind, number, { state: "empty", date: now() }))]
-        : ["Keep what's there now", "The app stops expecting its own file there.", save("", (r) => withTheirs(r, kind, number, pedal.name, now()))],
-      status !== "ignored" ? ["Ignore for now", "It's pointed out again if it changes again.", save("", (r) => withIgnored(r, kind, number, pedal))] : null,
-      ["Load something else…", gone ? "Choose another file." : "Replaces what's there now.", () => loadDialog(model, row)]),
+      file ? ["Load it again…", gone ? "Puts the file back on the pedal." : `Replaces “${pedal.name}” with the file on record.`, () => loadDialog(model, row, { file: file.id, name: entry.name }), { className: "main" }] : null,
+      gone ? null : ["Add its file…", `${isNew ? "Adds" : "Puts"} “${pedal.name}” on record${isNew ? "" : " instead"}. You choose the file, because the pedal can't send it.`, () => addTheirFile(model, row), file ? {} : { className: "main" }],
+      gone ? ["Remove from record", file ? "The place stays empty. The file stays on the Saved files page." : "The place stays empty.", save((r) => withEntry(r, kind, number, { state: "empty", date: now() })), file ? {} : { className: "main" }] : null,
+      ignore,
+      ["Load another file…", gone ? file ? "Choose a different file for this place." : "The app doesn't have the deleted file. If you do, choose it here." : `Replaces “${pedal.name}”.`, () => loadDialog(model, row)]),
     actions(button("Cancel", close)));
 }
 
@@ -538,12 +591,14 @@ async function useStore(store) {
   state.store = store;
   state.waiting = null;
   state.slots = {};
+  state.noted = {};
   const { problems, links, files } = await store.checkLinks();
   log.info(`Data folder "${store.dir.name}": ${files} files, ${store.records.length} pedals, ${links} links, ${problems.length} problems`);
   for (const m of MODELS) {
     const slots = store.recordsOf(m);
     const best = state.reads[m] ? bestRecord(slots.map((s) => s.record), state.reads[m]) : slots[0]?.record;
     state.slots[m] = slots.find((s) => s.record === best) ?? null;
+    if (state.reads[m]) await noteNew(m);
   }
   await remember(as("data"), store.dir);
   await startBackups();

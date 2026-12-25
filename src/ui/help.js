@@ -11,11 +11,11 @@ const ms = (model) => Math.round(IR_SAMPLES[model] / IR_RATE * 1000);
 export const INFO = {
   file: ["The File column", [
     "The file this app loaded into that place.",
-    "**Not loaded by this app** means Valeton's software, or another program, put it there. That's fine. If you have the original file, press **Add its file…**: the app can then load it again if the pedal ever loses it.",
+    "**Not loaded by this app** means Valeton's software, or another program, put it there, so the app only knows its name. If you have the original file, press **Add its file…**: the app can then load it again if the pedal ever loses it.",
     "**Before:** is the file that was there earlier. Press it to see them all.",
   ]],
   check: ["Check for changes", [
-    "Reads the pedal's list again, and points out files of yours that have been replaced, renamed or deleted. Use it after making changes with Valeton's software.",
+    "Reads the pedal's list again, and points out every file that's new, changed or deleted since the app last knew it. Use it after making changes with Valeton's software. Press **Sort out…** beside a file to say what to do about it.",
     "The pedal only tells the app the names. A different file with the same name can't be noticed.",
   ]],
 };
@@ -46,8 +46,11 @@ export const HELP = [
     "Give each file its own name. The name is all the pedal tells the app, so two files with the same name can't be told apart.",
   ]],
   ["Using Valeton's software too", [
-    "You can, but not at the same time. Files it loads show as **Not loaded by this app**, and need nothing from you.",
-    "To delete or rename something on the pedal, use Valeton's software. Afterwards, press **Check for changes**. Where a file of yours was changed, press **Sort out…** to load it again or keep what's there now.",
+    "You can, but not at the same time. Afterwards, press **Check for changes**. The app points out every difference between the pedal and its record. Press **Sort out…** beside each one:",
+    "__New:__ add its file, so the app can load it again if the pedal ever loses it, or ignore it. The first time you connect a pedal, everything already on it is new.",
+    "__Changed:__ load the file on record again, add the new one's file instead, or ignore it.",
+    "__Deleted:__ load it again, remove it from the record, or ignore it. The app can only load files it has.",
+    "To delete or rename something on the pedal, use Valeton's software.",
   ]],
   ["After a reset", [
     "Connect the pedal and open its page. If several of your files are gone, one button there loads them all again. For a single file, press **Sort out…** beside it.",

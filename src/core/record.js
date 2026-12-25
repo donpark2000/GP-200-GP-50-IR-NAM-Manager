@@ -5,6 +5,7 @@
 // entry = { state: "loaded", file, fileName, name, date, by, converter } or
 //         { state: "empty", date }. The last one is now; the others came before.
 // `file` is the library file's checksum, or null when the contents are unknown.
+// `isNew`: found on the pedal, and the user hasn't said yet what to do about it.
 
 import { USER_PLACES } from "./uploads.js";
 
@@ -31,6 +32,23 @@ export function withEntry(record, kind, number, entry) {
 export const withTheirs = (record, kind, number, name, date) =>
   withEntry(record, kind, number, { state: "loaded", file: null, fileName: null, name, date, by: "unknown", converter: null });
 
+/**
+ * A copy with every file the pedal has where nothing was on record, by name and
+ * marked new. Then it's known if it later changes or is deleted. Gives the same
+ * record back if there's nothing to add.
+ */
+export function withNew(record, read, date) {
+  for (const { kind, number, pedal, entry, status } of compare(record, read)) {
+    if (status !== "new" && !(status === "different" && entry.isNew)) continue;
+    if (entry?.isNew && entry.name === pedal.name) continue;
+    const key = placeKey(kind, number);
+    const past = record.places[key]?.entries ?? [];
+    const added = { state: "loaded", file: null, fileName: null, name: pedal.name, date, by: "unknown", converter: null, isNew: true };
+    record = { ...record, places: { ...record.places, [key]: { entries: [...(entry?.isNew ? past.slice(0, -1) : past), added] } } };
+  }
+  return record;
+}
+
 /** A copy that says which library file a place's file is. That's the same load, now known, so a name-only entry is replaced. */
 export function withIdentity(record, kind, number, { file, name, date }) {
   const key = placeKey(kind, number);
@@ -47,14 +65,18 @@ export function withIgnored(record, kind, number, { state, name }) {
   return { ...record, places: { ...record.places, [key]: { entries: [], ...record.places[key], ignored: { state, name } } } };
 }
 
-/** The statuses that need the user: the pedal no longer has what we loaded there. */
-export const PROBLEMS = Object.freeze(["different", "missing"]);
+/** The statuses that need the user: the pedal and the record differ (developer, 2026-12-25). */
+export const PROBLEMS = Object.freeze(["new", "different", "missing"]);
 
 function statusOf(entry, onPedal) {
-  if (!onPedal) return entry?.state === "loaded" ? "recorded" : "empty";
-  const ours = entry?.state === "loaded" && entry.file !== null;
-  if (onPedal.state === "loaded") return !ours ? "other" : entry.name === onPedal.name ? "match" : "different";
-  if (onPedal.state === "empty") return ours ? "missing" : "empty";
+  const known = entry?.state === "loaded";
+  if (!onPedal) return known ? "recorded" : "empty";
+  if (onPedal.state === "loaded") {
+    if (!known) return "new";
+    if (entry.name !== onPedal.name) return "different";
+    return entry.isNew ? "new" : entry.file === null ? "other" : "match";
+  }
+  if (onPedal.state === "empty") return known ? "missing" : "empty";
   return "unexpected";
 }
 
@@ -75,8 +97,8 @@ export function compare(record, read) {
 /** Which of the records for this model fits the pedal best: names that agree, less those that don't. */
 export function bestRecord(records, read) {
   const points = ({ status, entry, pedal }) => {
-    if (status === "match" || (status === "other" && entry?.name === pedal.name)) return 1;
-    return status === "other" || PROBLEMS.includes(status) ? -1 : 0;
+    if (pedal?.state === "loaded" && entry?.state === "loaded" && entry.name === pedal.name) return 1;
+    return PROBLEMS.includes(status) ? -1 : 0;
   };
   const score = (r) => compare(r, read).reduce((n, row) => n + points(row), 0);
   return records.reduce((best, r) => (!best || score(r) > score(best) ? r : best), null);

@@ -51,9 +51,18 @@ What Claude loaded, all from the same IR and NAM you used today:
 3. **Checks: Edge can load a file.** Start the app, choose a new empty folder
    when asked, and connect each pedal. Edge may ask about MIDI: allow it. Load an IR,
    then a NAM, into empty places on each pedal. A NAM takes about a minute.
-4. **Checks: the app notices changes.** Delete or replace one of those with
-   Valeton's software, close that software, and press Check for changes. The place
-   should stand out, and "Sort out…" should put yours back.
+4. **Checks: the app notices every change** (rebuilt on Dec 25 as you described).
+   Reload the page first. Do this on each pedal, after the
+   listening test:
+   1. Connect. Everything the app didn't load is marked New. Press "Ignore …
+      new files", or add the file of one with "Sort out…".
+   2. In Valeton's software, delete the IR this app loaded (GP-50 User IR 1,
+      GP-200 User IR 2), delete a file it didn't load, and load one new file into
+      an empty place. Close that software.
+   3. Press Check for changes. It should say "2 deleted" and "1 new", and mark
+      those three places.
+   4. Press "Sort out…" on each: load the app's own IR again, remove the other
+      from the record, and add or ignore the new one. Nothing should stay marked.
 5. **Checks: backups work with Edge's real folder window.** (The rest of
    backing up and restoring was tested on Dec 24 without you; see the journal.)
    1. On the Backup page, choose a second folder. A zip should appear in it.

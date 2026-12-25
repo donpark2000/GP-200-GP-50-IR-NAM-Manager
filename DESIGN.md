@@ -61,12 +61,13 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-24 | **The GP-200's DST SnapTones are shown as DST SnapTone 1-5**, as Valeton's software numbers them. The records keep the pedal's own 6-10. | Claude's proposal, from the developer's screenshot |
 | 2026-12-24 | **Help: a Help page for how it all works, and a few "i" buttons for what one thing on the screen is.** Written after tests 3-5. An "i" never makes up for an unclear screen. | Developer's idea; both together is Claude's proposal, accepted |
 | 2026-12-24 | **Nothing touches a pedal until its own Connect button is pressed**, on a Home page like the Patch Manager's. Plugging one in, or opening the app, doesn't connect it. | Developer; the page itself is Claude's |
-| 2026-12-24 | **Files loaded by other software need nothing from the user.** The words "not identified", "identify" and "record names" are gone. Only a changed or missing file of ours is pointed out. | Developer found them unclear; the solution is Claude's |
+| 2026-12-24 | **Files loaded by other software need nothing from the user.** The words "not identified", "identify" and "record names" are gone. ~~Only a changed or missing file of ours is pointed out.~~ (Replaced 2026-12-25.) | Developer found them unclear; the solution is Claude's |
 | 2026-12-24 | **NAM loading stays, with gp200-studio's converter.** Its NAMs come out louder than Valeton's; not corrected, since users adjust an amp's settings anyway. | Developer's view of the listening test; Claude's reading of it |
 | 2026-12-24 | **Back up after every change, one backup a day, five days kept.** See "Backups". | Claude's proposal (Q22), accepted by the developer |
 | 2026-12-24 | **No warnings about how a file may sound; a WAV that can't be an IR (over 10 seconds) is refused.** Close to what Valeton's software does is good enough. | Developer; the 10 seconds is Claude's |
 | 2026-12-24 | **An "i" text closes on a click anywhere else.** | Developer |
 | 2026-12-24 | **Problems are reported as GitHub issues**, as in the Patch Manager. The saved log never holds the contents of an IR or NAM. | Developer; the log rule is Claude's |
+| 2026-12-25 | **Every file deleted, added or changed outside our app is pointed out**, whoever loaded it, each with its own choices. See "Detecting changes". | Developer |
 | 2026-12-25 | **The repo is public before the first release**, to encourage other open-source editors to add this. | Developer |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
@@ -157,10 +158,17 @@ of our pedals, 2026-12-23; journal, "Name check results"). So the tool can say "
 
 | Pedal compared with our record | Meaning | Options |
 |---|---|---|
-| Same name | Probably ours | None needed; nothing is said |
-| Different name | Renamed or replaced; can't tell which | Load ours again, keep what's there, or ignore |
-| Empty, but we loaded a file | Deleted or reset | Load ours again, leave it empty, or ignore |
-| Filled, but not by us | Loaded by other software | None needed: shown as "Not loaded by this app". The user can add its file, so the app can load it again |
+| Same name | Probably the same file | None needed; nothing is said |
+| Changed: a different name | Renamed or replaced; can't tell which | Load the file on record again, put the new one's file on record instead, or ignore |
+| Deleted: empty, but a file is on record | Deleted or reset | Load it again, remove it from the record, or ignore |
+| New: filled, but nothing is on record | Loaded by other software | Add its file to the record, or ignore |
+
+A new file is put on record by name as soon as it's read (`isNew`), so its
+later change or deletion is noticed even if the user never dealt with it.
+Ignoring a new file keeps the name and drops the mark. A file known only by
+name can't be loaded again: the pedals can't send files, so the user has to
+supply it. If the pedal turns out to be another one of the same model, what was
+just noted is taken back out of the first one's record.
 
 "Load it again" loads our file again, once the user confirms. When the user
 supplies a file for something other software loaded, only loading it again

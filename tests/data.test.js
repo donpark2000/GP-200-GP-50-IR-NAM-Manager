@@ -4,7 +4,7 @@ import { backUp, backupFolderProblem, needsBackup, restore } from "../src/core/b
 import { convertIr } from "../src/core/ir-convert.js";
 import { kindOfFile, loadFile, toLoadAgain } from "../src/core/loader.js";
 import { readNames } from "../src/core/name-check.js";
-import { bestRecord, compare, newRecord, withEntry, withIdentity, withIgnored, withTheirs } from "../src/core/record.js";
+import { bestRecord, compare, newRecord, withEntry, withIdentity, withIgnored, withNew, withTheirs } from "../src/core/record.js";
 import { Store } from "../src/core/store.js";
 import { createZip } from "../src/core/zip.js";
 import { FakeFolder } from "../src/dev/fake-folder.js";
@@ -36,12 +36,12 @@ test("every way the pedal and the record can differ", async () => {
   fake.load("ir", 1, "Same"); fake.load("ir", 2, "Theirs"); fake.load("ir", 4, "New"); fake.load("ir", 6, "NoFile");
   const now = await read(fake);
   const status = (rec, rd) => compare(rec, rd).slice(0, 7).map((x) => x.status);
-  assert.deepEqual(status(r, now), ["match", "different", "missing", "other", "empty", "other", "empty"]);
+  assert.deepEqual(status(r, now), ["match", "different", "missing", "new", "empty", "other", "empty"]);
   assert.deepEqual(status(r, null), ["recorded", "recorded", "recorded", "empty", "empty", "recorded", "empty"]);
   assert.equal(compare(r, now).length, 50); // 20 IRs and 30 SnapTones, no factory ones
 
   r = withIgnored(r, "ir", 2, { state: "loaded", name: "Theirs" });
-  assert.deepEqual(status(r, now), ["match", "ignored", "missing", "other", "empty", "other", "empty"]);
+  assert.deepEqual(status(r, now), ["match", "ignored", "missing", "new", "empty", "other", "empty"]);
   fake.load("ir", 2, "Third");
   assert.equal(status(r, await read(fake))[1], "different"); // changed again: pointed out again
 });
@@ -67,13 +67,13 @@ test("a place remembers what it held before, newest first", () => {
   assert.deepEqual(row.before.map((e) => e.name), ["B", "A"]); // C loaded twice is one entry
 });
 
-test("files other software loaded are no problem; adding one's file makes it ours", async () => {
+test("a file other software loaded is new until its file is added or it's ignored", async () => {
   const fake = new FakeGp50();
   fake.load("ir", 3, "Cab"); fake.load("snapTone", 53, "Amp");
   const now = await read(fake);
   const row = (rec) => compare(rec, now).find((x) => x.number === 3);
   const empty = newRecord("GP-50", "Mine");
-  assert.deepEqual(compare(empty, now).filter((x) => x.status !== "empty").map((x) => x.status), ["other", "other"]);
+  assert.deepEqual(compare(empty, now).filter((x) => x.status !== "empty").map((x) => x.status), ["new", "new"]);
 
   const file = { id: "f9", name: "Real cab.wav" };
   const add = (rec) => row(withIdentity(rec, "ir", 3, { file, name: "Cab", date: "d2" }));
@@ -88,6 +88,50 @@ test("files other software loaded are no problem; adding one's file makes it our
   assert.deepEqual(add(kept).before.map((e) => e.name), ["Old"], "the same load, now known, isn't history");
 });
 
+test("other software's files: added, renamed and deleted ones are all noticed", async () => {
+  const fake = new FakeGp50();
+  fake.load("ir", 3, "Cab"); fake.load("ir", 4, "Room");
+  const row = async (rec, n = 3) => compare(rec, await read(fake)).find((x) => x.kind === "ir" && x.number === n);
+  const note = async (rec, date = "d1") => withNew(rec, await read(fake), date);
+  const seen = await note(withEntry(newRecord("GP-50", "Mine"), "ir", 1, loaded("Ours")));
+  assert.deepEqual(Object.keys(seen.places), ["ir 1", "ir 3", "ir 4"]);
+  assert.equal(seen.places["ir 1"].entries[0].file, "f1"); // ours, deleted: left for the user
+  assert.equal((await row(seen)).status, "new"); // still new at the next look
+  assert.equal(await note(seen, "d2"), seen); // nothing to add: nothing to save
+
+  const ignored = withTheirs(seen, "ir", 3, "Cab", "d2");
+  assert.equal((await row(ignored)).status, "other");
+  assert.equal(await note(ignored, "d3"), ignored); // ignored stays ignored
+
+  fake.load("ir", 3, "Cab 2");
+  assert.equal((await row(ignored)).status, "different");
+  assert.equal((await row(await note(ignored))).status, "different"); // not turned into a new one
+  assert.equal((await row(await note(seen))).entry.name, "Cab 2"); // still unsettled: just new, under its new name
+  assert.equal((await note(seen)).places["ir 3"].entries.length, 1);
+
+  // Deleted, whether the user had settled it or not (the developer's test, 2026-12-25).
+  fake.irs[2] = { flag: 1, name: "User IR 3" }; fake.irs[3] = { flag: 1, name: "User IR 4" };
+  assert.equal((await row(ignored)).status, "missing");
+  assert.equal((await row(await note(seen), 4)).status, "missing");
+  const removed = withEntry(seen, "ir", 4, { state: "empty", date: "d4" });
+  assert.equal((await row(removed, 4)).status, "empty");
+  fake.load("ir", 4, "Room");
+  assert.equal((await row(await note(removed), 4)).status, "new"); // back again: pointed out again
+});
+
+test("a file only known by name can't be loaded again, and survives reopening the folder", async () => {
+  const s = await setUp();
+  s.fake.load("ir", 5, "Theirs");
+  await s.store.saveRecord(s.slot, withNew(s.slot.record, await read(s.fake), "d1"));
+  const again = await Store.open(s.dir);
+  const { record } = again.records[0];
+  assert.deepEqual(record, s.slot.record);
+  assert.deepEqual((await again.checkLinks()).problems, []);
+  const rows = compare(record, await read(new FakeGp50()));
+  assert.equal(rows.find((x) => x.number === 5).status, "missing");
+  assert.deepEqual(toLoadAgain(rows, record, again), []);
+});
+
 test("two pedals of one model: the record that fits is picked", async () => {
   const fake = new FakeGp50();
   fake.load("ir", 1, "Bee");
@@ -95,6 +139,9 @@ test("two pedals of one model: the record that fits is picked", async () => {
   const b = withEntry(newRecord("GP-50", "B"), "ir", 1, loaded("Bee"));
   assert.equal(bestRecord([a, b], await read(fake)).name, "B");
   assert.equal(bestRecord([], await read(fake)), null);
+  // Files known only by name count too.
+  const c = withNew(newRecord("GP-50", "C"), await read(fake), "d1");
+  assert.equal(bestRecord([a, c], await read(fake)).name, "C");
 });
 
 test("load: the file goes on the pedal and into the record, and survives reopening the folder", async () => {

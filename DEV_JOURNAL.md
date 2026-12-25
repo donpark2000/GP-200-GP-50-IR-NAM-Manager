@@ -11,10 +11,9 @@ and points there rather than copying.
 
 ## Open questions
 
-- **Q2. Does a factory reset bring back a replaced factory SnapTone, and does our
-  app's load into one work?** The write rules themselves are settled (developer,
-  2026-12-25; `CLAUDE.md`, "Writing to the pedal"). Test under way on the GP-50's
-  SnapTone 50: see the entry "The GP-50's factory SnapTones". (2026-12-25.)
+- **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
+  "Factory reset of the GP-50". Matters only if a reset can't be relied on to clear
+  the pedal. First: is it still there after switching off and on? (2026-12-25.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
@@ -34,6 +33,11 @@ and points there rather than copying.
   (2026-12-22; narrowed 2026-12-23, 2026-12-25.)
 
 ## Resolved
+
+- **Q2. Write rules for loading IRs and SnapTones.** Confirmed by the developer,
+  2026-12-25 (`CLAUDE.md`, "Writing to the pedal"): load only, into any place Valeton's
+  software allows. For the GP-50's factory SnapTones: our load works, and a factory
+  reset brings the original back (entries of that day).
 
 - **Q12. A new project name?** The repo is `GP-200-GP-50-IR-NAM-Manager`
   (developer, 2026-12-23). The app is "IR & NAM Manager", and suggests the folders
@@ -1474,7 +1478,7 @@ wording.
   and version for offline use come from a tool, and a test fails when stale.
   It can be built and tried on localhost.
 - **Before publishing on GitHub Pages (needs the developer's OK):** the
-  test of the GP-50's factory SnapTones (Q2). The write rules are confirmed. Settled 2026-12-25: the names of the app
+  developer's OK only: the write rules (Q2) are confirmed and tested. Settled 2026-12-25: the names of the app
   and the suggested folders, and the sentence that
   files aren't sent anywhere.
 - **Also with the developer:** review of the help, sound of the Edge loads, the
@@ -1534,3 +1538,13 @@ wording.
   sent and to reload.
 - **For the PWA stage:** the converter and the files it needs belong in the offline set, so an
   open page never depends on the server.
+
+## 2026-12-25: Factory reset of the GP-50 (developer)
+
+- **From the app's log, 16:24:** 100 of 100 places read. All 50 factory SnapTones have the
+  same names and flags as on 2026-12-23, including 50, `Piezo SIM`, which our app had
+  replaced. All 20 User IRs are empty.
+- **One left:** SnapTone 56 `Val Amp` is still loaded; the other user SnapTones (51, 53,
+  55, 80) are gone. It's the one with Valeton's own conversion, sent by us on Dec 23.
+  One read only, so it may also have been taken before the pedal had finished (Q24).
+- The Load window now says what a reset does.

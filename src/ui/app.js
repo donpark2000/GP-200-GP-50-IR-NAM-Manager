@@ -18,7 +18,7 @@ import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 10";
+const VERSION = "test version 11";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -353,7 +353,7 @@ function loadDialog(model, row, start = {}) {
     el("label", { className: "field" }, el("span", { textContent: row.kind === "ir" ? "IR file" : "NAM file" }), select),
     button("Add a file…", browse),
     el("label", { className: "field" }, el("span", { textContent: `Name on the pedal (up to ${NAME_MAX[model]} characters)` }), name),
-    note, row.pedal.state === "factory" ? el("p", { className: "small", textContent: "This replaces a factory SnapTone. Getting it back may take a factory reset." }) : null,
+    note, row.pedal.state === "factory" ? el("p", { className: "small", textContent: "This replaces a factory SnapTone. A factory reset brings it back, but also clears your own files from the pedal." }) : null,
     row.kind === "snapTone" ? el("p", { className: "muted small", textContent: "Converting a NAM takes about a minute." }) : null,
     actions(button("Cancel", close), go));
   fill();

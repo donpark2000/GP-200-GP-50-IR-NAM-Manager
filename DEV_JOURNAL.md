@@ -1373,3 +1373,22 @@ wording.
 - **`CLAUDE.md` is out of date** where it says uploading comes later; fix it
   with the write rules.
 - **VLTN discussion post (#154):** don't bring it up (developer, 2026-12-23).
+
+## 2026-12-25: Test 4, first try: a check that says nothing
+
+- **What happened:** the developer deleted one IR and one SnapTone from the GP-50
+  with Valeton Suite, pressed Check for changes, and saw no notice.
+- **Why:** the two deleted weren't loaded by this app. The developer's screenshot
+  still shows both files on record, User IR 1 `Marshall 1` and SnapTone 51
+  `Jcm800`. Other software's files are left out on purpose (`DESIGN.md`,
+  2026-12-24), so their rows just became empty.
+- **Fake GP-50, same steps:** two of other software's files deleted: no message at
+  all. Two of ours deleted: "2 places have changed since this app loaded them.",
+  both rows marked Missing with "Sort out…".
+- **Shortcoming found:** Check for changes never says its result, so "nothing
+  changed" and "something changed that isn't ours" look the same. Proposed to the
+  developer: always say the result, and remember the last read so deletions of
+  other software's files are named too. Not built; waiting for an answer.
+- **Test 4 is still open** on both pedals: it needs one of our own files deleted.
+- The local server had stopped by itself again (the app's log: "was stopped by the
+  app"); started again.

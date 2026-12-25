@@ -47,7 +47,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-22 | ~~**Build order:** tracking first, with files loaded by Valeton's software; then IR upload; then NAM upload.~~ Replaced 2026-12-23. | Claude's proposal, accepted |
 | 2026-12-22 | **Each NAM and IR is stored once**, in a library shared by all pedals; each pedal has its own file saying what is in which place. See "Storage layout". | Developer; layout details Claude's proposal, accepted |
 | 2026-12-22 | **A web app**, for Chrome and Edge. No install, automatic updates, any system, no separate builds. Folder trial passed in Edge, 2026-12-23 (journal, "Folder trial"). | Developer |
-| 2026-12-22 | **The data is plain files in a real folder** the user chooses once; the app suggests `Documents\Valeton Tracker` (placeholder name, journal Q12). Not the browser's private storage, not hidden, not a database. Folder trial passed in Edge, 2026-12-23. | Claude's proposal, accepted; Documents confirmed by the developer |
+| 2026-12-22 | **The data is plain files in a real folder** the user chooses once; the app suggests `Documents\IR & NAM Manager` (named 2026-12-25). Not the browser's private storage, not hidden, not a database. Folder trial passed in Edge, 2026-12-23. | Claude's proposal, accepted; Documents confirmed by the developer |
 | 2026-12-22 | **Back up and Restore use a single zip** of the whole folder. | Claude's proposal, accepted |
 | 2026-12-22 | **A file that a pedal's record still uses can't be deleted**; the user changes the record first. | Claude's proposal, accepted |
 | 2026-12-22 | **Checks:** every link leads to a file, each time the app opens; every file matches its checksum, on backup and restore. | Claude's proposal, accepted |
@@ -69,7 +69,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-24 | **Problems are reported as GitHub issues**, as in the Patch Manager. The saved log never holds the contents of an IR or NAM. | Developer; the log rule is Claude's |
 | 2026-12-25 | **Every file deleted, added or changed outside our app is pointed out**, whoever loaded it, each with its own choices. See "Detecting changes". | Developer |
 | 2026-12-25 | **No "Back up now" button.** "Try again" shows only after a failed backup, since every change is backed up anyway. | Developer asked what the button was for; Claude's proposal, accepted |
-| 2026-12-25 | **The app is called "IR & NAM Manager".** | Developer |
+| 2026-12-25 | **The app is called "IR & NAM Manager"**, and suggests folders named `IR & NAM Manager` and `IR & NAM Manager backups`. | Developer; the folder names are Claude's proposal, accepted |
 | 2026-12-25 | **The app doesn't send the user's files anywhere** except to the pedal and the folders the user chooses, and the help says so. | Developer |
 | 2026-12-25 | **The repo is public before the first release**, to encourage other open-source editors to add this. | Developer |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
@@ -124,9 +124,8 @@ The browser remembers both folders until its data is cleared. For the
 first time, and after a clear:
 
 1. **Fixed default names and places**, shown on the choosing screen both
-   times (placeholder names, journal Q12): `Valeton Tracker` in Documents,
-   where the window opens, and `Valeton Tracker backups` on another drive
-   or in a synced folder. The app can't create these itself; the user
+   times: `IR & NAM Manager` in Documents, where the window opens, and
+   `IR & NAM Manager backups` on another drive or in a synced folder. The app can't create these itself; the user
    makes them with "New folder".
 2. **A small settings file in the data folder** records the backup
    folder's name and an optional note from the user on where it is ("USB
@@ -186,9 +185,6 @@ same name.
 - **A short code in uploaded names**, to make a same-name replacement
   easier to notice. Names are 10 characters on the GP-50 and 15 on
   the GP-200, and it would show on the pedal. Raised by Claude, not decided (journal Q11).
-- **The default folder names** (journal Q12). The app is "IR & NAM Manager"
-  (developer, 2026-12-25). The repo is
-  `GP-200-GP-50-IR-NAM-Manager` since 2026-12-23 (developer).
 
 ## Stage plan (a draft to revise, not a rule)
 

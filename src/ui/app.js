@@ -572,7 +572,7 @@ function backupPage() {
       el("p", { textContent: "Each backup is one zip file with everything in your data folder: your saved files, and the record of what's on each pedal." }),
       el("p", { textContent: "The app backs up after every change: a file loaded, a record changed, a saved file deleted. There's one backup for each day, brought up to date as you go." }),
       el("p", { textContent: `Backups are kept for the last ${KEEP_DAYS} days you made changes. Older ones are deleted.` }),
-      folder ? null : el("p", { textContent: "The backup folder can be anywhere except inside your data folder. A different drive, or a folder that's copied online such as OneDrive, is safest: a failed drive then can't take both." }),
+      folder ? null : el("p", { textContent: "Make a new folder, for example “IR & NAM Manager backups”, anywhere except inside your data folder. A different drive, or a folder that's copied online such as OneDrive, is safest: a failed drive then can't take both." }),
       folder ? el("label", { className: "field" }, el("span", { textContent: "Where the folder is, as a reminder" }), where) : null,
       el("div", { className: "bar" },
         state.backupDir ? (state.backupProblem ? act("Try again", () => busy("Backing up…", backUpNow), { className: "main" }) : null) : folder ? act(`Open “${folder.name}”`, reopen, { className: "main" }) : null,
@@ -679,7 +679,7 @@ function startPage() {
   });
   return [el("section", { className: "panel" },
     el("h3", { textContent: "First, a folder for your files" }),
-    el("p", { textContent: state.waiting ? `Your files and records are in “${state.waiting.name}”.` : "Your IR and NAM files, and what's on each pedal, are kept in a folder you choose. Make a new one, for example “Valeton Tracker” in Documents, or choose the one you used before." }),
+    el("p", { textContent: state.waiting ? `Your files and records are in “${state.waiting.name}”.` : "Your IR and NAM files, and what's on each pedal, are kept in a folder you choose. Make a new one, for example “IR & NAM Manager” in Documents, or choose the one you used before." }),
     el("div", { className: "bar" }, state.waiting ? act(`Open “${state.waiting.name}”`, reopen, { className: "main" }) : null,
       act("Choose a folder…", chooseData, state.waiting ? {} : { className: "main" })))];
 }

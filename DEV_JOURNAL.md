@@ -24,11 +24,6 @@ and points there rather than copying.
   contents under the same name easier to notice, but names are short (10
   characters on the GP-50, 15 as read from the GP-200) and it would show on
   the pedal. (2026-12-21.)
-- **Q12. A new project name?** The repo is renamed
-  `GP-200-GP-50-IR-NAM-Manager` (developer, 2026-12-23). The app is
-  "IR & NAM Manager" (developer, 2026-12-25). Still open: the default folder names
-  (`Valeton Tracker` is a placeholder; "IR & NAM Manager" and "IR & NAM Manager
-  backups" proposed). (2026-12-21.)
 - **Next monthly survey, about 2027-01-09:** leads are collected in
   `SURVEY.md`, "For the next survey". Not to be raised before then.
 - **Q15. May the web app load from or send to other sites?** Hosting is
@@ -41,6 +36,10 @@ and points there rather than copying.
   (2026-12-22; narrowed 2026-12-23, 2026-12-25.)
 
 ## Resolved
+
+- **Q12. A new project name?** The repo is `GP-200-GP-50-IR-NAM-Manager`
+  (developer, 2026-12-23). The app is "IR & NAM Manager", and suggests the folders
+  "IR & NAM Manager" and "IR & NAM Manager backups" (developer, 2026-12-25).
 
 - **Q23. Say so when a file is usable but doubtful?** No warnings (developer,
   2026-12-24). A NAM that converts poorly or a clipped IR: we needn't do better
@@ -1471,8 +1470,8 @@ wording.
   and version for offline use come from a tool, and a test fails when stale.
   It can be built and tried on localhost.
 - **Before publishing on GitHub Pages (needs the developer's OK):** the
-  suggested folder names (Q12; `REVIEW.md` choice 10) and the write rules (Q2;
-  choice 2). Settled 2026-12-25: the name "IR & NAM Manager", and the sentence that
+  write rules (Q2; `REVIEW.md` choice 2). Settled 2026-12-25: the names of the app
+  and the suggested folders, and the sentence that
   files aren't sent anywhere.
 - **Also with the developer:** review of the help, sound of the Edge loads, the
   other choices in `REVIEW.md`.

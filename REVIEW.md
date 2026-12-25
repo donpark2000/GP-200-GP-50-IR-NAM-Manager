@@ -121,9 +121,8 @@ What Claude loaded, all from the same IR and NAM you used today:
 9. **Settled, Dec 25: it stays.** Help says "Your files aren't sent anywhere except to your pedal." True
    today. *Why it's here:* it would tie your hands on whether the app may use
    other sites (still open, Q15). *Alternative:* leave the sentence out.
-10. **Names.** Settled, Dec 25: the app is "IR & NAM Manager". Still open: it
-   suggests a folder called "Valeton Tracker", a placeholder. *Proposed:* "IR & NAM
-   Manager", and "IR & NAM Manager backups" for the backups.
+10. **Names.** Settled, Dec 25: the app is "IR & NAM Manager", and suggests folders
+   called "IR & NAM Manager" and "IR & NAM Manager backups".
 
 ## Not done
 

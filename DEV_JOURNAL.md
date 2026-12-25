@@ -1491,8 +1491,9 @@ wording.
 - **What the pedal reports** (the app's log, 15:21, firmware 1.1.0): SnapTone 50 is flag
   0, `Jcm800`, just like a user's own; the other 49 are flag 1. On 2026-12-23 it was
   flag 1, `Piezo SIM`. So flag 0 means "loaded by the user" in 1-50 too.
-- **Built:** places 1-50 can be loaded, are listed under "Factory SnapTones", and are
-  tracked like the others. The factory one being back counts as "Deleted".
+- **Built:** places 1-50 can be loaded, are listed in number order (first
+  after the user's own, where the developer missed them; Valeton Suite uses number
+  order), and are tracked like the others. The factory one being back counts as "Deleted".
 - **An assumption, still to be tested:** our message for place 50 is the published one
   for 51-80 with a lower place number. The published code never uses it below 51,
   and we have no capture of Valeton's. Hence the first try on a place whose factory

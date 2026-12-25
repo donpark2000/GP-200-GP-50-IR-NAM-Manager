@@ -10,7 +10,6 @@ import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js
 import { readNam } from "../core/nam-read.js";
 import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
 import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withNew, withTheirs } from "../core/record.js";
-import { isFactoryPlace } from "../core/uploads.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import { isEmpty, Store } from "../core/store.js";
 import { convert } from "./convert.js";
@@ -19,7 +18,7 @@ import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 8";
+const VERSION = "test version 9";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -219,9 +218,7 @@ function placeRow(model, row) {
 function placeTable(model, title, rows) {
   const group = (text) => el("tr", { className: "group" }, el("th", { colSpan: 5, textContent: text }));
   const body = [];
-  const factory = rows.filter((r) => isFactoryPlace(model, r.kind, r.number));
-  for (const r of [...rows.filter((x) => !factory.includes(x)), ...factory]) { // the user's own places first
-    if (r === factory[0]) body.push(group("Factory SnapTones"));
+  for (const r of rows) { // in number order, as Valeton's software shows them (developer, 2026-12-25)
     if (model === "GP-200" && r.kind === "snapTone" && r.number === 1) body.push(group("AMP"));
     if (isDst(model, r) && placeNumber(model, r) === 1) body.push(group("DST"));
     body.push(placeRow(model, r));

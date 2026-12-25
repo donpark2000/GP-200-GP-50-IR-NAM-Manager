@@ -71,7 +71,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-25 | **No "Back up now" button.** "Try again" shows only after a failed backup, since every change is backed up anyway. | Developer asked what the button was for; Claude's proposal, accepted |
 | 2026-12-25 | **The app is called "IR & NAM Manager"**, and suggests folders named `IR & NAM Manager` and `IR & NAM Manager backups`. | Developer; the folder names are Claude's proposal, accepted |
 | 2026-12-25 | **The app doesn't send the user's files anywhere** except to the pedal and the folders the user chooses, and the help says so. | Developer |
-| 2026-12-25 | **The app can load wherever Valeton's software can**, so also over the GP-50's factory SnapTones 1-50. They're listed after the user's own, and the Load window says a factory one is replaced. | Developer; how it's shown is Claude's |
+| 2026-12-25 | **The app can load wherever Valeton's software can**, so also over the GP-50's factory SnapTones 1-50. All 80 are listed in number order, as in Valeton's software, and the Load window says a factory one is replaced. | Developer |
 | 2026-12-25 | **The repo is public before the first release**, to encourage other open-source editors to add this. | Developer |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 

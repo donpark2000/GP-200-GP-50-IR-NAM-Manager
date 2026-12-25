@@ -22,7 +22,8 @@ function inWorker(pedal, text, onProgress) {
       else if (data.error) end(reject, new Error(data.error));
       else end(resolve, data.result);
     };
-    worker.onerror = (e) => end(reject, new Error(`The converter stopped: ${e.message || "it couldn't start"}`));
+    worker.onerror = (e) => end(reject, new Error(e.message ? `The converter stopped: ${e.message}`
+      : "The converter couldn't be loaded, so nothing was sent to the pedal. Reload the page and try again."));
     worker.postMessage({ pedal, text });
   });
 }

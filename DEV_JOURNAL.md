@@ -1522,3 +1522,15 @@ wording.
 - **For the PWA stage:** GitHub Pages lets browsers keep files for some minutes, so the
   same mix can happen there after a release. The service worker must hand out one
   version's files as a set.
+
+## 2026-12-25: "The converter stopped: it couldn't start"
+
+- **Seen (developer):** loading a NAM into SnapTone 50, twice. The log has the two errors
+  and no upload: nothing was sent.
+- **Cause:** the local server had stopped with the browser pane in the Claude app. The page
+  was still open, but the converter's file is fetched only when a NAM is loaded. The
+  converter itself is fine: `Jcm800.nam` for the GP-50, 2,696 bytes in 42 s.
+- **Fixed:** the server now runs on its own, not from the pane; the message says nothing was
+  sent and to reload.
+- **For the PWA stage:** the converter and the files it needs belong in the offline set, so an
+  open page never depends on the server.

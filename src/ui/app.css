@@ -62,7 +62,7 @@ caption { text-align: left; font-weight: 600; padding: 0 0 6px; }
 th { text-align: left; font-weight: 600; font-size: 14px; color: var(--muted); }
 th, td { padding: 2px 9px; border-top: 1px solid var(--line); overflow-wrap: anywhere; vertical-align: middle; }
 td { height: 37px; }
-.c-n { width: 52px; } .c-pedal { width: 25%; } .c-status { width: 15%; } .c-do { width: 116px; text-align: right; }
+.c-n { width: 52px; } .c-kind { width: 76px; white-space: nowrap; } .c-pedal { width: 25%; } .c-status { width: 15%; } .c-do { width: 116px; text-align: right; }
 td.c-do button { padding: 2px 9px; white-space: nowrap; }
 tr.attention td { background: var(--warn-soft); }
 tr.group th { background: var(--bg); }

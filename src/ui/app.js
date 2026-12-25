@@ -429,10 +429,10 @@ function filesPage() {
     actions(button("Cancel", close), button("Delete", () => { close(); busy("Deleting…", async () => { await state.store.deleteFile(f.id); return backUpChanges("Deleted."); }); }, { className: "main" })));
   return [
     el("div", { className: "bar" }, el("h2", { textContent: "Saved files" }), el("span", { className: "muted", textContent: "The app keeps a copy of every IR and NAM you load, so you can load it again." }),),
-    files.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "File" }), el("th", { className: "c-n", textContent: "Kind" }), el("th", { textContent: "Loaded on" }), el("th", { className: "c-do" }))),
+    files.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "File" }), el("th", { className: "c-kind", textContent: "Kind" }), el("th", { textContent: "Loaded on" }), el("th", { className: "c-do" }))),
       el("tbody", {}, ...files.map((f) => {
         const uses = state.store.usesOf(f.id);
-        return el("tr", {}, el("td", { className: "name", textContent: f.name }), el("td", { className: "c-n", textContent: KIND_NAME[f.kind] }),
+        return el("tr", {}, el("td", { className: "name", textContent: f.name }), el("td", { className: "c-kind", textContent: KIND_NAME[f.kind] }),
           el("td", { textContent: uses.now.map((u) => `${u.record.name}, ${placeLabel(u.record.model, u)}`).join("; ") || "–" }),
           el("td", { className: "c-do" }, uses.now.length ? null : act("Delete…", () => remove(f, uses.before), { "aria-label": `Delete ${f.name}` })));
       }))) : el("p", { className: "muted", textContent: "None yet." }),

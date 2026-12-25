@@ -14,9 +14,11 @@ and points there rather than copying.
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
   Not our way of sending: `Own Amp` was sent the same way, one place lower and
-  seconds before, and was cleared. It does no harm, since the app shows what the
-  pedal reports; look again only if a reset leaves something behind a second time.
-  (2026-12-25.)
+  seconds before, and was cleared. Left alone for now (developer), but not
+  dismissed: with the cause unknown, this may not be its only symptom. Clues to
+  collect when convenient: can Valeton Suite delete it, does SnapTone 56 then load
+  and clear normally, and does another reset leave anything behind? Watch for
+  anything else odd on the GP-50 after loads by our app. (2026-12-25.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)

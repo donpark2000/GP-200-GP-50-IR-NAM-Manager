@@ -1,0 +1,79 @@
+// The Help page and the texts behind the "i" buttons. Words between ** are
+// names of things on this app's screens; tests/help.test.js checks that they
+// exist there. Words between __ are only stressed.
+
+import { IR_RATE, IR_SAMPLES } from "../core/ir-convert.js";
+import { NAME_MAX } from "../core/pedal-names.js";
+
+const ms = (model) => Math.round(IR_SAMPLES[model] / IR_RATE * 1000);
+
+/** What one thing on the screen is: title, then paragraphs. */
+export const INFO = {
+  file: ["The File column", [
+    "The file this app loaded into that place.",
+    "**Not loaded by this app** means Valeton's software, or another program, put it there. That's fine. If you have the original file, press **Add its file…**: the app can then load it again if the pedal ever loses it.",
+    "**Before:** is the file that was there earlier. Press it to see them all.",
+  ]],
+  check: ["Check for changes", [
+    "Reads the pedal's list again, and points out files of yours that have been replaced, renamed or deleted. Use it after making changes with Valeton's software.",
+    "The pedal only tells the app the names. A different file with the same name can't be noticed.",
+  ]],
+};
+
+/** The Help page: [heading, paragraphs]; a list inside is a numbered list. */
+export const HELP = [
+  ["Quick start", [[
+    "Choose a folder for your files when the app asks. Make a new, empty one, for example in Documents.",
+    "Connect the pedal by USB, turn it on, and press **Connect GP-50** or **Connect GP-200** on the **Home** page. If the browser asks about MIDI devices, allow it.",
+    "Open the pedal's page with its button at the top. It lists every place for your own IRs and NAMs.",
+    "Press **Load…** beside an empty place, or **Replace…** beside a filled one. Then press **Add a file…**, choose the file, and check the name.",
+    "Press **Load onto the GP-50** (or GP-200). An IR takes seconds, a NAM about a minute.",
+    "Choose a folder for backups on the **Backup** page. You do this once.",
+  ]]],
+  ["What the app keeps", [
+    "The pedals can't send an IR or a NAM back to the computer. So the app keeps a copy of every file you load, and a record of which file is in which place on which pedal. If a pedal is reset, or you replace it, you can load everything again.",
+    "It's all in the folder you chose, as ordinary files. Please don't rename or change them there. Your files aren't sent anywhere except to your pedal.",
+  ]],
+  ["IRs, NAMs and SnapTones", [
+    `An IR is a WAV file with the sound of a speaker cabinet. The pedals keep only its start: ${ms("GP-50")} ms on the GP-50, ${ms("GP-200")} ms on the GP-200.`,
+    "A NAM is a file with the sound of an amp or a pedal. The pedals can't use one directly, so it's converted first. Valeton calls the result a SnapTone.",
+    "On the GP-50, turning on a SnapTone turns off AMP and CAB. A NAM made without a cabinet will sound harsh there. On the GP-200, a SnapTone plays in AMP or DST, and you can use a CAB with it.",
+    "On the GP-200, a NAM may be louder than the same one loaded with Valeton's software. Turn it down in the patch.",
+  ]],
+  ["Names", [
+    `The name on the pedal can be different from the file's name. It can have ${NAME_MAX["GP-50"]} characters on the GP-50 and ${NAME_MAX["GP-200"]} on the GP-200: plain letters, digits and signs.`,
+    "Give each file its own name. The name is all the pedal tells the app, so two files with the same name can't be told apart.",
+  ]],
+  ["Using Valeton's software too", [
+    "You can, but not at the same time. Files it loads show as **Not loaded by this app**, and need nothing from you.",
+    "To delete or rename something on the pedal, use Valeton's software. Afterwards, press **Check for changes**. Where a file of yours was changed, press **Sort out…** to load it again or keep what's there now.",
+  ]],
+  ["After a reset", [
+    "Connect the pedal and open its page. If several of your files are gone, one button there loads them all again. For a single file, press **Sort out…** beside it.",
+    "Only files loaded by this app, or added to it with **Add its file…**, can be loaded again.",
+  ]],
+  ["Backups", [
+    "Choose a folder on the **Backup** page, best on another drive or one that's copied online, such as OneDrive. After that, backups are made for you.",
+    "To restore one, or to move to another computer, make a new, empty folder. On the **Home** page, press **Use another folder…** and choose it. (On a new computer, press **Choose a folder…**.) Then press **Restore a backup…** and choose the newest zip file. The folder you used before isn't changed.",
+  ]],
+  ["When something goes wrong", [
+    "__The pedal isn't found:__ check that it's on, close Valeton's software, try another USB cable (some only charge), and connect again.",
+    "__The browser blocked MIDI:__ press the icon at the left end of the address bar, allow MIDI devices, and reload the page.",
+    "__Loading stopped:__ the message says why. If the pedal was disconnected, connect it again on the **Home** page. Then load the file again.",
+    "__A backup failed:__ if the folder is on a drive that's unplugged, plug it in. The app tries again after your next change, or when you press **Back up now**.",
+    "__A file is refused:__ the message says why. NAMs of the kinds A1 and A2 work, and WAV files of 16, 24 or 32 bits.",
+    "__Something else:__ press **Save log**, at the bottom right. It saves a file that shows what the app did. It isn't sent to anyone.",
+  ]],
+  ["Browsers and pedals", [
+    "The app works in Edge and Chrome on a computer. It doesn't work in Firefox or Safari, or on an iPhone or iPad.",
+    "It's for the GP-50 and GP-200, and was tested on a GP-50 with firmware 1.1.0 and a GP-200 with firmware 1.8.0.",
+    "__Upload from mobile__, in the window where you choose a file or folder, belongs to Edge, not to this app.",
+  ]],
+  ["About", [
+    "This app isn't made or supported by Valeton. It's free software under the GPL-3.0 licence. NAMs are converted with code from gp200-studio by kabir0st, also GPL-3.0.",
+  ]],
+];
+
+/** Text with ** and __ marks as pieces: [{ text, kind: "" | "label" | "strong" }] */
+export const pieces = (text) => text.split(/(\*\*.+?\*\*|__.+?__)/).filter(Boolean).map((t) => (
+  t.startsWith("**") ? { text: t.slice(2, -2), kind: "label" } : t.startsWith("__") ? { text: t.slice(2, -2), kind: "strong" } : { text: t, kind: "" }));

@@ -1,4 +1,4 @@
-// The app's screens: a page per pedal, the library, and backups.
+// The app's screens: a page per pedal, the library, backups and help.
 //
 // ?fake     fake pedals, and a folder in the browser's own storage
 // ?private  real pedals, with that same private folder (for development)
@@ -14,6 +14,7 @@ import { isEmpty, Store } from "../core/store.js";
 import { convert } from "./convert.js";
 import { $, button, el, plural, when } from "./dom.js";
 import { chooseFolder, permission, remember, remembered } from "./folders.js";
+import { HELP, INFO, pieces } from "./help.js";
 import { Pedals } from "./pedals.js";
 
 const VERSION = "test version 3";
@@ -66,6 +67,13 @@ async function busy(text, job) {
 
 const act = (text, onclick, props = {}) => button(text, onclick, { disabled: state.busy, ...props });
 const slotOf = (model) => state.slots[model] ?? null;
+const formatted = (tag, text) => el(tag, {}, ...pieces(text).map((p) => (p.kind ? el("strong", { textContent: p.text }) : p.text)));
+/** A small round button that says what one thing on the screen is. */
+const info = (which) => {
+  const [title, paragraphs] = INFO[which];
+  return el("button", { type: "button", className: "info", textContent: "i", title: `What is this? (${title})`, "aria-label": `What is this? ${title}`,
+    onclick: () => open(title, ...paragraphs.map((p) => formatted("p", p)), actions(button("Close", close, { className: "main" }))) });
+};
 /** Only after its own Connect button; plugging one in does nothing (as in the Patch Manager; developer, 2026-12-24). */
 const connected = (model) => Boolean(state.reads[model]);
 /** Rows for the pedal's page; an unused record stands in until something is recorded. */
@@ -171,7 +179,7 @@ function placeTable(model, title, rows) {
   }
   return el("table", {}, el("caption", { textContent: title }),
     el("thead", {}, el("tr", {}, el("th", { className: "c-n", textContent: "No." }), el("th", { className: "c-pedal", textContent: "On the pedal" }),
-      el("th", { textContent: "File" }), el("th", { className: "c-status" }), el("th", { className: "c-do" }))),
+      el("th", {}, "File ", info("file")), el("th", { className: "c-status" }), el("th", { className: "c-do" }))),
     el("tbody", {}, ...body));
 }
 
@@ -192,7 +200,8 @@ function pedalPage(model) {
     el("div", { className: "bar" }, which,
       el("span", { className: changed ? "warn" : "muted", textContent: text }), el("span", { className: "grow" }),
       again.length > 1 ? act(`Load ${again.length} files again…`, () => loadAgain(model, again)) : null,
-      on ? act("Check for changes", () => checkAgain(model), { title: "Reads the pedal again, for example after using Valeton's software" }) : null),
+      on ? act("Check for changes", () => checkAgain(model)) : null,
+      on ? info("check") : null),
     el("div", { className: "columns" },
       placeTable(model, "User IRs", rows.filter((r) => r.kind === "ir")),
       placeTable(model, "SnapTones (NAM)", rows.filter((r) => r.kind === "snapTone"))),
@@ -595,16 +604,21 @@ function startPage() {
       act("Choose a folder…", chooseData, state.waiting ? {} : { className: "main" })))];
 }
 
+function helpPage() {
+  return HELP.map(([heading, content]) => el("section", { className: "panel help" }, el("h2", { textContent: heading }),
+    ...content.map((c) => (Array.isArray(c) ? el("ol", {}, ...c.map((step) => formatted("li", step))) : formatted("p", c)))));
+}
+
 // ---------------------------------------------------------------- page
 
-const go = (tab) => { state.tab = tab; say(""); render(); };
+const go = (tab) => { state.tab = tab; say(""); render(); window.scrollTo(0, 0); };
 
 function render() {
   // A pedal has a page once it's connected, or if something is on record for it.
-  const tabs = state.store ? ["Home", ...MODELS.filter((m) => connected(m) || slotOf(m)), "Saved files", "Backup"] : [];
+  const tabs = state.store ? ["Home", ...MODELS.filter((m) => connected(m) || slotOf(m)), "Saved files", "Backup", "Help"] : ["Home", "Help"];
   if (!tabs.includes(state.tab)) state.tab = "Home";
   $("#tabs").replaceChildren(...tabs.map((t) => el("button", { type: "button", "aria-current": t === state.tab ? "page" : "false", textContent: t, onclick: () => go(t) })));
-  const page = !state.store ? startPage() : { Home: homePage, "Saved files": filesPage, Backup: backupPage }[state.tab]?.() ?? pedalPage(state.tab);
+  const page = { Home: state.store ? homePage : startPage, "Saved files": filesPage, Backup: backupPage, Help: helpPage }[state.tab]?.() ?? pedalPage(state.tab);
   $("#page").replaceChildren(...page.filter(Boolean));
 }
 

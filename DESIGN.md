@@ -51,7 +51,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-22 | **Back up and Restore use a single zip** of the whole folder. | Claude's proposal, accepted |
 | 2026-12-22 | **A file that a pedal's record still uses can't be deleted**; the user changes the record first. | Claude's proposal, accepted |
 | 2026-12-22 | **Checks:** every link leads to a file, each time the app opens; every file matches its checksum, on backup and restore. | Claude's proposal, accepted |
-| 2026-12-22 | **Backups are automatic**, to a second folder the user chooses, with a "Back up now" button. See "Backups". | Developer (automatic, not in the data folder); details Claude's proposal, accepted |
+| 2026-12-22 | **Backups are automatic**, to a second folder the user chooses, with a "Back up now" button (replaced 2026-12-25). See "Backups". | Developer (automatic, not in the data folder); details Claude's proposal, accepted |
 | 2026-12-23 | **Default folder names and places, and a settings file in the data folder**, so folders can be found again after clearing browser data. See "Finding the folders again". | Developer (default folders, remembered); details Claude's proposal, accepted |
 | 2026-12-23 | **Hosted on GitHub Pages** (`donpark2000.github.io`), like the Patch Manager. The shared-host rules in `CLAUDE.md` (B8) apply. | Developer |
 | 2026-12-23 | **Installable as a PWA**; installing is optional, and it also runs in a browser tab. | Developer |
@@ -68,6 +68,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-24 | **An "i" text closes on a click anywhere else.** | Developer |
 | 2026-12-24 | **Problems are reported as GitHub issues**, as in the Patch Manager. The saved log never holds the contents of an IR or NAM. | Developer; the log rule is Claude's |
 | 2026-12-25 | **Every file deleted, added or changed outside our app is pointed out**, whoever loaded it, each with its own choices. See "Detecting changes". | Developer |
+| 2026-12-25 | **No "Back up now" button.** "Try again" shows only after a failed backup, since every change is backed up anyway. | Developer asked what the button was for; Claude's proposal, accepted |
 | 2026-12-25 | **The repo is public before the first release**, to encourage other open-source editors to add this. | Developer |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
@@ -141,8 +142,9 @@ Each backup is one zip of the whole data folder.
    quiet.
 2. **Automatic from then on, after every change**: a file loaded, a record
    changed, a saved file deleted. Also when the app opens, if one is still
-   due. "Back up now" does it at any time. (Since 2026-12-24; before, only
-   when the app opened.)
+   due. (Since 2026-12-24; before, only when the app opened.) "Try again" on
+   the Backup page shows only after a backup has failed; it replaced "Back up
+   now" on 2026-12-25.
 3. **One a day, for the last five days with changes.** A new backup replaces
    the one from earlier the same day, once it's written and read back, and
    only if this data folder made that one.

@@ -18,7 +18,7 @@ import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 6";
+const VERSION = "test version 7";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -575,7 +575,7 @@ function backupPage() {
       folder ? null : el("p", { textContent: "The backup folder can be anywhere except inside your data folder. A different drive, or a folder that's copied online such as OneDrive, is safest: a failed drive then can't take both." }),
       folder ? el("label", { className: "field" }, el("span", { textContent: "Where the folder is, as a reminder" }), where) : null,
       el("div", { className: "bar" },
-        state.backupDir ? act("Back up now", () => busy("Backing up…", backUpNow), { className: "main" }) : folder ? act(`Open “${folder.name}”`, reopen, { className: "main" }) : null,
+        state.backupDir ? (state.backupProblem ? act("Try again", () => busy("Backing up…", backUpNow), { className: "main" }) : null) : folder ? act(`Open “${folder.name}”`, reopen, { className: "main" }) : null,
         act(folder ? "Choose another folder…" : "Choose a backup folder…", chooseBackupDir, folder ? {} : { className: "main" }))),
     el("section", { className: "panel" }, el("h3", { textContent: "Restoring a backup" }),
       el("p", { textContent: `A backup is restored into a new, empty folder, so your present data folder, “${dir.name}”, isn't changed. On the Home page, press “Use another folder…” and choose the empty folder. The app then lets you pick the backup.` })),

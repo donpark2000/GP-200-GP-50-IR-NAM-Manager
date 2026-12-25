@@ -1441,3 +1441,14 @@ wording.
   GP-200 User IR 2, deleted for test 4, hasn't been loaded again.
 - **Help:** Quick start, What the app keeps, Using Valeton's software too, After a reset
   and both "i" texts now fit the new, changed and deleted marks. 73 tests pass.
+
+## 2026-12-25: "Back up now" replaced by "Try again"
+
+- **Why:** the developer asked what the button is for, now that every change is
+  backed up. Only a failed backup needs one, so it shows only then.
+- **On the page, fake GP-50:** no button while backups work; backup folder deleted, then
+  a change: "Try again" appears; pressed with the folder still gone, it says so
+  and stays; pressed with the folder back, one zip is made and it goes. 73 pass.
+- **GP-200 User IR 2** is on the pedal again (developer, seen on the pedal and in
+  Valeton's software). Our record has no load by the app since Dec 24, so an entry
+  above that says it's missing was wrong. How it was put back isn't known yet.

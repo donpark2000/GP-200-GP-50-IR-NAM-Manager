@@ -21,7 +21,7 @@ export class FakeFolder {
     const failing = () => this.failWrites;
     return {
       kind: "file", name,
-      getFile: async () => ({ arrayBuffer: async () => f.data.slice().buffer }),
+      getFile: async () => ({ size: f.data.length, arrayBuffer: async () => f.data.slice().buffer }),
       createWritable: async () => {
         const chunks = [];
         return {

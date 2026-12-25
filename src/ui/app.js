@@ -3,7 +3,7 @@
 // ?fake     fake pedals, and a folder in the browser's own storage
 // ?private  real pedals, with that same private folder (for development)
 
-import { backUp, backupFolderProblem, needsBackup, restore } from "../core/backup.js";
+import { backUp, backupFolderProblem, KEEP_DAYS, needsBackup, restore } from "../core/backup.js";
 import { kindOfFile, loadFile, toLoadAgain } from "../core/loader.js";
 import { Logger } from "../core/log.js";
 import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js";
@@ -223,8 +223,7 @@ function askText(title, label, value, okText, onOk) {
     const answer = input.value.trim();
     if (!answer) return;
     close();
-    try { await onOk(answer); } catch (e) { fail(e); }
-    render();
+    await busy("Saving…", async () => { await onOk(answer); return backUpChanges(); });
   };
   input.onkeydown = (e) => { if (e.key === "Enter") ok(); };
   open(title, el("label", { className: "field" }, el("span", { textContent: label }), input),
@@ -335,16 +334,20 @@ async function runLoads(model, list) {
       break;
     }
   }
+  stage.textContent = "Backing up";
+  bar.removeAttribute("value");
+  const backupProblem = await backUpChanges().then(() => null, (e) => e.message);
   locked = false;
   state.busy = false;
   const left = list.length - done - problems.length;
   if (problems.length) {
-    open("Not finished", el("p", { textContent: `${done} of ${list.length} loaded.` }), ...problems.map((p) => el("p", { className: "problem", textContent: p })),
+    open("Not finished", el("p", { textContent: `${done} of ${list.length} loaded.` }), ...[...problems, backupProblem].filter(Boolean).map((p) => el("p", { className: "problem", textContent: p })),
       left ? el("p", { textContent: `${plural(left, "file")} not tried.` }) : null, actions(button("Close", close, { className: "main" })));
     say("");
   } else {
     close();
-    say(list.length === 1 ? `Loaded “${list[0].item.name}” into ${placeLabel(model, list[0].item)}.` : `Loaded ${done} files.`);
+    const text = list.length === 1 ? `Loaded “${list[0].item.name}” into ${placeLabel(model, list[0].item)}.` : `Loaded ${done} files.`;
+    say(backupProblem ? `${text} ${backupProblem}` : text, !!backupProblem);
   }
   if (!connected(model) && pedals.connected().includes(model)) await checkAgain(model);
   render();
@@ -362,7 +365,7 @@ function addTheirFile(model, row) {
       close();
       await busy("Saving…", async () => {
         await changeRecord(model, (r) => withIdentity(r, kind, number, { file: added, name: pedal.name, date: new Date().toISOString() }));
-        return `File added for ${placeLabel(model, row)}.`;
+        return backUpChanges(`File added for ${placeLabel(model, row)}.`);
       });
     } catch (e) {
       log.error(e.message);
@@ -379,7 +382,7 @@ function sortOut(model, row) {
   const { kind, number, pedal, entry, status } = row;
   const file = entry?.file ? state.store.fileById(entry.file) : null;
   const gone = pedal.state === "empty";
-  const save = (text, change) => () => { close(); busy("Saving…", async () => { await changeRecord(model, change); return text; }); };
+  const save = (text, change) => () => { close(); busy("Saving…", async () => { await changeRecord(model, change); return backUpChanges(text); }); };
   const label = placeLabel(model, row);
   const now = () => new Date().toISOString();
   open(`${label} has changed`,
@@ -400,7 +403,7 @@ function filesPage() {
   const files = state.store.library.files.toSorted((a, b) => a.name.localeCompare(b.name));
   const remove = (f, before) => open("Delete this file?", el("p", { className: "name", textContent: f.name }),
     before.length ? el("p", { textContent: "It was on a pedal before. That history keeps its name, but the file can't be put back." }) : null,
-    actions(button("Cancel", close), button("Delete", () => { close(); busy("Deleting…", async () => { await state.store.deleteFile(f.id); return "Deleted."; }); }, { className: "main" })));
+    actions(button("Cancel", close), button("Delete", () => { close(); busy("Deleting…", async () => { await state.store.deleteFile(f.id); return backUpChanges("Deleted."); }); }, { className: "main" })));
   return [
     el("div", { className: "bar" }, el("h2", { textContent: "Saved files" }), el("span", { className: "muted", textContent: "The app keeps a copy of every IR and NAM you load, so you can load it again." }),),
     files.length ? el("table", {}, el("thead", {}, el("tr", {}, el("th", { textContent: "File" }), el("th", { className: "c-n", textContent: "Kind" }), el("th", { textContent: "Loaded on" }), el("th", { className: "c-do" }))),
@@ -423,14 +426,28 @@ async function useBackupDir(dir) {
 
 async function backUpNow() {
   try {
-    const { name } = await backUp(state.store, state.backupDir);
+    const t = performance.now();
+    const { name, files, bytes, notDeleted } = await backUp(state.store, state.backupDir);
     state.backupProblem = null;
-    log.info(`Backup made: ${name}`);
+    log.info(`Backup made: ${name}, ${files} files, ${bytes} bytes, ${Math.round(performance.now() - t)} ms`);
+    if (notDeleted.length) log.error(`Old backups not deleted: ${notDeleted.join(", ")}`);
     return "Backup made.";
   } catch (e) {
+    log.error(`Backup failed: ${e.name}: ${e.message}`);
     state.backupProblem = `The last backup failed: ${e.name === "NotFoundError" ? "the backup folder can't be found." : e.message}`;
-    throw new Error(state.backupProblem);
+    throw new Error(state.backupProblem, { cause: e });
   }
+}
+
+/** After every change to the files or records. Gives `text` back; throws if the backup failed, with `text` first. */
+async function backUpChanges(text = "") {
+  if (!state.backupDir || !(await needsBackup(state.store))) return text;
+  try {
+    await backUpNow();
+  } catch (e) {
+    throw new Error(`${text} ${e.message}`.trim(), { cause: e });
+  }
+  return text;
 }
 
 const chooseBackupDir = async () => {
@@ -461,20 +478,24 @@ function backupPage() {
   const folder = settings.backupFolder;
   const last = settings.lastBackup;
   const where = el("input", { type: "text", value: folder?.where ?? "", maxLength: 60, onchange: () => state.store.saveSettings({ backupFolder: { ...folder, where: where.value.trim() } }).catch(fail) });
-  const reopen = () => busy("Opening the backup folder…", async () => {
-    const saved = await remembered(as("backup"));
-    if (!saved || (await permission(saved, true)) !== "granted") throw new Error("The backup folder wasn't opened. Choose it again.");
-    await useBackupDir(saved);
-    return backUpNow();
-  });
+  const reopen = async () => {
+    const saved = await remembered(as("backup")).catch(() => null);
+    // Another computer, cleared browser data, or another data folder's backups were remembered since.
+    if (saved?.name !== folder.name) return chooseBackupDir();
+    await busy("Opening the backup folder…", async () => {
+      if ((await permission(saved, true)) !== "granted") throw new Error("The backup folder wasn't opened. Choose it again.");
+      await useBackupDir(saved);
+      return backUpNow();
+    });
+  };
   return [
     el("section", { className: "panel" }, el("h3", { textContent: "Backups" }),
       el("dl", {}, el("dt", { textContent: "Folder" }), el("dd", { textContent: folder ? folder.name + (state.backupDir ? "" : " (not open)") : "No backup folder chosen" }),
         el("dt", { textContent: "Last backup" }), el("dd", { textContent: last ? when(last.date) : "None" })),
       state.backupProblem ? el("p", { className: "problem", textContent: state.backupProblem }) : null,
       el("p", { textContent: "Each backup is one zip file with everything in your data folder: your saved files, and the record of what's on each pedal." }),
-      el("p", { textContent: "The app makes a new one when it opens, if you've loaded files or changed the record since the last backup. So what you do today is backed up the next time you open the app, or when you press “Back up now”." }),
-      el("p", { textContent: "The 5 most recent backups are kept. Older ones are deleted." }),
+      el("p", { textContent: "The app backs up after every change: a file loaded, a record changed, a saved file deleted. There's one backup for each day, brought up to date as you go." }),
+      el("p", { textContent: `Backups are kept for the last ${KEEP_DAYS} days you made changes. Older ones are deleted.` }),
       folder ? null : el("p", { textContent: "The backup folder can be anywhere except inside your data folder. A different drive, or a folder that's copied online such as OneDrive, is safest: a failed drive then can't take both." }),
       folder ? el("label", { className: "field" }, el("span", { textContent: "Where the folder is, as a reminder" }), where) : null,
       el("div", { className: "bar" },

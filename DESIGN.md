@@ -62,6 +62,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-24 | **Nothing touches a pedal until its own Connect button is pressed**, on a Home page like the Patch Manager's. Plugging one in, or opening the app, doesn't connect it. | Developer; the page itself is Claude's |
 | 2026-12-24 | **Files loaded by other software need nothing from the user.** The words "not identified", "identify" and "record names" are gone. Only a changed or missing file of ours is pointed out. | Developer found them unclear; the solution is Claude's |
 | 2026-12-24 | **NAM loading stays, with gp200-studio's converter.** Its NAMs come out louder than Valeton's; not corrected, since users adjust an amp's settings anyway. | Developer's view of the listening test; Claude's reading of it |
+| 2026-12-24 | **Back up after every change, one backup a day, five days kept.** See "Backups". | Claude's proposal (Q22), accepted by the developer |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
 ## What is recorded
@@ -132,12 +133,15 @@ Each backup is one zip of the whole data folder.
    recorded. The app suggests another drive or a synced folder. The user
    can skip it; the app then shows "No backup folder chosen", visible but
    quiet.
-2. **Automatic from then on:** when the app opens, it makes a new zip if
-   anything changed since the last one. "Back up now" does it at any time.
-   Changes from the latest session wait until one of those.
-3. **The last five are kept**, with dates in their names.
+2. **Automatic from then on, after every change**: a file loaded, a record
+   changed, a saved file deleted. Also when the app opens, if one is still
+   due. "Back up now" does it at any time. (Since 2026-12-24; before, only
+   when the app opened.)
+3. **One a day, for the last five days with changes.** A new backup replaces
+   the one from earlier the same day, once it's written and read back, and
+   only if this data folder made that one.
 4. **A failed backup is reported** (drive unplugged, permission lapsed),
-   with the date of the last good one.
+   with the date of the last good one, and tried again at the next change.
 5. **The data folder is refused** as the backup folder, and so is any
    folder inside it.
 

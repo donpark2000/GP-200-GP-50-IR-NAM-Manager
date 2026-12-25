@@ -30,8 +30,6 @@ and points there rather than copying.
   is a placeholder). (2026-12-21.)
 - **Next monthly survey, about 2027-01-09:** leads are collected in
   `SURVEY.md`, "For the next survey". Not to be raised before then.
-- **Q22. Back up after every load, and keep one backup per day?** Proposed by
-  Claude in the entry of 2026-12-24, "Backup page". (2026-12-24.)
 - **Q23. Say so when a file is usable but doubtful?** (a) a NAM the converter
   can't match closely; (b) a WAV far too long to be a cab IR; (c) an IR whose
   peaks are clipped. Claude suggests one plain sentence before Load, never a
@@ -45,6 +43,10 @@ and points there rather than copying.
   (2026-12-22; narrowed 2026-12-23.)
 
 ## Resolved
+
+- **Q22. Back up after every load, and keep one backup per day?** Yes, and
+  after every other change too (developer, 2026-12-24; `DESIGN.md`,
+  "Backups"; entry "Backups after every change").
 
 - **Q21. What form should the help take?** A Help page plus a few "i" buttons,
   written after tests 3-5 (developer, 2026-12-24; `DESIGN.md`).

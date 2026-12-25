@@ -6,6 +6,7 @@ import { kindOfFile, loadFile, toLoadAgain } from "../src/core/loader.js";
 import { readNames } from "../src/core/name-check.js";
 import { bestRecord, compare, newRecord, withEntry, withIdentity, withIgnored, withTheirs } from "../src/core/record.js";
 import { Store } from "../src/core/store.js";
+import { createZip } from "../src/core/zip.js";
 import { FakeFolder } from "../src/dev/fake-folder.js";
 import { FakeGp50 } from "../src/dev/fake-pedals.js";
 import { FAST, FAST_READ, quietLog, snapTone, wavFile } from "./helpers.js";
@@ -162,27 +163,112 @@ test("a folder with other files, a damaged record and a newer one are refused, n
   await assert.rejects(Store.open(s.dir), /newer version/);
 });
 
-test("backup: made when needed, five kept, other files left, restored exactly", async () => {
+const zips = (dir) => [...dir.items.keys()].sort().map((n) => n.replace("IR and NAM backup ", "").replace(".zip", ""));
+const at = (day, hour = 9) => new Date(2026, 0, day, hour);
+/** Any change to the record, so a backup is due. */
+const change = (s, name) => s.store.saveRecord(s.slot, { ...s.slot.record, name });
+
+test("backup: one a day, brought up to date after each change; the last five days kept, other files left", async () => {
   const s = await setUp();
-  await load(s);
   const dir = new FakeFolder("Backups");
   await dir.getFileHandle("mine.zip", { create: true });
   assert.ok(await needsBackup(s.store));
-  for (let i = 0; i < 7; i++) await backUp(s.store, dir, new Date(2026, 0, 1, 0, 0, i));
-  assert.ok(!(await needsBackup(s.store)));
-  assert.deepEqual([...dir.items.keys()].sort(), ["IR and NAM backup 2026-01-01 000002.zip", "IR and NAM backup 2026-01-01 000003.zip",
-    "IR and NAM backup 2026-01-01 000004.zip", "IR and NAM backup 2026-01-01 000005.zip", "IR and NAM backup 2026-01-01 000006.zip", "mine.zip"]);
-  const zip = dir.items.get("IR and NAM backup 2026-01-01 000006.zip").data;
+  for (const day of [1, 2, 4, 5, 8, 9]) { // days without changes don't count
+    for (const hour of [9, 10, 11]) {
+      await change(s, `day ${day}, ${hour}`);
+      assert.ok(await needsBackup(s.store));
+      assert.deepEqual((await backUp(s.store, dir, at(day, hour))).notDeleted, []);
+      assert.ok(!(await needsBackup(s.store)));
+    }
+  }
+  assert.deepEqual(zips(dir), ["2026-01-02 110000", "2026-01-04 110000", "2026-01-05 110000", "2026-01-08 110000", "2026-01-09 110000", "mine"]);
+  const back = await restore(dir.items.get("IR and NAM backup 2026-01-05 110000.zip").data, new FakeFolder("New"));
+  assert.equal(back.records[0].record.name, "day 5, 11"); // the day's last state
+});
+
+test("backup: another data folder's backup of the same day isn't replaced, and a clock set back doesn't delete the new one", async () => {
+  const s = await setUp();
+  const dir = new FakeFolder("Backups");
+  await backUp(s.store, dir, at(1));
+  // Yesterday's is restored, and the restored folder goes on using the same backup folder.
+  const yesterday = dir.items.get("IR and NAM backup 2026-01-01 090000.zip").data;
+  await change(s, "today's work");
+  await backUp(s.store, dir, at(2, 9));
+  const other = await restore(yesterday, new FakeFolder("Restored"));
+  assert.ok(await needsBackup(other));
+  await backUp(other, dir, at(2, 10));
+  assert.deepEqual(zips(dir), ["2026-01-01 090000", "2026-01-02 090000", "2026-01-02 100000"]);
+  await backUp(other, dir, at(2, 11)); // its own is replaced
+  assert.deepEqual(zips(dir), ["2026-01-01 090000", "2026-01-02 090000", "2026-01-02 110000"]);
+
+  for (const day of [3, 4, 5, 6]) await backUp(s.store, dir, at(day));
+  await backUp(s.store, dir, new Date(2025, 0, 1));
+  assert.ok(zips(dir).includes("2025-01-01 000000"));
+});
+
+test("backup: one that fails leaves the old ones and nothing of itself; an interrupted one is cleared away", async () => {
+  const s = await setUp();
+  const dir = new FakeFolder("Backups");
+  await backUp(s.store, dir, at(1, 9));
+  await change(s, "new");
+  dir.failWrites = true;
+  await assert.rejects(backUp(s.store, dir, at(1, 10)), /disk is full/);
+  assert.deepEqual(zips(dir), ["2026-01-01 090000"]);
+  assert.ok(await needsBackup(s.store)); // still due, so the next change tries again
+  dir.failWrites = false;
+  await dir.getFileHandle("IR and NAM backup 2026-01-01 095959.zip", { create: true }); // empty: closed in the middle
+  const remove = dir.removeEntry.bind(dir);
+  dir.removeEntry = async (n) => { if (n.includes("090000")) throw new Error("in use"); return remove(n); };
+  assert.deepEqual((await backUp(s.store, dir, at(1, 10))).notDeleted, ["IR and NAM backup 2026-01-01 090000.zip"]);
+  assert.deepEqual(zips(dir), ["2026-01-01 090000", "2026-01-01 100000"]);
+});
+
+test("backup: a change made while one is being written is still due afterwards", async () => {
+  const s = await setUp();
+  const contents = s.store.contents.bind(s.store);
+  s.store.contents = async () => { const c = await contents(); await change(s, "meanwhile"); return c; };
+  await backUp(s.store, new FakeFolder("Backups"), at(1));
+  assert.ok(await needsBackup(s.store));
+});
+
+test("restore: everything comes back exactly; a damaged or foreign zip writes nothing", async () => {
+  const s = await setUp();
+  await load(s);
+  const dir = new FakeFolder("Backups");
+  const { name } = await backUp(s.store, dir, at(1));
+  const zip = dir.items.get(name).data;
   const back = await restore(zip, new FakeFolder("New"));
   assert.deepEqual(back.library, s.store.library);
   assert.deepEqual(back.records, s.store.records);
   assert.deepEqual(await back.readFile(s.ir.id), wavFile());
+  assert.deepEqual([...back.dir.items.keys()].sort(), [...s.dir.items.keys()].sort());
   await assert.rejects(restore(zip, s.dir), /empty folder/);
-  const broken = zip.slice();
-  broken[broken.length >> 1] ^= 1;
+
+  const flipped = zip.slice();
+  flipped[flipped.length >> 1] ^= 1;
+  const text = (v) => new TextEncoder().encode(JSON.stringify(v));
+  const newer = createZip([{ name: "settings.json", data: text({ format: 99 }) }]);
+  const noFiles = createZip([{ name: "settings.json", data: text(s.store.settings) }, { name: "library/library.json", data: text(s.store.library) }]);
+  for (const [bytes, says] of [[flipped, /damaged/], [zip.slice(0, 500), /damaged/], [new Uint8Array(0), /damaged/], [wavFile(), /isn't a backup/],
+    [createZip([{ name: "a.txt", data: text(1) }]), /isn't one of this app's backups/], [newer, /newer version/], [noFiles, /Cab\.wav.*missing/]]) {
+    const target = new FakeFolder("New");
+    await assert.rejects(restore(bytes, target), says);
+    assert.equal(target.items.size, 0, String(says));
+  }
+});
+
+test("restore: a disk that fills up leaves the folder empty, so it can be tried again", async () => {
+  const s = await setUp();
+  const dir = new FakeFolder("Backups");
+  const { name } = await backUp(s.store, dir, at(1));
   const target = new FakeFolder("New");
-  await assert.rejects(restore(broken, target));
+  const sub = target.getDirectoryHandle.bind(target);
+  let full = true;
+  target.getDirectoryHandle = async (...a) => Object.assign(await sub(...a), { failWrites: full });
+  await assert.rejects(restore(dir.items.get(name).data, target), /couldn't be restored: the disk is full/);
   assert.equal(target.items.size, 0);
+  full = false;
+  assert.equal((await restore(dir.items.get(name).data, target)).library.files.length, 1);
 });
 
 test("backup: a changed file stops it and keeps the old ones; the data folder is refused", async () => {

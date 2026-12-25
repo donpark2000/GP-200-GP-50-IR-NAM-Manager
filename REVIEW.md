@@ -51,7 +51,7 @@ What Claude loaded, all from the same IR and NAM you used today:
 3. **Checks: Edge can load a file.** Start the app, choose a new empty folder
    when asked, and connect each pedal. Edge may ask about MIDI: allow it. Load an IR,
    then a NAM, into empty places on each pedal. A NAM takes about a minute.
-4. **Checks: the app notices every change** (rebuilt on Dec 25 as you described).
+4. **Passed on both pedals, Dec 25.** Checks: the app notices every change.
    Reload the page first. Do this on each pedal, after the
    listening test:
    1. Connect. Everything the app didn't load is marked New. Press "Ignore …

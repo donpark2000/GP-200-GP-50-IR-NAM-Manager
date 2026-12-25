@@ -1413,3 +1413,18 @@ wording.
 - **Not tested:** real pedals (test 4).
 - **Can't be found:** the two files deleted before this version, as nobody had
   recorded them.
+
+## 2026-12-25: Test 4 passed on both pedals (developer)
+
+- **Developer:** "Test 4 passed on both pedals", with test version 6.
+- **What the saved records show** (`NAM-IR-Test`, read only):
+  - GP-50: 7 files of other software noted as new at 13:48; User IR 1 loaded again
+    by the app at 13:50. So noticing a deleted file and loading it again works on
+    the real pedal.
+  - GP-200: 9 files noted as new at 13:52, and nothing saved since. A check alone
+    saves nothing, so the record can't show what was flagged; User IR 2 wasn't
+    loaded again from the app.
+  - Both: all the new files are still marked new. "Ignore", "Remove from record"
+    and "Add its file…" haven't left a trace, so on real data folders they rest on the
+    tests with fake pedals.
+- **Next:** test 5 (backups in Edge), the listening test, the choices in `REVIEW.md`.

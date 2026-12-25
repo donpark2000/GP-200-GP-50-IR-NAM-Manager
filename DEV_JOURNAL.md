@@ -1423,7 +1423,8 @@ wording.
     the real pedal.
   - GP-200: 9 files noted as new at 13:52, and nothing saved since. A check alone
     saves nothing, so the record can't show what was flagged; User IR 2 wasn't
-    loaded again from the app.
+    loaded again from the app. The developer deleted it for the test,
+    so it's off the pedal until it's loaded again.
   - Both: all the new files are still marked new. "Ignore", "Remove from record"
     and "Add its file…" haven't left a trace, so on real data folders they rest on the
     tests with fake pedals.

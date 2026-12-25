@@ -185,7 +185,8 @@ Revised 2026-12-23 (developer: prove uploads before anything else).
 4. ~~Decide: both kinds, IRs only, or tracking only~~: both kinds, 2026-12-24,
    from the listening test on the GP-200.
 5. **Finish and publish:** help for people new to the app (developer,
-   2026-12-24; see "Decisions"), installable, on GitHub Pages.
+   2026-12-24; see "Decisions"; built the same day, in review), installable, on
+   GitHub Pages.
 
 The code: `src/core` (no screens, reusable), `src/ui`, `src/vendor` (the
 converter), `src/dev` (fake pedals and folder). `index.html?fake` runs with

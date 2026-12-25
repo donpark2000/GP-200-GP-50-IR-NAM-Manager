@@ -1241,7 +1241,7 @@ idle). Logs: `GP-200-GP-50-IR-NAM-Manager-testing\2026-12-24_names-and-bad-files
   SnapTone 80 (GP-50) and DST SnapTone 5 (GP-200). The app will show them as
   "Not loaded by this app".
 
-## 2026-12-24: Status (start here next session)
+## 2026-12-24: Status (superseded the same day)
 
 - **Done:** power-cycle and listening tests; loading from Edge to both real
   pedals works; the screens reworked after the developer's first use (rules
@@ -1255,6 +1255,72 @@ idle). Logs: `GP-200-GP-50-IR-NAM-Manager-testing\2026-12-24_names-and-bad-files
 - **Then:** the help (page and "i" buttons), installable, GitHub Pages.
 - **To purge after the review, ask first:** testing folders
   `2026-12-23_upload-test` and `2026-12-24_names-and-bad-files`.
+- **`CLAUDE.md` is out of date** where it says uploading comes later; fix it
+  with the write rules.
+- **VLTN discussion post (#154):** don't bring it up (developer, 2026-12-23).
+
+## 2026-12-24: Backups after every change; the help; restore tested
+
+The developer said to build Q22, then the help, and to test backup and restore,
+while away.
+
+**Backups after every change** (`src/core/backup.js`; `DESIGN.md`, "Backups").
+Claude widened "after every load" to every change to the files or records. A
+backup replaces the day's earlier one after it has been written, read back and
+noted. Days without changes make none, so "five days" are days with changes.
+- **Danger found while designing it:** a folder restored from a backup goes on
+  using the same backup folder. Its first backup would have replaced the
+  day's backup from the original folder. Now a backup replaces only one that the same data
+  folder made (`settings.lastBackup.name`).
+- **Also fixed:** a failed backup left an empty zip that counted as one of the
+  five; a clock set back could delete the new backup at once; a change made
+  during a backup counted as backed up; "Open the backup folder" could open
+  another data folder's.
+- **Restore:** a damaged zip gave a technical message; a disk that fills up
+  left a half-filled folder that couldn't be used again (now emptied); a backup
+  from a newer version was written before being refused. A refusal is now in a
+  window with "Choose another backup…".
+
+**How it was tested**
+
+| What | Result |
+|---|---|
+| Suite | 66 pass, 7 of them new. Seven deliberate breaks in `backup.js` each failed a test |
+| The page, fake GP-50: two loads and a rename | one zip for the session, renewed each time |
+| The same, backup folder deleted, then back | "Loaded … The last backup failed: the backup folder can't be found."; the next load backs up |
+| The page, folders in the browser's own storage: damaged and cut-short zips, then a good one | refused with nothing written; then 9 of 10 files the same, the tenth (`settings.json`) differing as it should |
+| Node on the real disk, a copy of the developer's `NAM-IR-Test` plus their NAMs and odd names | 7 files 15 ms; 120 files (9 MB) 186 ms; five days kept |
+| Windows' own unzip of that backup against our restore | 120 files, none different |
+
+**Doesn't prove:** Edge's real folder window and its permissions after a
+restart, an unplugged drive, OneDrive. `REVIEW.md`, test 5.
+
+**The help** (`src/ui/help.js`): a Help page, there before a folder is chosen
+too, and "i" buttons beside "Check for changes" and in the File headings. None on
+the Backup page, whose text already explains it. A test checks that every
+button and page the help names exists under that name; it caught "Save log",
+which is in `index.html`. The help says files go nowhere but to the pedal: true
+now, to change if Q15 is decided otherwise. Pages now open at their top.
+
+**The skill's rule "prove every check can fail" paid off:** one of the seven
+breaks first seemed to fail for the wrong reason (the whole test file). Repeated,
+it failed in the right test. The first failure isn't explained.
+
+## 2026-12-24: Status (start here next session)
+
+- **Done:** backups after every change, the help, and restore tested as far as
+  Claude can (entry above). Suite 66 pass.
+- **Next, the developer** (`REVIEW.md`): listen to the loads made from Edge
+  (GP-50 User IR 1 with an ordinary amp and the SnapTone off, SnapTone 51;
+  GP-200 User IR 2, SnapTone 1), then tests 4 to 6. Four test files of Claude's
+  will show as "Not loaded by this app": `Test only` in User IR 20 on both
+  pedals, `Last Place` in SnapTone 80 (GP-50) and DST SnapTone 5 (GP-200).
+- **To decide:** Q23 (say so when a file is usable but doubtful), then the
+  choices in `REVIEW.md`, above all the write rules (Q2).
+- **Then:** installable, GitHub Pages (needs the repo public; developer's OK).
+- **To purge after the review, ask first:** testing folders
+  `2026-12-23_upload-test`, `2026-12-24_names-and-bad-files` and
+  `2026-12-24_backup-restore`.
 - **`CLAUDE.md` is out of date** where it says uploading comes later; fix it
   with the write rules.
 - **VLTN discussion post (#154):** don't bring it up (developer, 2026-12-23).

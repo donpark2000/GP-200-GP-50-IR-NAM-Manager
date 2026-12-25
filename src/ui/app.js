@@ -17,7 +17,7 @@ import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 3";
+const VERSION = "test version 4";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -564,7 +564,18 @@ function welcome(dir) {
     const [zip] = await pickFile(".zip");
     if (!zip) return;
     close();
-    await busy("Restoring…", async () => { await useStore(await restore(new Uint8Array(await zip.arrayBuffer()), dir)); return "Backup restored."; });
+    let refused = null;
+    await busy("Restoring…", async () => {
+      const store = await restore(new Uint8Array(await zip.arrayBuffer()), dir).catch((e) => { refused = e; });
+      if (!store) return "";
+      log.info(`Restored “${zip.name}”`);
+      await useStore(store);
+      return "Backup restored.";
+    });
+    if (!refused) return;
+    log.error(`Not restored: ${refused.message}${refused.cause ? ` (${refused.cause.message})` : ""}`);
+    open("That backup can't be restored", el("p", { className: "name", textContent: zip.name }), el("p", { textContent: refused.message }),
+      actions(button("Cancel", close), button("Choose another backup…", bring, { className: "main" })));
   };
   open(`“${dir.name}” is empty`, choices(
     ["Start new here", "Keep your files and records in this folder.", start, { className: "main" }],

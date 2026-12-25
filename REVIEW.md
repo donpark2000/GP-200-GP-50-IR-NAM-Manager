@@ -24,7 +24,7 @@ If anything goes wrong, press **Save log** (bottom right) and keep the file.
 
 **Goal:** know whether an IR and a NAM loaded by our tool sound right, stay
 on the pedal, and can be loaded from Edge. **Passes if** 1 and 2 hold on
-both pedals and 3 to 5 have no errors.
+both pedals, 3 to 5 have no errors, and 6 leaves you no questions.
 
 What Claude loaded, all from the same IR and NAM you used today:
 
@@ -54,9 +54,21 @@ What Claude loaded, all from the same IR and NAM you used today:
 4. **Checks: the app notices changes.** Delete or replace one of those with
    Valeton's software, close that software, and press Check for changes. The place
    should stand out, and "Sort out…" should put yours back.
-5. **Checks: backups.** On the Backup page, choose a second folder. Then
-   restore: "Use another folder…" on the Home page, choose a new empty folder, "Restore a
-   backup…".
+5. **Checks: backups work with Edge's real folder window.** (The rest of
+   backing up and restoring was tested on Dec 24 without you; see the journal.)
+   1. On the Backup page, choose a second folder. A zip should appear in it.
+   2. Load any file onto a pedal. The folder should still hold one zip for
+      today, with a newer time in its name.
+   3. On the Home page, press "Use another folder…", choose a new empty folder,
+      then "Restore a backup…" and that zip. The pedals' pages should look as
+      before. Afterwards, go back to your own folder the same way.
+   4. Close Edge, open the app again. It may ask to use the folders again: say
+      yes. Home shouldn't say that no backups are being made.
+   5. If your backup folder is on a USB drive: unplug it, load a file, and see
+      that the app says the backup failed. Plug it in and load another: no
+      message.
+6. **Checks: the help is clear.** Read the Help page, and press the round "i"
+   buttons on a pedal's page. Is anything wrong, missing or too long?
 
 ## Choices to confirm
 
@@ -87,13 +99,25 @@ What Claude loaded, all from the same IR and NAM you used today:
    *Alternative:* refuse.
 6. **Plain JavaScript, no build step**, like the Patch Manager.
    *Alternative:* none proposed.
-7. **Names.** The app is called "IR & NAM Manager" and suggests a folder
+7. **Backups after every change.** *You'll see:* "Backing up" for a moment at
+   the end of a load. *The choice:* not only loads but every change (a rename,
+   "Sort out…", a deleted file) updates the day's backup. *Why:* one simple
+   rule, and it takes a fraction of a second. *Alternative:* only after loads.
+8. **The "i" buttons.** *You'll see:* one beside "Check for changes" and one in
+   each table's File heading, which explains "Not loaded by this app" and
+   "Before: …". *The choice:* none on the Backup page, because its text already
+   says how backups work. *Alternative:* shorten that text and put it behind an
+   "i".
+9. **Help says "Your files aren't sent anywhere except to your pedal."** True
+   today. *Why it's here:* it would tie your hands on whether the app may use
+   other sites (still open, Q15). *Alternative:* leave the sentence out.
+10. **Names.** The app is called "IR & NAM Manager" and suggests a folder
    called "Valeton Tracker". Both are placeholders for you to change.
 
 ## Not done
 
 - Installing as an app (PWA) and GitHub Pages: needs the repo public, and
   your OK.
-- A backup folder that has gone missing (unplugged drive) is reported in
-  tests, not tried for real.
+- A real unplugged drive: a missing backup folder was tried in the browser's
+  own storage only (test 5, step 5).
 - Loading several new files at once. "Load again" does handle several.

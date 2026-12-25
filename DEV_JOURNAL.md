@@ -14,8 +14,11 @@ and points there rather than copying.
 - **Q2. May the app load into the GP-50's SnapTones 1-50?** The other write rules
   are confirmed (developer, 2026-12-25; `CLAUDE.md`, "Writing to the pedal").
   On this one: "If Valeton allows it, we should." Our limit of 51-80 comes from
-  published code that calls 1-50 factory ones, not from a test. The developer is
-  checking Valeton's software. If it does allow it: find out whether a factory one
+  published code that calls 1-50 factory ones, not from a test. **Valeton's
+  software allows it:** the developer loaded a NAM into one of the factory places
+  (2026-12-25). Proposed before the factory reset that would test bringing it back:
+  read the pedal's flag for that place, and load into the same place with our app,
+  as its factory contents are gone already. Still to find out: whether a factory one
   can be brought back other than by a factory reset, and that the same messages are
   used, before changing `src/core/uploads.js`. (2026-12-20; narrowed 2026-12-25.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1

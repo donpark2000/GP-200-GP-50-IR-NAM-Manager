@@ -1500,6 +1500,9 @@ wording.
   contents are gone already; every place is read again after a load.
 - **Tests:** 74 pass (1 new). Three deliberate breaks were caught. Page tried with
   the fake GP-50: replaced, ignored, reset, removed, not connected.
+- **Result, step 1 (developer, 2026-12-25):** loading `Jcm800.nam` as `Fifty` into
+  SnapTone 50 from our app worked. So the published message works for a factory
+  place too, and the assumption above holds. How it sounds wasn't reported.
 - **Test plan, GP-50 (developer):** 1. load a NAM into SnapTone 50 from our app, under a
   new name. 2. Factory reset. 3. Connect: SnapTone 50 should be `Piezo SIM` again, and
   the log's 50 factory names are compared with `tests/fixtures/real-replies.json`.

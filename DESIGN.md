@@ -63,6 +63,7 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-24 | **Files loaded by other software need nothing from the user.** The words "not identified", "identify" and "record names" are gone. Only a changed or missing file of ours is pointed out. | Developer found them unclear; the solution is Claude's |
 | 2026-12-24 | **NAM loading stays, with gp200-studio's converter.** Its NAMs come out louder than Valeton's; not corrected, since users adjust an amp's settings anyway. | Developer's view of the listening test; Claude's reading of it |
 | 2026-12-24 | **Back up after every change, one backup a day, five days kept.** See "Backups". | Claude's proposal (Q22), accepted by the developer |
+| 2026-12-24 | **No warnings about how a file may sound; a WAV that can't be an IR (over 10 seconds) is refused.** Close to what Valeton's software does is good enough. | Developer; the 10 seconds is Claude's |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
 ## What is recorded

@@ -61,7 +61,7 @@ export const HELP = [
     "__The browser blocked MIDI:__ press the icon at the left end of the address bar, allow MIDI devices, and reload the page.",
     "__Loading stopped:__ the message says why. If the pedal was disconnected, connect it again on the **Home** page. Then load the file again.",
     "__A backup failed:__ if the folder is on a drive that's unplugged, plug it in. The app tries again after your next change, or when you press **Back up now**.",
-    "__A file is refused:__ the message says why. NAMs of the kinds A1 and A2 work, and WAV files of 16, 24 or 32 bits.",
+    "__A file is refused:__ the message says why. NAMs of the kinds A1 and A2 work, and WAV files of 16, 24 or 32 bits. A WAV longer than 10 seconds isn't an IR.",
     "__Something else:__ press **Save log**, at the bottom right. It saves a file that shows what the app did. It isn't sent to anyone.",
   ]],
   ["Browsers and pedals", [

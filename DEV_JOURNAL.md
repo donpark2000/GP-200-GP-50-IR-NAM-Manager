@@ -30,10 +30,6 @@ and points there rather than copying.
   is a placeholder). (2026-12-21.)
 - **Next monthly survey, about 2027-01-09:** leads are collected in
   `SURVEY.md`, "For the next survey". Not to be raised before then.
-- **Q23. Say so when a file is usable but doubtful?** (a) a NAM the converter
-  can't match closely; (b) a WAV far too long to be a cab IR; (c) an IR whose
-  peaks are clipped. Claude suggests one plain sentence before Load, never a
-  refusal. (2026-12-24.)
 - **Q15. May the web app load from or send to other sites?** Hosting is
   decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
   The repo stays private during development, with the app run locally
@@ -43,6 +39,14 @@ and points there rather than copying.
   (2026-12-22; narrowed 2026-12-23.)
 
 ## Resolved
+
+- **Q23. Say so when a file is usable but doubtful?** No warnings (developer,
+  2026-12-24). A NAM that converts poorly or a clipped IR: we needn't do better
+  than Valeton's software, close to it is good enough, and anyone using a
+  SnapTone tests and adjusts it before saving a patch. What Valeton's software does
+  with such files isn't known, and wasn't checked. A WAV that we know isn't an
+  IR is refused, not warned about: longer than 10 seconds (Claude's limit; the
+  one real IR here is 0.5 s). A shorter recording that isn't an IR still loads.
 
 - **Q22. Back up after every load, and keep one backup per day?** Yes, and
   after every other change too (developer, 2026-12-24; `DESIGN.md`,
@@ -1309,14 +1313,14 @@ it failed in the right test. The first failure isn't explained.
 ## 2026-12-24: Status (start here next session)
 
 - **Done:** backups after every change, the help, and restore tested as far as
-  Claude can (entry above). Suite 66 pass.
+  Claude can (entry above). No warnings for doubtful files; a WAV over 10
+  seconds is refused (Q23). Suite 67 pass.
 - **Next, the developer** (`REVIEW.md`): listen to the loads made from Edge
   (GP-50 User IR 1 with an ordinary amp and the SnapTone off, SnapTone 51;
   GP-200 User IR 2, SnapTone 1), then tests 4 to 6. Four test files of Claude's
   will show as "Not loaded by this app": `Test only` in User IR 20 on both
   pedals, `Last Place` in SnapTone 80 (GP-50) and DST SnapTone 5 (GP-200).
-- **To decide:** Q23 (say so when a file is usable but doubtful), then the
-  choices in `REVIEW.md`, above all the write rules (Q2).
+- **To decide:** the choices in `REVIEW.md`, above all the write rules (Q2).
 - **Then:** installable, GitHub Pages (needs the repo public; developer's OK).
 - **To purge after the review, ask first:** testing folders
   `2026-12-23_upload-test`, `2026-12-24_names-and-bad-files` and

@@ -96,3 +96,10 @@ test("the converter named in records is the one in src/vendor", () => {
   const head = readFileSync(new URL("../src/vendor/gp200-studio/snaptone/fit.js", import.meta.url), "utf8").slice(0, 200);
   assert.ok(head.includes(NAM_CONVERTER.split(" ")[1]), head);
 });
+
+test("IR: a song isn't one; a long reverb still is", () => {
+  const long = (seconds) => wavFile({ rate: 8000, bits: 16, frames: 8000 * seconds });
+  assert.throws(() => convertIr("GP-50", long(120)), /isn't an IR: it's 120 seconds long/);
+  assert.throws(() => convertIr("GP-200", long(11)), /isn't an IR/);
+  assert.equal(convertIr("GP-200", long(10)).data.length, 4096);
+});

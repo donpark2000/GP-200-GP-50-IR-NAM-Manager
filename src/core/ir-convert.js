@@ -7,6 +7,8 @@ import { resample } from "../vendor/gp200-studio/snaptone/resample.js";
 
 export const IR_SAMPLES = Object.freeze({ "GP-50": 512, "GP-200": 1024 });
 export const IR_RATE = 44100;
+/** A cabinet IR is usually under a second, a long room or reverb one a few. Anything longer is a recording of something else. */
+export const IR_MAX_SECONDS = 10;
 /** Saved with each upload. Change it when results change. */
 export const IR_CONVERTER = "own, version 1";
 const PCM = 1, FLOAT = 3, EXTENSIBLE = 0xfffe;
@@ -55,6 +57,7 @@ export function convertIr(pedal, bytes) {
   const count = IR_SAMPLES[pedal];
   const wav = readWav(bytes);
   const seconds = wav.samples.length / wav.rate;
+  if (seconds > IR_MAX_SECONDS) throw new Error(`This WAV isn't an IR: it's ${Math.round(seconds)} seconds long, and an IR is usually under one.`);
   // Only the start is kept, so only the start is resampled (with room for the filter's tail).
   const wanted = Math.ceil((count + 256) * wav.rate / IR_RATE);
   if (wav.cut && wav.samples.length < wanted) throw new Error("This WAV file is cut short.");

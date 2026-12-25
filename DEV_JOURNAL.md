@@ -11,12 +11,13 @@ and points there rather than copying.
 
 ## Open questions
 
-- **Q2. Write rules for IR and SnapTone uploads**, including rename and
-  delete. Needed before Stage 3 (IR upload), not for tracking. To set
-  with the developer before any write to a pedal
-  (CLAUDE.md, "Writing to the pedal"). (2026-12-20; globals and styles
-  dropped 2026-12-21.) Rules W1-W7 drafted and used 2026-12-23; the
-  developer's review is `REVIEW.md`, choice 2.
+- **Q2. May the app load into the GP-50's SnapTones 1-50?** The other write rules
+  are confirmed (developer, 2026-12-25; `CLAUDE.md`, "Writing to the pedal").
+  On this one: "If Valeton allows it, we should." Our limit of 51-80 comes from
+  published code that calls 1-50 factory ones, not from a test. The developer is
+  checking Valeton's software. If it does allow it: find out whether a factory one
+  can be brought back other than by a factory reset, and that the same messages are
+  used, before changing `src/core/uploads.js`. (2026-12-20; narrowed 2026-12-25.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
@@ -1470,7 +1471,7 @@ wording.
   and version for offline use come from a tool, and a test fails when stale.
   It can be built and tried on localhost.
 - **Before publishing on GitHub Pages (needs the developer's OK):** the
-  write rules (Q2; `REVIEW.md` choice 2). Settled 2026-12-25: the names of the app
+  last write rule, which places (Q2). The others are confirmed. Settled 2026-12-25: the names of the app
   and the suggested folders, and the sentence that
   files aren't sent anywhere.
 - **Also with the developer:** review of the help, sound of the Edge loads, the

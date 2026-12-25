@@ -6,8 +6,8 @@ Valeton Pedal Editor and renamed on 2026-12-23, with its folders on the PC.
 Since 2026-12-21 (developer) it is a smaller, standalone tool, not an
 editor: it keeps track of exactly which IR and NAM files were loaded onto
 Valeton pedals (GP-50 and GP-200) and where, so it can be repeated, and
-points out where the pedal no longer matches. Tracking comes first, with
-files loaded by Valeton's software; uploading from our tool comes later.
+points out where the pedal no longer matches. It loads the files itself
+since 2026-12-23, and also tracks changes made with Valeton's software.
 `DESIGN.md` holds the current goal. `HANDOFF.md` holds the founding goal (a full editor, now
 replaced); `SURVEY.md` holds the Stage 1 survey of existing editors and
 the decision to start fresh.
@@ -126,9 +126,20 @@ nothing to apply to unless the scope grows again.
 - **Never firmware.** **Never learn what a command does by sending it to
   a pedal:** commands come from captures of Valeton's software or from
   published code (C1, C2).
-- **Patch writes** follow the rules below. **Uploads (IRs, SnapTones),
-  global settings and style names are not written until their own rules
-  are set** with the developer (C1; journal Q2).
+- **Loading IRs and SnapTones** (developer, 2026-12-25; journal Q2):
+  - Load only: no delete, no rename, for the first release.
+  - Only after the user presses Load, seeing the file, the place and what it
+    replaces.
+  - The pedal's names are read just before (stop if that place has changed)
+    and after (the right name is there, and no other place changed).
+  - GP-50: a piece refused or not answered is sent again, up to 3 tries in
+    all. GP-200: a failed load isn't repeated automatically.
+  - Anything unexpected stops the run and is reported.
+  - Which places: today User IR 1-20 on both, SnapTone 51-80 (GP-50) and 1-10
+    (GP-200). The developer wants whatever Valeton's software allows; whether
+    that includes the GP-50's SnapTones 1-50 is being checked.
+- **Patch writes** follow the rules below. **Global settings and style names
+  are not written until their own rules are set** with the developer (C1).
 - **No patch on either pedal is precious**, and a factory reset is
   acceptable; Claude's tools may write any patch slot without asking first.
   This also covers IR and SnapTone places and global settings, *for now*.

@@ -10,12 +10,12 @@ const ms = (model) => Math.round(IR_SAMPLES[model] / IR_RATE * 1000);
 /** What one thing on the screen is: title, then paragraphs. */
 export const INFO = {
   file: ["The File column", [
-    "The file this app loaded into that place.",
+    "The file on record for that place: one this app loaded, or one you added.",
     "**Not loaded by this app** means Valeton's software, or another program, put it there, so the app only knows its name. If you have the original file, press **Add its file…**: the app can then load it again if the pedal ever loses it.",
     "**Before:** is the file that was there earlier. Press it to see them all.",
   ]],
   check: ["Check for changes", [
-    "Reads the pedal's list again, and points out every file that's new, changed or deleted since the app last knew it. Use it after making changes with Valeton's software. Press **Sort out…** beside a file to say what to do about it.",
+    "Reads the pedal's list again, and points out every difference from the app's record: files that are new, changed or deleted. Use it after making changes with Valeton's software. Press **Sort out…** beside a file to say what to do about it.",
     "The pedal only tells the app the names. A different file with the same name can't be noticed.",
   ]],
 };
@@ -26,13 +26,13 @@ export const HELP = [
   ["Quick start", [[
     "Choose a folder for your files when the app asks. Make a new, empty one, for example in Documents.",
     "Connect the pedal by USB, turn it on, and press **Connect GP-50** or **Connect GP-200** on the **Home** page. If the browser asks about MIDI devices, allow it.",
-    "Open the pedal's page with its button at the top. It lists every place for your own IRs and NAMs.",
+    "Open the pedal's page with its button at the top. It lists every place for your own IRs and NAMs. Files already on the pedal are marked New: press the button that ignores them all, or press **Sort out…** beside one to add its file.",
     "Press **Load…** beside an empty place, or **Replace…** beside a filled one. Then press **Add a file…**, choose the file, and check the name.",
     "Press **Load onto the GP-50** (or GP-200). An IR takes seconds, a NAM about a minute.",
     "Choose a folder for backups on the **Backup** page. You do this once.",
   ]]],
   ["What the app keeps", [
-    "The pedals can't send an IR or a NAM back to the computer. So the app keeps a copy of every file you load, and a record of which file is in which place on which pedal. If a pedal is reset, or you replace it, you can load everything again.",
+    "The pedals can't send an IR or a NAM back to the computer. So the app keeps a copy of every file you load, and a record of which file is in which place on which pedal. If a pedal is reset, or you replace it, you can load those files again. For files loaded by other software, it only has the names, unless you add the files.",
     "It's all in the folder you chose, as ordinary files. Please don't rename or change them there. Your files aren't sent anywhere except to your pedal.",
   ]],
   ["IRs, NAMs and SnapTones", [
@@ -46,14 +46,13 @@ export const HELP = [
     "Give each file its own name. The name is all the pedal tells the app, so two files with the same name can't be told apart.",
   ]],
   ["Using Valeton's software too", [
-    "You can, but not at the same time. Afterwards, press **Check for changes**. The app points out every difference between the pedal and its record. Press **Sort out…** beside each one:",
+    "You can, but not at the same time. Use it to delete or rename something on the pedal, for example. Afterwards, come back here and press **Check for changes**. The app points out every difference between the pedal and its record. Press **Sort out…** beside each one:",
     "__New:__ add its file, so the app can load it again if the pedal ever loses it, or ignore it. The first time you connect a pedal, everything already on it is new.",
     "__Changed:__ load the file on record again, add the new one's file instead, or ignore it.",
     "__Deleted:__ load it again, remove it from the record, or ignore it. The app can only load files it has.",
-    "To delete or rename something on the pedal, use Valeton's software.",
   ]],
   ["After a reset", [
-    "Connect the pedal and open its page. If several of your files are gone, one button there loads them all again. For a single file, press **Sort out…** beside it.",
+    "Connect the pedal and open its page. Everything that was on it is marked Deleted. If the app has several of the files, one button there loads them all again. For a single file, press **Sort out…** beside it.",
     "Only files loaded by this app, or added to it with **Add its file…**, can be loaded again.",
   ]],
   ["Backups", [

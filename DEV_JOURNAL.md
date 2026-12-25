@@ -1429,3 +1429,15 @@ wording.
     and "Add its file…" haven't left a trace, so on real data folders they rest on the
     tests with fake pedals.
 - **Next:** test 5 (backups in Edge), the listening test, the choices in `REVIEW.md`.
+
+## 2026-12-25: Test 5 passed (developer), help brought up to date
+
+- **Developer:** the backup and restore tests all worked in Edge. The USB unplug
+  step was skipped, so an unplugged drive is still untested on a real one.
+- **On disk (read only):** the restored folder's two pedal records, file list and both
+  saved files are byte for byte the same as the original's. Two zips for today:
+  one from each data folder, as designed (a folder only replaces its own).
+- **Edge loads:** a NAM into GP-200 AMP SnapTones 1 and 2 at 14:17, each recorded.
+  GP-200 User IR 2, deleted for test 4, hasn't been loaded again.
+- **Help:** Quick start, What the app keeps, Using Valeton's software too, After a reset
+  and both "i" texts now fit the new, changed and deleted marks. 73 tests pass.

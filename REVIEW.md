@@ -63,7 +63,7 @@ What Claude loaded, all from the same IR and NAM you used today:
       those three places.
    4. Press "Sort out…" on each: load the app's own IR again, remove the other
       from the record, and add or ignore the new one. Nothing should stay marked.
-5. **Checks: backups work with Edge's real folder window.** (The rest of
+5. **Passed, Dec 25, except step 5 (skipped).** Checks: backups work with Edge's real folder window. (The rest of
    backing up and restoring was tested on Dec 24 without you; see the journal.)
    1. On the Backup page, choose a second folder. A zip should appear in it.
    2. Load any file onto a pedal. The folder should still hold one zip for
@@ -77,8 +77,8 @@ What Claude loaded, all from the same IR and NAM you used today:
       that the app says the backup failed. Plug it in and load another: no
       message.
 6. **Checks: the help is clear.** Reviewed on Dec 24; the changes you asked for
-   are in. New to read: "Reporting a problem". Its button works only once the
-   repo is public.
+   are in. New to read: "Reporting a problem", and what changed on Dec 25: "Quick start",
+   "What the app keeps", "Using Valeton's software too" and "After a reset".
 
 ## Choices to confirm
 

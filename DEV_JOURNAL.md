@@ -25,16 +25,20 @@ and points there rather than copying.
   characters on the GP-50, 15 as read from the GP-200) and it would show on
   the pedal. (2026-12-21.)
 - **Q12. A new project name?** The repo is renamed
-  `GP-200-GP-50-IR-NAM-Manager` (developer, 2026-12-23). Still open: the
-  name shown in the app, and the default folder names (`Valeton Tracker`
-  is a placeholder). (2026-12-21.)
+  `GP-200-GP-50-IR-NAM-Manager` (developer, 2026-12-23). The app is
+  "IR & NAM Manager" (developer, 2026-12-25). Still open: the default folder names
+  (`Valeton Tracker` is a placeholder; "IR & NAM Manager" and "IR & NAM Manager
+  backups" proposed). (2026-12-21.)
 - **Next monthly survey, about 2027-01-09:** leads are collected in
   `SURVEY.md`, "For the next survey". Not to be raised before then.
 - **Q15. May the web app load from or send to other sites?** Hosting is
   decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
   The repo is public since 2026-12-25; until hosting, the app is run locally. All
   Pages projects under one account share one site's browser storage.
-  (2026-12-22; narrowed 2026-12-23.)
+  The user's files are never sent to one: the help says so, and it stays
+  (developer, 2026-12-25). Still open only for anything else, such as loading
+  something from another site; nothing needs it today.
+  (2026-12-22; narrowed 2026-12-23, 2026-12-25.)
 
 ## Resolved
 
@@ -1466,10 +1470,10 @@ wording.
   storage prefix, deletes only its own caches, a test for the `id`. The file list
   and version for offline use come from a tool, and a test fails when stale.
   It can be built and tried on localhost.
-- **Before publishing on GitHub Pages (needs the developer's OK):** the app's name and
-  the suggested folder name (Q12; `REVIEW.md` choice 10), because an installed app
-  shows its name; the write rules (Q2; choice 2); the sentence that files aren't
-  sent anywhere (Q15; choice 9).
+- **Before publishing on GitHub Pages (needs the developer's OK):** the
+  suggested folder names (Q12; `REVIEW.md` choice 10) and the write rules (Q2;
+  choice 2). Settled 2026-12-25: the name "IR & NAM Manager", and the sentence that
+  files aren't sent anywhere.
 - **Also with the developer:** review of the help, sound of the Edge loads, the
   other choices in `REVIEW.md`.
 - **To purge, ask first:** testing folders `2026-12-23_upload-test`,

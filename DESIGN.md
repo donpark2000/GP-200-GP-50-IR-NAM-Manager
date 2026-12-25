@@ -69,6 +69,8 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-24 | **Problems are reported as GitHub issues**, as in the Patch Manager. The saved log never holds the contents of an IR or NAM. | Developer; the log rule is Claude's |
 | 2026-12-25 | **Every file deleted, added or changed outside our app is pointed out**, whoever loaded it, each with its own choices. See "Detecting changes". | Developer |
 | 2026-12-25 | **No "Back up now" button.** "Try again" shows only after a failed backup, since every change is backed up anyway. | Developer asked what the button was for; Claude's proposal, accepted |
+| 2026-12-25 | **The app is called "IR & NAM Manager".** | Developer |
+| 2026-12-25 | **The app doesn't send the user's files anywhere** except to the pedal and the folders the user chooses, and the help says so. | Developer |
 | 2026-12-25 | **The repo is public before the first release**, to encourage other open-source editors to add this. | Developer |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
@@ -184,7 +186,8 @@ same name.
 - **A short code in uploaded names**, to make a same-name replacement
   easier to notice. Names are 10 characters on the GP-50 and 15 on
   the GP-200, and it would show on the pedal. Raised by Claude, not decided (journal Q11).
-- **The name shown in the app** (journal Q12). The repo is
+- **The default folder names** (journal Q12). The app is "IR & NAM Manager"
+  (developer, 2026-12-25). The repo is
   `GP-200-GP-50-IR-NAM-Manager` since 2026-12-23 (developer).
 
 ## Stage plan (a draft to revise, not a rule)

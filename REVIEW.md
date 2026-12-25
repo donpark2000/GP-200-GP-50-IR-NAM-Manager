@@ -118,11 +118,12 @@ What Claude loaded, all from the same IR and NAM you used today:
    "Before: …". *The choice:* none on the Backup page, because its text already
    says how backups work. *Alternative:* shorten that text and put it behind an
    "i".
-9. **Help says "Your files aren't sent anywhere except to your pedal."** True
+9. **Settled, Dec 25: it stays.** Help says "Your files aren't sent anywhere except to your pedal." True
    today. *Why it's here:* it would tie your hands on whether the app may use
    other sites (still open, Q15). *Alternative:* leave the sentence out.
-10. **Names.** The app is called "IR & NAM Manager" and suggests a folder
-   called "Valeton Tracker". Both are placeholders for you to change.
+10. **Names.** Settled, Dec 25: the app is "IR & NAM Manager". Still open: it
+   suggests a folder called "Valeton Tracker", a placeholder. *Proposed:* "IR & NAM
+   Manager", and "IR & NAM Manager backups" for the backups.
 
 ## Not done
 

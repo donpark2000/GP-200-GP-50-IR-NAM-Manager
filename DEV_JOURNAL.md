@@ -1470,27 +1470,9 @@ wording.
   above that says it's missing was wrong. How it was put back isn't known; the
   developer doesn't recall and isn't worried.
 
-## 2026-12-25: Status (start here next session)
+## 2026-12-25: Status (superseded the same day)
 
-- **Done:** tests 4 and 5 passed on the real pedals and in Edge (USB unplug step
-  skipped). Every file deleted, added or changed outside the app is pointed out.
-  "Try again" replaced "Back up now". Suite 73 pass; test version 7.
-- **Next: make the app installable (PWA)**, asked for by the developer. Look first
-  at how the Patch Manager does it (`../GP-200-GP-50-Patch-Manager/`:
-  `manifest.webmanifest`, `sw.js` and its tests; same author, same licence). The
-  shared-host rules (B8, `CLAUDE.md`) apply: no manifest `id`, own cache and
-  storage prefix, deletes only its own caches, a test for the `id`. The file list
-  and version for offline use come from a tool, and a test fails when stale.
-  It can be built and tried on localhost.
-- **Before publishing on GitHub Pages (needs the developer's OK):** nothing else is open.
-  Settled 2026-12-25: the write rules (Q2), the names of the app and the suggested
-  folders, and the sentence that files aren't sent anywhere.
-- **Also with the developer:** review of the help, sound of the Edge loads, the
-  other choices in `REVIEW.md`.
-- **To purge, ask first:** testing folders `2026-12-23_upload-test`,
-  `2026-12-24_names-and-bad-files`, `2026-12-24_backup-restore`. The developer's
-  own test folders in Documents (`NAM-IR-Test`, its `-Backup`, and
-  `Nam-IT-Test-Backup-Restore`) are theirs.
+See the last entry.
 
 ## 2026-12-25: The GP-50's factory SnapTones (1-50) can be replaced
 
@@ -1552,3 +1534,38 @@ wording.
   55, 80) are gone. It's the one with Valeton's own conversion, sent by us on Dec 23.
   Valeton Suite and the pedal itself show it as well (developer). Cause unknown (Q24).
 - The Load window now says what a reset does.
+- **After the reset (developer: "everything worked"; the saved record agrees):** "Load 2
+  files again" put `Marshall 1` and `Jcm800` back at 16:34, and six lost files known
+  only by name were removed from the record. So loading back after a reset, the
+  reason the app exists, works on the real GP-50.
+
+## 2026-12-25: Status (start here next session)
+
+- **Done:** tests 4 and 5 passed (USB unplug step skipped). Every file deleted, added or
+  changed outside the app is pointed out. The GP-50's SnapTones 1-50 can be loaded.
+  Loading back after a factory reset works on the real GP-50. Suite 75 pass; test
+  version 11.
+- **Next: make the app installable (PWA)**, asked for by the developer. Look first
+  at how the Patch Manager does it (`../GP-200-GP-50-Patch-Manager/`:
+  `manifest.webmanifest`, `sw.js` and its tests; same author, same licence). The
+  shared-host rules (B8, `CLAUDE.md`) apply: no manifest `id`, own cache and
+  storage prefix, deletes only its own caches, a test for the `id`. The file list
+  and version for offline use come from a tool, and a test fails when stale.
+  - One version's files must be handed out as a set, or the page gets stuck (entry
+    "The page stuck on Loading").
+  - The converter's files belong in that set too, so an open page never needs the
+    server (entry "The converter stopped").
+  - It can be built and tried on localhost.
+- **The server:** `npm run serve` (`serve.js`, port 8010). Started from the Claude app's
+  browser pane, it stops when the pane closes, so start it on its own.
+- **Before publishing on GitHub Pages:** only the developer's OK. Settled 2026-12-25: the
+  write rules, the names of the app and the suggested folders, and the sentence that
+  files aren't sent anywhere.
+- **Also with the developer:** review of the help, sound of the Edge loads, the
+  other choices in `REVIEW.md`.
+- **Open:** Q24, `Val Amp` survived the factory reset, cause unknown. The developer
+  doesn't want it dismissed.
+- **To purge, ask first:** testing folders `2026-12-24_names-and-bad-files` and
+  `2026-12-24_backup-restore`. Keep `2026-12-23_upload-test` while Q24 is open: its logs
+  show how `Val Amp` was sent. The developer's own test folders in Documents
+  (`NAM-IR-Test`, its `-Backup`, and `Nam-IT-Test-Backup-Restore`) are theirs.

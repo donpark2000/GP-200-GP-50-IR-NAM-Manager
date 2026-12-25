@@ -1353,7 +1353,7 @@ remarks about other projects in `SURVEY.md`, `DESIGN.md`, `REVIEW.md` and this
 journal, and removing the draft of the VLTN post. The history keeps the old
 wording.
 
-## 2026-12-24: Status (start here next session)
+## 2026-12-24: Status (superseded 2026-12-25)
 
 - **Done:** backups after every change, the help, and restore tested as far as
   Claude can (entry above). No warnings for doubtful files; a WAV over 10
@@ -1451,4 +1451,28 @@ wording.
   and stays; pressed with the folder back, one zip is made and it goes. 73 pass.
 - **GP-200 User IR 2** is on the pedal again (developer, seen on the pedal and in
   Valeton's software). Our record has no load by the app since Dec 24, so an entry
-  above that says it's missing was wrong. How it was put back isn't known yet.
+  above that says it's missing was wrong. How it was put back isn't known; the
+  developer doesn't recall and isn't worried.
+
+## 2026-12-25: Status (start here next session)
+
+- **Done:** tests 4 and 5 passed on the real pedals and in Edge (USB unplug step
+  skipped). Every file deleted, added or changed outside the app is pointed out.
+  "Try again" replaced "Back up now". Suite 73 pass; test version 7.
+- **Next: make the app installable (PWA)**, asked for by the developer. Look first
+  at how the Patch Manager does it (`../GP-200-GP-50-Patch-Manager/`:
+  `manifest.webmanifest`, `sw.js` and its tests; same author, same licence). The
+  shared-host rules (B8, `CLAUDE.md`) apply: no manifest `id`, own cache and
+  storage prefix, deletes only its own caches, a test for the `id`. The file list
+  and version for offline use come from a tool, and a test fails when stale.
+  It can be built and tried on localhost.
+- **Before publishing on GitHub Pages (needs the developer's OK):** the app's name and
+  the suggested folder name (Q12; `REVIEW.md` choice 10), because an installed app
+  shows its name; the write rules (Q2; choice 2); the sentence that files aren't
+  sent anywhere (Q15; choice 9).
+- **Also with the developer:** review of the help, sound of the Edge loads, the
+  other choices in `REVIEW.md`.
+- **To purge, ask first:** testing folders `2026-12-23_upload-test`,
+  `2026-12-24_names-and-bad-files`, `2026-12-24_backup-restore`. The developer's
+  own test folders in Documents (`NAM-IR-Test`, its `-Backup`, and
+  `Nam-IT-Test-Backup-Restore`) are theirs.

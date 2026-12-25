@@ -7,13 +7,13 @@
 // `file` is the library file's checksum, or null when the contents are unknown.
 // `isNew`: found on the pedal, and the user hasn't said yet what to do about it.
 
-import { USER_PLACES } from "./uploads.js";
+import { isFactoryPlace, LOAD_PLACES } from "./uploads.js";
 
 export const newRecord = (model, name) => ({ format: 1, model, name, places: {} });
 export const placeKey = (kind, number) => `${kind} ${number}`;
 
-export function userPlaces(model) {
-  return Object.entries(USER_PLACES[model]).flatMap(([kind, [first, last]]) =>
+export function loadPlaces(model) {
+  return Object.entries(LOAD_PLACES[model]).flatMap(([kind, [first, last]]) =>
     Array.from({ length: last - first + 1 }, (_, i) => ({ kind, number: first + i })));
 }
 
@@ -68,27 +68,27 @@ export function withIgnored(record, kind, number, { state, name }) {
 /** The statuses that need the user: the pedal and the record differ (developer, 2026-12-25). */
 export const PROBLEMS = Object.freeze(["new", "different", "missing"]);
 
-function statusOf(entry, onPedal) {
+function statusOf(entry, onPedal, factoryPlace) {
   const known = entry?.state === "loaded";
-  if (!onPedal) return known ? "recorded" : "empty";
+  if (!onPedal) return known ? "recorded" : factoryPlace ? "factory" : "empty";
   if (onPedal.state === "loaded") {
     if (!known) return "new";
     if (entry.name !== onPedal.name) return "different";
     return entry.isNew ? "new" : entry.file === null ? "other" : "match";
   }
-  if (onPedal.state === "empty") return known ? "missing" : "empty";
+  if (["empty", "factory"].includes(onPedal.state)) return known ? "missing" : onPedal.state;
   return "unexpected";
 }
 
-/** One row per user place. `read` is a full read of the pedal, or null when it isn't connected. */
+/** One row per place a file can go. `read` is a full read of the pedal, or null when it isn't connected. */
 export function compare(record, read) {
   const onPedal = new Map((read?.places ?? []).map((p) => [placeKey(p.kind, p.number), p]));
-  return userPlaces(record.model).map(({ kind, number }) => {
+  return loadPlaces(record.model).map(({ kind, number }) => {
     const key = placeKey(kind, number);
     const pedal = onPedal.get(key) ?? null;
     const saved = record.places[key];
     const entry = saved?.entries.at(-1) ?? null;
-    const status = statusOf(entry, pedal);
+    const status = statusOf(entry, pedal, isFactoryPlace(record.model, kind, number));
     const ignored = PROBLEMS.includes(status) && saved?.ignored?.state === pedal.state && saved.ignored.name === pedal.name;
     return { kind, number, pedal, entry, before: (saved?.entries ?? []).slice(0, -1).reverse(), status: ignored ? "ignored" : status };
   });

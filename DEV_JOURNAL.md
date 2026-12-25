@@ -11,16 +11,10 @@ and points there rather than copying.
 
 ## Open questions
 
-- **Q2. May the app load into the GP-50's SnapTones 1-50?** The other write rules
-  are confirmed (developer, 2026-12-25; `CLAUDE.md`, "Writing to the pedal").
-  On this one: "If Valeton allows it, we should." Our limit of 51-80 comes from
-  published code that calls 1-50 factory ones, not from a test. **Valeton's
-  software allows it:** the developer loaded a NAM into one of the factory places
-  (2026-12-25). Proposed before the factory reset that would test bringing it back:
-  read the pedal's flag for that place, and load into the same place with our app,
-  as its factory contents are gone already. Still to find out: whether a factory one
-  can be brought back other than by a factory reset, and that the same messages are
-  used, before changing `src/core/uploads.js`. (2026-12-20; narrowed 2026-12-25.)
+- **Q2. Does a factory reset bring back a replaced factory SnapTone, and does our
+  app's load into one work?** The write rules themselves are settled (developer,
+  2026-12-25; `CLAUDE.md`, "Writing to the pedal"). Test under way on the GP-50's
+  SnapTone 50: see the entry "The GP-50's factory SnapTones". (2026-12-25.)
 - **Q6. GP-50 NAM formats**: drewmerc302 says A1 only; VLTN converts A1
   and A2 to SnapTone; may agree (conversion happens before upload).
   (2026-12-20.)
@@ -1474,7 +1468,7 @@ wording.
   and version for offline use come from a tool, and a test fails when stale.
   It can be built and tried on localhost.
 - **Before publishing on GitHub Pages (needs the developer's OK):** the
-  last write rule, which places (Q2). The others are confirmed. Settled 2026-12-25: the names of the app
+  test of the GP-50's factory SnapTones (Q2). The write rules are confirmed. Settled 2026-12-25: the names of the app
   and the suggested folders, and the sentence that
   files aren't sent anywhere.
 - **Also with the developer:** review of the help, sound of the Edge loads, the
@@ -1483,3 +1477,23 @@ wording.
   `2026-12-24_names-and-bad-files`, `2026-12-24_backup-restore`. The developer's
   own test folders in Documents (`NAM-IR-Test`, its `-Backup`, and
   `Nam-IT-Test-Backup-Restore`) are theirs.
+
+## 2026-12-25: The GP-50's factory SnapTones (1-50) can be replaced
+
+- **Developer's rule:** "If Valeton allows it, we should." They replaced SnapTone 50
+  with Valeton's software (`Jcm800`).
+- **What the pedal reports** (the app's log, 15:21, firmware 1.1.0): SnapTone 50 is flag
+  0, `Jcm800`, just like a user's own; the other 49 are flag 1. On 2026-12-23 it was
+  flag 1, `Piezo SIM`. So flag 0 means "loaded by the user" in 1-50 too.
+- **Built:** places 1-50 can be loaded, are listed under "Factory SnapTones", and are
+  tracked like the others. The factory one being back counts as "Deleted".
+- **An assumption, still to be tested:** our message for place 50 is the published one
+  for 51-80 with a lower place number. The published code never uses it below 51,
+  and we have no capture of Valeton's. Hence the first try on a place whose factory
+  contents are gone already; every place is read again after a load.
+- **Tests:** 74 pass (1 new). Three deliberate breaks were caught. Page tried with
+  the fake GP-50: replaced, ignored, reset, removed, not connected.
+- **Test plan, GP-50 (developer):** 1. load a NAM into SnapTone 50 from our app, under a
+  new name. 2. Factory reset. 3. Connect: SnapTone 50 should be `Piezo SIM` again, and
+  the log's 50 factory names are compared with `tests/fixtures/real-replies.json`.
+  4. Everything on record shows as Deleted; one button loads back what the app has.

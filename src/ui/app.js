@@ -10,6 +10,7 @@ import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js
 import { readNam } from "../core/nam-read.js";
 import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
 import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withNew, withTheirs } from "../core/record.js";
+import { isFactoryPlace } from "../core/uploads.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import { isEmpty, Store } from "../core/store.js";
 import { convert } from "./convert.js";
@@ -18,7 +19,7 @@ import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 7";
+const VERSION = "test version 8";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -202,10 +203,10 @@ function placeRow(model, row) {
   if (problem || status === "ignored") action = act("Sort out…", () => sortOut(model, row), { "aria-label": `Sort out ${label}` });
   else if (connected(model) && status !== "unexpected") action = act(status === "empty" ? "Load…" : "Replace…", () => loadDialog(model, row), { "aria-label": `Load ${label}` });
   const theirs = ["new", "other"].includes(status) || (entry?.state === "loaded" && !entry.file);
-  const gone = theirs && entry && pedal && entry.name !== shown; // changed or deleted: what was there
+  const gone = theirs && entry && pedal && (status === "missing" || entry.name !== shown); // changed or deleted: what was there
   const file = gone ? [el("span", { className: "muted small", textContent: `Was “${entry.name}”, not loaded by this app` })] : theirs ? [el("span", { className: "muted small", textContent: "Not loaded by this app" }),
     status === "other" ? act("Add its file…", () => addTheirFile(model, row), { className: "quiet small", "aria-label": `Add the file for ${label}` }) : null]
-    : [entry?.state === "loaded" ? entry.fileName : ""];
+    : status === "factory" ? [el("span", { className: "muted small", textContent: "Factory" })] : [entry?.state === "loaded" ? entry.fileName : ""];
   return el("tr", { className: problem ? "attention" : "" },
     el("td", { className: "c-n", textContent: placeNumber(model, row) }),
     el("td", { className: "c-pedal name", textContent: shown || (status === "empty" ? "–" : "") }),
@@ -218,7 +219,9 @@ function placeRow(model, row) {
 function placeTable(model, title, rows) {
   const group = (text) => el("tr", { className: "group" }, el("th", { colSpan: 5, textContent: text }));
   const body = [];
-  for (const r of rows) {
+  const factory = rows.filter((r) => isFactoryPlace(model, r.kind, r.number));
+  for (const r of [...rows.filter((x) => !factory.includes(x)), ...factory]) { // the user's own places first
+    if (r === factory[0]) body.push(group("Factory SnapTones"));
     if (model === "GP-200" && r.kind === "snapTone" && r.number === 1) body.push(group("AMP"));
     if (isDst(model, r) && placeNumber(model, r) === 1) body.push(group("DST"));
     body.push(placeRow(model, r));
@@ -322,7 +325,7 @@ function loadDialog(model, row, start = {}) {
   const fill = () => select.replaceChildren(el("option", { value: "", textContent: files().length ? "Choose…" : "None yet" }),
     ...files().map((f) => el("option", { value: f.id, textContent: f.name, selected: f.id === chosen })));
   const check = () => {
-    const same = read.places.filter((p) => p.state === "loaded" && p.kind === row.kind && p.number !== row.number && p.name === name.value.trim());
+    const same = read.places.filter((p) => ["loaded", "factory"].includes(p.state) && p.kind === row.kind && p.number !== row.number && p.name === name.value.trim());
     note.textContent = chosen ? nameProblem(model, name.value.trim()) ?? (same.length ? `${same.map((p) => placeLabel(model, p)).join(", ")} already has this name, so the two will look the same.` : "") : "";
     go.disabled = !chosen || !!nameProblem(model, name.value.trim());
   };
@@ -353,7 +356,8 @@ function loadDialog(model, row, start = {}) {
     el("label", { className: "field" }, el("span", { textContent: row.kind === "ir" ? "IR file" : "NAM file" }), select),
     button("Add a file…", browse),
     el("label", { className: "field" }, el("span", { textContent: `Name on the pedal (up to ${NAME_MAX[model]} characters)` }), name),
-    note, row.kind === "snapTone" ? el("p", { className: "muted small", textContent: "Converting a NAM takes about a minute." }) : null,
+    note, row.pedal.state === "factory" ? el("p", { className: "small", textContent: "This replaces a factory SnapTone. Getting it back may take a factory reset." }) : null,
+    row.kind === "snapTone" ? el("p", { className: "muted small", textContent: "Converting a NAM takes about a minute." }) : null,
     actions(button("Cancel", close), go));
   fill();
   suggest();
@@ -364,7 +368,7 @@ function loadAgain(model, list) {
     el("p", { textContent: `Puts these back on the ${model}, replacing what's in those places now.` }),
     el("ul", { className: "plain" }, ...list.map(({ item, expected }) => el("li", {},
       `${placeLabel(model, item)}: ${state.store.fileById(item.file).name}`,
-      expected.state === "loaded" ? el("span", { className: "warn", textContent: ` replaces “${expected.name}”` }) : null))),
+      expected.state !== "empty" ? el("span", { className: "warn", textContent: ` replaces “${expected.name}”` }) : null))),
     actions(button("Cancel", close), button("Load", () => runLoads(model, list), { className: "main" })));
 }
 
@@ -454,7 +458,8 @@ const ignoreNew = (model, rows) => busy("Saving…", async () => {
 function sortOut(model, row) {
   const { kind, number, pedal, entry, status } = row;
   const file = entry?.file ? state.store.fileById(entry.file) : null;
-  const gone = pedal.state === "empty";
+  const gone = status === "missing" || (status === "ignored" && pedal.state !== "loaded");
+  const stays = pedal.state === "factory" ? `The factory SnapTone “${pedal.name}” stays.` : "The place stays empty.";
   const isNew = status === "new";
   const save = (change) => () => { close(); busy("Saving…", async () => { await changeRecord(model, change); return backUpChanges(); }); };
   const now = () => new Date().toISOString();
@@ -463,11 +468,11 @@ function sortOut(model, row) {
     : status !== "ignored" && entry.file ? ["Ignore", "It's pointed out again only if it changes again.", save((r) => withIgnored(r, kind, number, pedal))] : null;
   open(`${placeLabel(model, row)}: ${isNew ? "a new file" : gone ? "file deleted" : "file changed"}`,
     el("dl", {}, ...(isNew ? [] : [el("dt", { textContent: "On record" }), el("dd", { className: "name", textContent: `${entry.name} (${entry.fileName ?? "not loaded by this app"})` })]),
-      el("dt", { textContent: "On the pedal" }), el("dd", { className: "name", textContent: gone ? "Empty" : pedal.name })),
+      el("dt", { textContent: "On the pedal" }), el("dd", { className: "name", textContent: pedal.state === "empty" ? "Empty" : `${pedal.name}${pedal.state === "factory" ? " (factory)" : ""}` })),
     choices(
       file ? ["Load it again…", gone ? "Puts the file back on the pedal." : `Replaces “${pedal.name}” with the file on record.`, () => loadDialog(model, row, { file: file.id, name: entry.name }), { className: "main" }] : null,
       gone ? null : ["Add its file…", `${isNew ? "Adds" : "Puts"} “${pedal.name}” on record${isNew ? "" : " instead"}. You choose the file, because the pedal can't send it.`, () => addTheirFile(model, row), file ? {} : { className: "main" }],
-      gone ? ["Remove from record", file ? "The place stays empty. The file stays on the Saved files page." : "The place stays empty.", save((r) => withEntry(r, kind, number, { state: "empty", date: now() })), file ? {} : { className: "main" }] : null,
+      gone ? ["Remove from record", file ? `${stays} The file stays on the Saved files page.` : stays, save((r) => withEntry(r, kind, number, { state: "empty", date: now() })), file ? {} : { className: "main" }] : null,
       ignore,
       ["Load another file…", gone ? file ? "Choose a different file for this place." : "The app doesn't have the deleted file. If you do, choose it here." : `Replaces “${pedal.name}”.`, () => loadDialog(model, row)]),
     actions(button("Cancel", close)));

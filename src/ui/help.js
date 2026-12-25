@@ -26,7 +26,7 @@ export const HELP = [
   ["Quick start", [[
     "Choose a folder for your files when the app asks. Make a new, empty one, for example in Documents.",
     "Connect the pedal by USB, turn it on, and press **Connect GP-50** or **Connect GP-200** on the **Home** page. If the browser asks about MIDI devices, allow it.",
-    "Open the pedal's page with its button at the top. It lists every place for your own IRs and NAMs. Files already on the pedal are marked New: press the button that ignores them all, or press **Sort out…** beside one to add its file.",
+    "Open the pedal's page with its button at the top. It lists every place for your own IRs and NAMs, and on the GP-50 the factory SnapTones after them. Files already on the pedal are marked New: press the button that ignores them all, or press **Sort out…** beside one to add its file.",
     "Press **Load…** beside an empty place, or **Replace…** beside a filled one. Then press **Add a file…**, choose the file, and check the name.",
     "Press **Load onto the GP-50** (or GP-200). An IR takes seconds, a NAM about a minute.",
     "Choose a folder for backups on the **Backup** page. You do this once.",

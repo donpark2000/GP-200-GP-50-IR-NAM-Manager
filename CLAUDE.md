@@ -135,9 +135,9 @@ nothing to apply to unless the scope grows again.
   - GP-50: a piece refused or not answered is sent again, up to 3 tries in
     all. GP-200: a failed load isn't repeated automatically.
   - Anything unexpected stops the run and is reported.
-  - Which places: today User IR 1-20 on both, SnapTone 51-80 (GP-50) and 1-10
-    (GP-200). The developer wants whatever Valeton's software allows; whether
-    that includes the GP-50's SnapTones 1-50 is being checked.
+  - Which places: whatever Valeton's software allows. That is User IR 1-20 on
+    both, SnapTone 1-80 on the GP-50 (1-50 hold factory ones; the window says
+    so) and SnapTone 1-10 on the GP-200.
 - **Patch writes** follow the rules below. **Global settings and style names
   are not written until their own rules are set** with the developer (C1).
 - **No patch on either pedal is precious**, and a factory reset is

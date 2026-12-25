@@ -32,10 +32,10 @@ test("messages haven't changed since our pedals took them (2026-12-23)", () => {
   assert.equal(hash.digest("hex").slice(0, 16), "362ff0c6f43beb92");
 });
 
-test("refused before anything is built: factory and missing places, bad names, bad data", () => {
+test("refused before anything is built: missing places, bad names, bad data", () => {
   const bad = [
-    ["GP-50", { ...item("GP-50", "snapTone", 50) }, /not a user place/], ["GP-50", { ...item("GP-50", "ir", 21) }, /not a user place/],
-    ["GP-200", { ...item("GP-200", "snapTone", 11) }, /not a user place/], ["GP-200", { ...item("GP-200", "ir", 0) }, /not a user place/],
+    ["GP-50", { ...item("GP-50", "snapTone", 81) }, /not a place for files/], ["GP-50", { ...item("GP-50", "snapTone", 0) }, /not a place for files/], ["GP-50", { ...item("GP-50", "ir", 21) }, /not a place for files/],
+    ["GP-200", { ...item("GP-200", "snapTone", 11) }, /not a place for files/], ["GP-200", { ...item("GP-200", "ir", 0) }, /not a place for files/],
     ["GP-50", item("GP-50", "ir", 1, "Eleven char"), /up to 10/], ["GP-200", item("GP-200", "ir", 1, ""), /name/],
     ["GP-50", { ...item("GP-200", "ir", 1) }, /4096 bytes, expected 2048/], ["GP-50", { ...item("GP-200", "snapTone", 51) }, /expected 2696/],
   ];

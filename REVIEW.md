@@ -88,8 +88,8 @@ What Claude loaded, all from the same IR and NAM you used today:
    ruled out two converters that follow Valeton's own method; this
    one is its author's own, and is GPL-3.0 like us. *Alternative:*
    write our own (a lot of work), or leave NAMs to Valeton's software.
-2. **Write rules.** (Confirmed Dec 25, load only, except which places: SnapTones 1-50
-   on the GP-50 are being checked in Valeton's software.) *You'll see:* nothing is sent until you press Load, in a
+2. **Write rules.** (Confirmed Dec 25: load only, and into any place Valeton's
+   software allows, so the GP-50's SnapTones 1-50 too.) *You'll see:* nothing is sent until you press Load, in a
    window showing the file, the place and what it replaces. *The choice:* the
    app can only load an IR or a SnapTone into a user place; it re-reads the
    pedal just before, stops if the place has changed, and checks every place

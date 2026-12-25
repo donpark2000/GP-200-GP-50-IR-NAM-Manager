@@ -16,13 +16,15 @@ import { irProblem } from "./ir-convert.js";
 import { nameProblem } from "./pedal-names.js";
 import { snapToneProblem, SNAPTONE_SIZE } from "./snaptone-data.js";
 
-/** The user's own places on each pedal, counted from 1. The GP-50's SnapTones 1-50 are factory ones. */
-export const USER_PLACES = Object.freeze({
-  "GP-50": { ir: [1, 20], snapTone: [51, 80] },
+/** The places a file can be loaded into on each pedal, counted from 1. */
+export const LOAD_PLACES = Object.freeze({
+  "GP-50": { ir: [1, 20], snapTone: [1, 80] },
   "GP-200": { ir: [1, 20], snapTone: [1, 10] },
 });
-export const isUserPlace = (pedal, kind, number) => {
-  const range = USER_PLACES[pedal]?.[kind];
+/** The GP-50 comes with SnapTones in 1-50. Valeton's software can replace them (developer, 2026-12-25), so this app can too. */
+export const isFactoryPlace = (pedal, kind, number) => pedal === "GP-50" && kind === "snapTone" && number <= 50;
+export const isLoadPlace = (pedal, kind, number) => {
+  const range = LOAD_PLACES[pedal]?.[kind];
   return !!range && Number.isInteger(number) && number >= range[0] && number <= range[1];
 };
 
@@ -41,7 +43,7 @@ const pieces = (bytes, size) => Array.from({ length: Math.ceil(bytes.length / si
 
 /** Why this upload must not be sent, or null. */
 export function uploadProblem(pedal, { kind, number, name, data }) {
-  if (!isUserPlace(pedal, kind, number)) return `not a user place on the ${pedal}: ${kind} ${number}`;
+  if (!isLoadPlace(pedal, kind, number)) return `not a place for files on the ${pedal}: ${kind} ${number}`;
   return nameProblem(pedal, name) ?? (kind === "ir" ? irProblem : snapToneProblem)(pedal, data);
 }
 

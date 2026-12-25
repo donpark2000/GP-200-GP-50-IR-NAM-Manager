@@ -38,7 +38,7 @@ test("every way the pedal and the record can differ", async () => {
   const status = (rec, rd) => compare(rec, rd).slice(0, 7).map((x) => x.status);
   assert.deepEqual(status(r, now), ["match", "different", "missing", "new", "empty", "other", "empty"]);
   assert.deepEqual(status(r, null), ["recorded", "recorded", "recorded", "empty", "empty", "recorded", "empty"]);
-  assert.equal(compare(r, now).length, 50); // 20 IRs and 30 SnapTones, no factory ones
+  assert.equal(compare(r, now).length, 100); // 20 IRs and 80 SnapTones
 
   r = withIgnored(r, "ir", 2, { state: "loaded", name: "Theirs" });
   assert.deepEqual(status(r, now), ["match", "ignored", "missing", "new", "empty", "other", "empty"]);
@@ -73,7 +73,7 @@ test("a file other software loaded is new until its file is added or it's ignore
   const now = await read(fake);
   const row = (rec) => compare(rec, now).find((x) => x.number === 3);
   const empty = newRecord("GP-50", "Mine");
-  assert.deepEqual(compare(empty, now).filter((x) => x.status !== "empty").map((x) => x.status), ["new", "new"]);
+  assert.deepEqual(compare(empty, now).filter((x) => !["empty", "factory"].includes(x.status)).map((x) => x.status), ["new", "new"]);
 
   const file = { id: "f9", name: "Real cab.wav" };
   const add = (rec) => row(withIdentity(rec, "ir", 3, { file, name: "Cab", date: "d2" }));
@@ -130,6 +130,30 @@ test("a file only known by name can't be loaded again, and survives reopening th
   const rows = compare(record, await read(new FakeGp50()));
   assert.equal(rows.find((x) => x.number === 5).status, "missing");
   assert.deepEqual(toLoadAgain(rows, record, again), []);
+});
+
+test("a factory SnapTone can be replaced, and a reset that brings it back is noticed", async () => {
+  const s = await setUp();
+  const nam = await s.store.addFile({ name: "Amp.nam", kind: "snapTone", bytes: NAM });
+  const row = async (rec = s.slot.record) => compare(rec, await read(s.fake)).find((x) => x.kind === "snapTone" && x.number === 50);
+  assert.equal((await row()).status, "factory");
+  assert.equal(withNew(s.slot.record, await read(s.fake), "d1"), s.slot.record); // factory ones aren't new files
+  assert.equal(compare(s.slot.record, null).filter((x) => x.status === "factory").length, 50); // not connected
+
+  const r = await load(s, { item: { kind: "snapTone", number: 50, name: "Amp", file: nam.id }, expected: { state: "factory", name: "Factory 50" } });
+  assert.equal(r.problem, null);
+  assert.equal(s.fake.uploads[0].number, 50);
+  assert.equal((await row()).status, "match");
+  const theirs = withNew(newRecord("GP-50", "Other"), await read(s.fake), "d1"); // replaced by other software
+  assert.equal((await row(theirs)).status, "new");
+
+  s.fake = new FakeGp50(); // reset
+  assert.equal((await row(theirs)).status, "missing");
+  const back = await row();
+  assert.deepEqual([back.status, back.pedal.name], ["missing", "Factory 50"]);
+  const list = toLoadAgain(compare(s.slot.record, await read(s.fake)), s.slot.record, s.store);
+  assert.deepEqual(list.map((x) => x.expected), [{ state: "factory", name: "Factory 50" }]);
+  assert.equal((await row(withEntry(s.slot.record, "snapTone", 50, { state: "empty", date: "d2" }))).status, "factory");
 });
 
 test("two pedals of one model: the record that fits is picked", async () => {

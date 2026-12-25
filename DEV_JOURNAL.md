@@ -1500,13 +1500,11 @@ wording.
   contents are gone already; every place is read again after a load.
 - **Tests:** 74 pass (1 new). Three deliberate breaks were caught. Page tried with
   the fake GP-50: replaced, ignored, reset, removed, not connected.
-- **Step 1, not settled yet (2026-12-25):** the developer reports that loading `Fifty`
-  into SnapTone 50 worked. But at 15:28 `NAM-IR-Test` still had SnapTone 50 as
-  `Jcm800`, new, saved at 15:24:45 on connecting; nothing in the restored folder
-  or the fake page's storage either. The app saves a record after every load it
-  makes, so either the load wasn't made by the app or a record was lost. GP-200
-  User IR 2 earlier the same day looked alike (no load on record, yet back on the
-  pedal). Waiting for the app's log; factory reset on hold.
+- **Step 1 still to do (2026-12-25):** the developer loaded `Fifty` into SnapTone 50 with
+  Valeton's software, not with our app, which is why our record had no load. No bug.
+  GP-200 User IR 2 earlier the same day (back on the pedal, no load on record)
+  was probably the same; the developer doesn't recall. Our app's load into a
+  factory place is still untested on a real pedal.
 - **Test plan, GP-50 (developer):** 1. load a NAM into SnapTone 50 from our app, under a
   new name. 2. Factory reset. 3. Connect: SnapTone 50 should be `Piezo SIM` again, and
   the log's 50 factory names are compared with `tests/fixtures/real-replies.json`.

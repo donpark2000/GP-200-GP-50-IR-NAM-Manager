@@ -1310,18 +1310,64 @@ now, to change if Q15 is decided otherwise. Pages now open at their top.
 breaks first seemed to fail for the wrong reason (the whole test file). Repeated,
 it failed in the right test. The first failure isn't explained.
 
+## 2026-12-24: Help reviewed; Edge's extra button; getting ready to be public
+
+**Developer's review of the help**, and what changed:
+- Browsers: "any browser that supports Web MIDI (for example, Edge and Chrome)",
+  and the app should say so if it can't run. Now it does when it opens, not at
+  Connect. The help adds "and can save files in a folder you choose", because
+  Web MIDI isn't enough: Firefox has it but (from memory, not checked) no way to
+  choose a folder.
+- Reporting a problem, as in the Patch Manager: Save log, then "New issue on
+  GitHub", which opens the form with the version, browser, pedals and last error
+  filled in (`src/core/report.js`). The app sends nothing. The link works for
+  others only once the repo is public.
+- The "i" texts close on a click anywhere else, or Esc.
+
+**The log held the files themselves.** Every upload message was logged in full,
+so a log posted in an issue would have published the converted IR or NAM, often a
+bought one. Now only the start of the first message (place and name) and each
+message's length are logged; a test checks it. Logs saved before today still
+hold them.
+
+**"Upload from mobile": Edge adds it to every file window** (developer: "I have
+seen file dialogs for decades and never seen that"). Checked with a separate Edge 160
+and an empty profile, listing the buttons Windows shows in each window:
+
+| Window | "Upload from mobile" |
+|---|---|
+| Ordinary file choice: any file, `.wav`, `.nam`, and `.prst`/`.zip` as in the Patch Manager | yes, all four |
+| Ordinary folder choice | yes |
+| The newer file window, `.wav` | yes |
+| The folder window our app uses | yes |
+
+- Two more tries of the newer file window opened nothing, so they say nothing.
+- Microsoft documents it as an Edge feature ("Mobile upload"), with a policy to
+  turn it off, `UploadFromPhoneEnabled`. No page read describes a way for a
+  website to. Not tried: turning it off.
+
+**Going public** (developer: "leaning towards making it public now", not
+released, to encourage other editor projects to take this in). Claude checked all
+57 commits and every file for passwords, keys, and private files: none. Same
+name and e-mail address as the public Patch Manager. A README now says what it is, how
+to try it, and how another project can use the core; a test runs its example.
+Left for the developer: remarks about other projects in `SURVEY.md`,
+`DESIGN.md` and this journal, and the old draft post.
+
 ## 2026-12-24: Status (start here next session)
 
 - **Done:** backups after every change, the help, and restore tested as far as
   Claude can (entry above). No warnings for doubtful files; a WAV over 10
-  seconds is refused (Q23). Suite 67 pass.
+  seconds is refused (Q23). Suite 71 pass.
 - **Next, the developer** (`REVIEW.md`): listen to the loads made from Edge
   (GP-50 User IR 1 with an ordinary amp and the SnapTone off, SnapTone 51;
   GP-200 User IR 2, SnapTone 1), then tests 4 to 6. Four test files of Claude's
   will show as "Not loaded by this app": `Test only` in User IR 20 on both
   pedals, `Last Place` in SnapTone 80 (GP-50) and DST SnapTone 5 (GP-200).
 - **To decide:** the choices in `REVIEW.md`, above all the write rules (Q2).
-- **Then:** installable, GitHub Pages (needs the repo public; developer's OK).
+- **Making the repo public:** ready except for the wording about other projects
+  (entry above); waiting for the developer's OK.
+- **Then:** installable, GitHub Pages.
 - **To purge after the review, ask first:** testing folders
   `2026-12-23_upload-test`, `2026-12-24_names-and-bad-files` and
   `2026-12-24_backup-restore`.

@@ -10,6 +10,7 @@ import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js
 import { readNam } from "../core/nam-read.js";
 import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
 import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withTheirs } from "../core/record.js";
+import { browserSummary, issueUrl } from "../core/report.js";
 import { isEmpty, Store } from "../core/store.js";
 import { convert } from "./convert.js";
 import { $, button, el, plural, when } from "./dom.js";
@@ -17,7 +18,7 @@ import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 4";
+const VERSION = "test version 5";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -25,6 +26,11 @@ const fake = params.has("fake");
 const privateFolder = fake || params.has("private");
 /** What a folder is remembered as; the development modes keep theirs apart. */
 const as = (which) => (privateFolder ? `${fake ? "fake" : "private"} ${which}` : which);
+
+/** Why this browser can't run the app, or null. Said as soon as it opens, not when a pedal is connected. */
+const unsupported = fake ? null
+  : !navigator.requestMIDIAccess ? "It has no Web MIDI, so it can't reach the pedals. Use, for example, Edge or Chrome on a computer."
+  : !privateFolder && !window.showDirectoryPicker ? "It can't save files in a folder you choose. Use, for example, Edge or Chrome on a computer." : null;
 
 const log = new Logger();
 log.debugEnabled = true;
@@ -68,11 +74,19 @@ async function busy(text, job) {
 const act = (text, onclick, props = {}) => button(text, onclick, { disabled: state.busy, ...props });
 const slotOf = (model) => state.slots[model] ?? null;
 const formatted = (tag, text) => el(tag, {}, ...pieces(text).map((p) => (p.kind ? el("strong", { textContent: p.text }) : p.text)));
-/** A small round button that says what one thing on the screen is. */
+/** A small round button that says what one thing on the screen is. A click anywhere else, or Esc, closes the text (developer, 2026-12-24): the browser does that for a popover. */
 const info = (which) => {
   const [title, paragraphs] = INFO[which];
-  return el("button", { type: "button", className: "info", textContent: "i", title: `What is this? (${title})`, "aria-label": `What is this? ${title}`,
-    onclick: () => open(title, ...paragraphs.map((p) => formatted("p", p)), actions(button("Close", close, { className: "main" }))) });
+  const text = el("div", { popover: "auto", className: "info-text" }, el("h3", { textContent: title }), ...paragraphs.map((p) => formatted("p", p)));
+  const i = el("button", { type: "button", className: "info", textContent: "i", "aria-label": `What is this? ${title}`, popoverTargetElement: text });
+  text.ontoggle = ({ newState }) => { // under its button, inside the window; it scrolls with the page
+    if (newState !== "open") return;
+    const at = i.getBoundingClientRect();
+    const below = at.bottom + 6 + text.offsetHeight <= innerHeight || at.top < text.offsetHeight;
+    text.style.left = `${scrollX + Math.max(12, Math.min(at.left, document.documentElement.clientWidth - text.offsetWidth - 12))}px`;
+    text.style.top = `${scrollY + (below ? at.bottom + 6 : at.top - text.offsetHeight - 6)}px`;
+  };
+  return el("span", {}, i, text);
 };
 /** Only after its own Connect button; plugging one in does nothing (as in the Patch Manager; developer, 2026-12-24). */
 const connected = (model) => Boolean(state.reads[model]);
@@ -601,7 +615,7 @@ function homePage() {
 }
 
 function startPage() {
-  if (!privateFolder && !window.showDirectoryPicker) return [el("section", { className: "panel" }, el("p", { textContent: "This browser can't keep files in a folder. Use Edge or Chrome on a computer." }))];
+  if (unsupported) return [el("section", { className: "panel" }, el("h3", { textContent: "This browser can't run the app" }), el("p", { textContent: unsupported }))];
   const reopen = () => busy("Opening…", async () => {
     if ((await permission(state.waiting, true)) !== "granted") throw new Error("The folder wasn't opened.");
     const saved = await remembered(as("backup"));
@@ -615,9 +629,16 @@ function startPage() {
       act("Choose a folder…", chooseData, state.waiting ? {} : { className: "main" })))];
 }
 
+const HELP_BUTTONS = {
+  report: () => button("New issue on GitHub", () => window.open(issueUrl({
+    version: VERSION, browser: browserSummary(navigator.userAgentData, navigator.userAgent), lastError: log.lastError,
+    pedals: MODELS.filter(connected).map((m) => state.reads[m].device),
+  }), "_blank", "noopener"), { className: "main" }),
+};
+
 function helpPage() {
   return HELP.map(([heading, content]) => el("section", { className: "panel help" }, el("h2", { textContent: heading }),
-    ...content.map((c) => (Array.isArray(c) ? el("ol", {}, ...c.map((step) => formatted("li", step))) : formatted("p", c)))));
+    ...content.map((c) => (c.button ? el("p", {}, HELP_BUTTONS[c.button]()) : Array.isArray(c) ? el("ol", {}, ...c.map((step) => formatted("li", step))) : formatted("p", c)))));
 }
 
 // ---------------------------------------------------------------- page
@@ -648,6 +669,10 @@ $("#save-log").addEventListener("click", saveLog);
 
 async function start() {
   log.info(`IR & NAM Manager, ${VERSION}`);
+  if (unsupported) {
+    log.error(`Unsupported browser: ${unsupported}`);
+    return render();
+  }
   const saved = await remembered(as("data")).catch(() => null);
   if (saved && (await permission(saved)) === "granted" && !(await isEmpty(saved).catch(() => true))) await openData(saved);
   else if (saved && !privateFolder) state.waiting = saved;

@@ -6,7 +6,7 @@ import { HELP, INFO, pieces } from "../src/ui/help.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const app = read("../src/ui/app.js").replaceAll("${model}", "GP-50") + read("../index.html");
-const texts = [...HELP.map(([, c]) => c), ...Object.values(INFO).map(([, c]) => c)].flat(2);
+const texts = [...HELP.map(([, c]) => c), ...Object.values(INFO).map(([, c]) => c)].flat(2).filter((t) => typeof t === "string");
 const labels = [...new Set(texts.flatMap(pieces).filter((p) => p.kind === "label").map((p) => p.text.replace("GP-200", "GP-50")))];
 /** As the start of a text in quotes or a tag: a word in a comment or in the middle of a sentence doesn't count. */
 const onScreen = (label) => ['"', "`", ">"].some((q) => app.includes(q + label));

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
+import { toHex } from "../src/core/bytes.js";
 import { convertIr, readWav } from "../src/core/ir-convert.js";
 import { readNames } from "../src/core/name-check.js";
 import { nameFromFile, nameProblem } from "../src/core/pedal-names.js";
@@ -123,4 +124,22 @@ test("names from files fit the pedal", () => {
   assert.equal(nameFromFile("GP-50", "Büß  $amp.nam"), "Bu amp");
   assert.equal(nameProblem("GP-50", "a b"), null);
   assert.ok(nameProblem("GP-50", " a"));
+});
+
+test("the log has the place and name of an upload, but none of the file's contents", async () => {
+  for (const [pedal, kind, number, count] of CASES) {
+    const log = quietLog();
+    log.debugEnabled = true;
+    const it = item(pedal, kind, number);
+    const ports = { ...fakeOf(pedal), log };
+    const before = await readNames(pedal, { ...ports, timing: FAST_READ });
+    assert.ok((await upload(pedal, it, before, { ...ports, timing: FAST, readTiming: FAST_READ })).ok);
+    const text = log.text();
+    const messages = buildUpload(pedal, it).map(toHex);
+    assert.ok(text.includes(messages[0].slice(0, 100)), "the start of the first message is there");
+    assert.ok(text.includes(`message ${count} of ${count}`));
+    const last = messages.findLastIndex((m, i) => i > 6 && new Set(m.split(" ")).size > 6); // one with real contents
+    assert.ok(last > 6);
+    assert.deepEqual(messages.filter((m, i) => i > 6 && new Set(m.split(" ")).size > 6 && text.includes(m)), []);
+  }
 });

@@ -12,6 +12,8 @@ export const UPLOAD_TIMING = Object.freeze({
   settleMs: 1000, // before asking anything after an upload
 });
 const TRIES = 3; // per GP-50 frame
+/** For the log: the place and name, but never the file's contents. People post logs in public, and many IRs and NAMs are sold. */
+const shown = (msg, i, count) => `-> ${i ? "" : `${toHex(msg.slice(0, 64))}... `}message ${i + 1} of ${count}, ${msg.length} bytes`;
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : null);
 
 /**
@@ -40,7 +42,7 @@ async function sendGp50(messages, { input, output, log, timing, onProgress }) {
   for (const [i, msg] of messages.entries()) {
     for (let attempt = 1; ; attempt++) {
       const reply = listen(input, gp50Ack, log);
-      log.debug(`-> ${toHex(msg)}`);
+      log.debug(shown(msg, i, messages.length));
       output.send(msg);
       const ok = await reply.within(timing.ackMs);
       if (ok) break;
@@ -55,7 +57,7 @@ async function sendGp50(messages, { input, output, log, timing, onProgress }) {
 async function sendGp200(messages, item, { input, output, log, timing, onProgress }) {
   const reply = listen(input, (m) => gp200Result(item.kind, item.number, m), log);
   for (const [i, msg] of messages.entries()) {
-    log.debug(`-> ${toHex(msg)}`);
+    log.debug(shown(msg, i, messages.length));
     output.send(msg);
     onProgress((i + 1) / messages.length);
     await sleep(timing.gapMs);

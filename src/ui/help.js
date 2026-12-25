@@ -20,7 +20,8 @@ export const INFO = {
   ]],
 };
 
-/** The Help page: [heading, paragraphs]; a list inside is a numbered list. */
+/** The Help page: [heading, paragraphs]; a list inside is a numbered list, and
+ * { button } one of the page's own buttons (app.js). */
 export const HELP = [
   ["Quick start", [[
     "Choose a folder for your files when the app asks. Make a new, empty one, for example in Documents.",
@@ -62,12 +63,22 @@ export const HELP = [
     "__Loading stopped:__ the message says why. If the pedal was disconnected, connect it again on the **Home** page. Then load the file again.",
     "__A backup failed:__ if the folder is on a drive that's unplugged, plug it in. The app tries again after your next change, or when you press **Back up now**.",
     "__A file is refused:__ the message says why. NAMs of the kinds A1 and A2 work, and WAV files of 16, 24 or 32 bits. A WAV longer than 10 seconds isn't an IR.",
-    "__Something else:__ press **Save log**, at the bottom right. It saves a file that shows what the app did. It isn't sent to anyone.",
+    "__Something else:__ please report it, as below.",
+  ]],
+  ["Reporting a problem", [
+    "Problems and questions go to the project's GitHub page, as an “issue”. You need a free GitHub account, and issues are public: anyone can read them.",
+    [
+      "Press **Save log**, at the bottom right. Do it before you close or reload the page, because that clears the log.",
+      "Press **New issue on GitHub**, below. It opens GitHub's form in a new tab, with the app's version and your browser filled in.",
+      "Say what you were doing and what happened. Drag the log file into the text box, check what it shows, then press Create.",
+    ],
+    "The log shows what the app did, your browser, the pedal's MIDI ports, and the names of your files, folders and pedals. Your IRs and NAMs themselves aren't in it. The app never sends it anywhere.",
+    { button: "report" },
   ]],
   ["Browsers and pedals", [
-    "The app works in Edge and Chrome on a computer. It doesn't work in Firefox or Safari, or on an iPhone or iPad.",
+    "The app works in any browser that supports Web MIDI and can save files in a folder you choose, for example Edge and Chrome on a computer. If yours can't, the app says so as soon as it opens.",
     "It's for the GP-50 and GP-200, and was tested on a GP-50 with firmware 1.1.0 and a GP-200 with firmware 1.8.0.",
-    "__Upload from mobile__, in the window where you choose a file or folder, belongs to Edge, not to this app.",
+    "__Upload from mobile__, in the window where you choose a file or folder, is a button Edge adds for every website. You can ignore it.",
   ]],
   ["About", [
     "This app isn't made or supported by Valeton. It's free software under the GPL-3.0 licence. NAMs are converted with code from gp200-studio by kabir0st, also GPL-3.0.",

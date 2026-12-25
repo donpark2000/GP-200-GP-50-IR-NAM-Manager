@@ -67,8 +67,9 @@ What Claude loaded, all from the same IR and NAM you used today:
    5. If your backup folder is on a USB drive: unplug it, load a file, and see
       that the app says the backup failed. Plug it in and load another: no
       message.
-6. **Checks: the help is clear.** Read the Help page, and press the round "i"
-   buttons on a pedal's page. Is anything wrong, missing or too long?
+6. **Checks: the help is clear.** Reviewed on Dec 24; the changes you asked for
+   are in. New to read: "Reporting a problem". Its button works only once the
+   repo is public.
 
 ## Choices to confirm
 

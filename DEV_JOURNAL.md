@@ -201,6 +201,12 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   it. *Evidence:* two projects' code names a `sum` in the GP-200's name
   reply, which would have allowed checking contents; the one captured
   reply has 0 there.
+- **A web app's files must arrive as one set** (WEB-UI). With a plain local server
+  the browser keeps some files and refetches others; after an update that adds an
+  export, the modules don't fit and the page never starts, without a word. Serve
+  with "keep no copies" while developing, and show a message if the app doesn't
+  start. *Evidence:* the developer's page stuck on "Loading…", 2026-12-25; the
+  server's log showed a new `app.js` asked for and the older `uploads.js` not.
 
 ## 2026-12-20: Status (superseded 2026-12-21)
 
@@ -1497,3 +1503,16 @@ wording.
   new name. 2. Factory reset. 3. Connect: SnapTone 50 should be `Piezo SIM` again, and
   the log's 50 factory names are compared with `tests/fixtures/real-replies.json`.
   4. Everything on record shows as Deleted; one button loads back what the app has.
+
+## 2026-12-25: The page stuck on "Loading…" after an update
+
+- **Seen (developer):** F5 after test version 8, and the page stayed on "Loading…".
+- **Cause:** the server's log shows Edge asked for `/` and `app.js` only, and used its
+  own older copies of the rest. The new `app.js` needs something the older
+  `uploads.js` doesn't have. Recreated with one old file in a copy. Python's
+  server says nothing about keeping copies, so the browser decides.
+- **Fixed:** `serve.js` (`npm run serve`, `.claude/launch.json`) says "no-store"; a page
+  that can't start says so, with Ctrl+F5. 75 tests pass (1 new).
+- **For the PWA stage:** GitHub Pages lets browsers keep files for some minutes, so the
+  same mix can happen there after a release. The service worker must hand out one
+  version's files as a set.

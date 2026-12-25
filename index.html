@@ -6,6 +6,13 @@
 <title>IR &amp; NAM Manager</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="src/ui/app.css">
+<script>
+// If a file is missing, or an old copy doesn't fit the others, the app never starts: say so.
+addEventListener("error", () => {
+  const page = document.querySelector("#page");
+  if (page?.textContent === "Loading…") page.textContent = "The app couldn't start. Press Ctrl+F5 to load it again (on a Mac, Cmd+Shift+R).";
+}, true);
+</script>
 <script type="module" src="src/ui/app.js"></script>
 </head>
 <body>

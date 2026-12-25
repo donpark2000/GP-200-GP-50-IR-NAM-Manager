@@ -3,8 +3,8 @@
   "configurations": [
     {
       "name": "ir-nam-manager",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8010", "--bind", "127.0.0.1"],
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["serve.js"],
       "port": 8010,
       "autoPort": false
     }

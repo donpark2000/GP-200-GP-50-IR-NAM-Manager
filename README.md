@@ -31,10 +31,10 @@ patches, see the
 
 It needs a browser that supports Web MIDI and can save files in a folder you
 choose, for example Edge or Chrome on a computer. There's nothing to build or
-install. From this folder:
+install; the small server needs Node 20 or later. From this folder:
 
 ```
-python -m http.server 8010 --bind 127.0.0.1
+node serve.js
 ```
 
 Then open <http://localhost:8010>, or <http://localhost:8010/?fake> to try it

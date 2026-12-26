@@ -77,6 +77,10 @@ export const HELP = [
     "The log shows what the app did, your browser, the pedal's MIDI ports, and the names of your files, folders and pedals. Your IRs and NAMs themselves aren't in it. The app never sends it anywhere. **Save log only** saves the file without opening GitHub.",
     { button: "report" },
   ]],
+  ["Installing it as an app", [
+    "You don't have to: it works in a browser tab too. To install it in Edge or Chrome, press the install icon at the right end of the address bar, or choose Install in the browser's menu. It then has its own window and icon.",
+    "Once you've opened it, it also works without an internet connection. It updates itself when you open it online. If a window of the app was still open, close them all and open it again.",
+  ]],
   ["Browsers and pedals", [
     "The app works in any browser that supports Web MIDI and can save files in a folder you choose, for example Edge and Chrome on a computer. If yours can't, the app says so as soon as it opens.",
     "It's for the GP-50 and GP-200, and was tested on a GP-50 with firmware 1.1.0 and a GP-200 with firmware 1.8.0.",

@@ -11,6 +11,10 @@ and points there rather than copying.
 
 ## Open questions
 
+- **Q26. The app open in two windows at once.** Each window keeps the record in memory
+  and writes the whole pedal file, so the second to save could undo what the first
+  recorded. Seen while reading the code, not tried. Possible before too, but
+  likelier with an installed app beside a tab. (2026-12-26.)
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
   Not our way of sending: `Own Amp` was sent the same way, one place lower and
@@ -1604,7 +1608,7 @@ file were caught by a script instead of opening GitHub.
 For trying a new start: `http://127.0.0.1:8010/?fake` has its own storage, apart from
 `localhost:8010`.
 
-## 2026-12-26: Status (start here next session)
+## 2026-12-26: Status (superseded the same day)
 
 - **Done:** the help changes above; test version 12; suite 78 pass.
 - **With the developer:** a look at the new step, the warning and the help (`REVIEW.md`,
@@ -1615,4 +1619,58 @@ For trying a new start: `http://127.0.0.1:8010/?fake` has its own storage, apart
 - **Also with the developer:** sound of the Edge loads, the other choices in `REVIEW.md`.
 - **Open:** Q24 (`Val Amp` survived the factory reset). Keep the testing folder
   `2026-12-23_upload-test` meanwhile; it's the only one left.
+- **The server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-26: Installable, and works offline
+
+The developer looked at the new first steps and help ("Looks right"), so this was started.
+`DESIGN.md`, "Installed app", says how it works. Nothing is published.
+
+**Goal and pass criteria** (Claude's): Edge finds nothing against installing it; with no
+server the page opens and the converter loads; an update never mixes versions, nor
+takes files from an open window.
+
+**Different from the Patch Manager's worker**, both from what happened here on 2026-12-25:
+- *An open page never needs the server.* The first visit's page is taken over at once
+  (`clients.claim`), and a version's files are looked for in all our stored copies, so a
+  new page has its converter while the older worker is still in charge.
+- *A mixed set is never stored.* GitHub Pages can hand out the old page for some
+  minutes after a publish; the worker checks that the page names its own folder.
+
+**Tested in Edge 160** (separate, no window, empty profile, pretend pedals), all as wanted:
+
+| Step | Page's version | Converter loads | Stored |
+|---|---|---|---|
+| First visit, then no server | 1 | yes | 1 (56 files) |
+| Reloaded, no server | 1, from the copy in 5 ms | yes | 1 |
+| Server has only version 2; first window still open | 1 | yes | 1 |
+| Second window | 2 | yes | 1 and 2 |
+| No server, both windows | 1 and 2 | yes, both | 1 and 2 |
+| All closed, opened with no server | 2 | yes | 2 only |
+
+Edge's own check lists no obstacle to installing. "Converter loads" means that it started and
+answered; no NAM was converted offline.
+
+**Suite:** 89 pass (11 new). Thirteen deliberate breaks each fail a test. Two needed a second
+go: one had been a syntax error, and one made its test wait forever instead of
+failing, so that test no longer waits for the page.
+
+**Doesn't prove:** installing by hand, the installed window with real folders and pedals,
+and GitHub Pages itself. The Claude app's browser pane refuses the worker on
+localhost too ("unknown error occurred when fetching the script"); use Edge.
+
+**Not made yet:** the GitHub workflow that publishes. With one, a push could publish, so it waits
+for the developer's OK.
+
+## 2026-12-26: Status (start here next session)
+
+- **Done:** the backup folder is asked for first, Save log is in Help, and the app can be
+  installed and works offline. Test version 13; suite 89 pass.
+- **With the developer:** install it by hand and use it with a pedal (`REVIEW.md`, test 7).
+- **Next:** publish on GitHub Pages, with the developer's OK: a workflow that runs the
+  tests, then `tools/make-site.js`; a release number; README and help brought up to date.
+- **Before that, worth deciding:** Q26, two windows at once.
+- **Also with the developer:** sound of the Edge loads, the other choices in `REVIEW.md`.
+- **Open:** Q24 (`Val Amp` survived the factory reset). Keep the testing folder
+  `2026-12-23_upload-test` meanwhile. `2026-12-26_installable` can go after test 7 (ask).
 - **The server:** `npm run serve`, on its own, not from the Claude app's browser pane.

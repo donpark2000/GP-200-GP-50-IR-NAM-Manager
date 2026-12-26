@@ -40,6 +40,9 @@ node serve.js
 Then open <http://localhost:8010>, or <http://localhost:8010/?fake> to try it
 with pretend pedals. The app's Help page has the rest.
 
+To try it as it will be published, installable and working offline:
+`node tools/make-site.js <new folder>`, then `node serve.js 8011 <that folder>`.
+
 Tests: `npm test` (Node 20 or later; no packages, no pedal needed).
 
 ## Do you maintain a patch editor?

@@ -1,0 +1,14 @@
+{
+  "name": "IR & NAM Manager",
+  "short_name": "IR & NAM",
+  "description": "Loads IR and NAM files onto Valeton GP-50 and GP-200 pedals, and keeps a record of which file is where.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f4f2",
+  "theme_color": "#1f6f8b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

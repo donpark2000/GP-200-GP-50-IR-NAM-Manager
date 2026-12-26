@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const sources = readdirSync(join(root, "src"), { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => join(root, "src", f));
+const sources = readdirSync(join(root, "src"), { recursive: true }).filter((f) => f.endsWith(".js")).map((f) => join(root, "src", f))
+  .concat(["sw.js", "serve.js", "tools/make-site.js", "tools/make-icons.js"].map((f) => join(root, f)));
 
 test("every source file parses, and its imports exist", async () => {
   assert.ok(sources.length >= 8, `found ${sources.length}`);
@@ -24,9 +25,9 @@ test("every source file parses, and its imports exist", async () => {
 });
 
 test("each page's files exist, and none is on another site", () => {
-  for (const page of ["check.html", "index.html"]) {
+  for (const [page, count] of [["check.html", 2], ["index.html", 4]]) {
     const paths = [...readFileSync(join(root, page), "utf8").matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((p) => p !== "data:,");
-    assert.equal(paths.length, 2, page);
+    assert.equal(paths.length, count, page);
     for (const p of paths) assert.ok(existsSync(join(root, p)), p);
   }
 });

@@ -76,7 +76,7 @@ What Claude loaded, all from the same IR and NAM you used today:
    5. If your backup folder is on a USB drive: unplug it, load a file, and see
       that the app says the backup failed. Plug it in and load another: no
       message.
-6. **Checks: the help and the first steps are clear.** New on Dec 26:
+6. **Looked right, Dec 26.** Checks: the help and the first steps are clear.
    1. Open <http://127.0.0.1:8010/?fake> (pretend pedals, and nothing of yours is
       touched). Press "Choose a folder…" (it takes a pretend one, with no window), then
       "Start new here". It should ask for a backup
@@ -87,6 +87,25 @@ What Claude loaded, all from the same IR and NAM you used today:
       should open in a new tab. Close that tab without pressing Create.
    4. Read in Help: "Quick start", "Backups" and "Reporting a problem". From Dec 25:
       "What the app keeps", "Using Valeton's software too" and "After a reset".
+
+7. **Checks: the app installs, and works with no connection.** It's a separate copy at
+   another address, so it asks for the folders again; you can choose your own.
+   1. In a terminal, go to the session folder, then start the copy:
+
+      ```powershell
+      cd "C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\GP-200-GP-50-IR-NAM-Manager-testing\2026-12-26_installable"
+      ```
+
+      ```powershell
+      node "C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\GP-200-GP-50-IR-NAM-Manager\serve.js" 8011 site
+      ```
+   2. Open <http://localhost:8011> in Edge, and close any other window of the app. Press
+      the install icon at the right end of the address bar. The app should open in its own
+      window, with a speaker as its icon.
+   3. There, choose the folders, connect a pedal and load an IR.
+   4. Close the app. In the terminal, press Ctrl+C: now there's no server. Open the app
+      from the Start menu. It should open as before and still load a NAM.
+   5. To remove it: the "…" menu in its title bar, Uninstall.
 
 ## Choices to confirm
 
@@ -135,8 +154,7 @@ What Claude loaded, all from the same IR and NAM you used today:
 
 ## Not done
 
-- Installing as an app (PWA) and GitHub Pages: needs the repo public, and
-  your OK.
+- GitHub Pages: needs your OK.
 - A real unplugged drive: a missing backup folder was tried in the browser's
   own storage only (test 5, step 5).
 - Loading several new files at once. "Load again" does handle several.

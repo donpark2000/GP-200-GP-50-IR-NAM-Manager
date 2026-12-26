@@ -159,6 +159,22 @@ Each backup is one zip of the whole data folder.
 5. **The data folder is refused** as the backup folder, and so is any
    folder inside it.
 
+## Installed app
+
+Installing is optional; the same page works in a tab. Taken from the Patch
+Manager, which has been through real use (2026-12-26).
+
+- **Each published version's code is in its own folder**, `v/<commit>/`, so files of two
+  versions can't be mixed. `tools/make-site.js` puts the site together and gives
+  `sw.js` its list of files. In the repo there's no offline copy, so a change is seen at once.
+- **The offline copy is a whole version or nothing**, the NAM converter included. An
+  open window keeps its own version's files, with no server, until it's closed.
+- **The page comes from the network if it answers within 1.5 s**, else from the copy.
+- **A new version takes over once every window is closed**, never during a load.
+- **Shared host (B8):** no manifest `id`; caches start with `ir-nam-manager-`, and only
+  those are deleted. `tests/offline.test.js` checks both.
+- The icons are drawn by `tools/make-icons.js`.
+
 ## Detecting changes
 
 The pedals report only names and which places are filled (read from both

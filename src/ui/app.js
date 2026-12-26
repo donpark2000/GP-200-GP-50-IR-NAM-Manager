@@ -17,9 +17,10 @@ import { convert } from "./convert.js";
 import { $, button, el, plural, when } from "./dom.js";
 import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
+import { startOffline } from "./offline.js";
 import { Pedals } from "./pedals.js";
+import { BUILD, VERSION } from "../version.js";
 
-const VERSION = "test version 12";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -679,6 +680,9 @@ function welcome(dir) {
     ["Restore a backup…", "Bring back everything from a backup zip.", bring]), actions(button("Cancel", close)));
 }
 
+/** Beside this file: once published, the code is in a folder named after the version. */
+const drawing = (pedal) => new URL(`./pedal-${pedal}.svg`, import.meta.url).href;
+
 /** Where the app opens: what it's for, a Connect button for each pedal, and where the data is. */
 function homePage() {
   const { dir } = state.store;
@@ -689,7 +693,7 @@ function homePage() {
   return [
     el("p", { className: "lead", textContent: "Loads IR and NAM files onto your GP-50 and GP-200, and keeps a record of which file is where." }),
     el("p", { textContent: "Plug in one pedal or both by USB and turn them on, then press each pedal's Connect button. Don't use Valeton's software at the same time." }),
-    el("div", { className: "pedals" }, card("GP-200", "src/ui/pedal-gp200.svg", 200), card("GP-50", "src/ui/pedal-gp50.svg", 200)),
+    el("div", { className: "pedals" }, card("GP-200", drawing("gp200"), 200), card("GP-50", drawing("gp50"), 200)),
     el("p", { className: "where" }, `Your files and records are in the folder “${dir.name}”. `, act("Use another folder…", chooseData, { className: "quiet" })),
     noticeLine(),
   ];
@@ -755,7 +759,7 @@ function render() {
 /** Saves the log as a file, and gives its name. */
 function saveLog() {
   const now = new Date();
-  const text = log.text([`IR & NAM Manager log, ${VERSION}`, `Saved: ${now}`, `Browser: ${navigator.userAgent}`, `Page: ${location.href}`]);
+  const text = log.text([`IR & NAM Manager log, ${VERSION}`, `Saved: ${now}`, `Browser: ${navigator.userAgent}`, `Page: ${location.href}`, `Opened as: ${offline()}`]);
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
   const fileName = `ir-nam-manager_${now.toISOString().slice(0, 19).replace(/[T:]/g, "-")}.log`;
   el("a", { href: url, download: fileName }).click();
@@ -768,8 +772,10 @@ window.addEventListener("error", (e) => fail(e.error ?? new Error(e.message)));
 window.addEventListener("unhandledrejection", (e) => fail(e.reason instanceof Error ? e.reason : new Error(String(e.reason))));
 window.addEventListener("beforeunload", (e) => { if (locked) e.preventDefault(); });
 
+let offline = () => "not known";
 async function start() {
   log.info(`IR & NAM Manager, ${VERSION}`);
+  offline = startOffline(log, BUILD);
   if (unsupported) {
     log.error(`Unsupported browser: ${unsupported}`);
     return render();

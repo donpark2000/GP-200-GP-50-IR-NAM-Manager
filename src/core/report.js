@@ -12,14 +12,17 @@ export function browserSummary(uaData, userAgent) {
   return brand ? `${brand.brand} ${brand.version} on ${uaData.platform || "unknown system"}` : userAgent;
 }
 
-/** @param pedals what the connected pedals said they are, e.g. ["GP-50, firmware 1.1.0"] */
-export function issueUrl({ version, browser, pedals, lastError }, maxError = 1000) {
+/**
+ * @param logFile the name of the log just saved
+ * @param pedals what the connected pedals said they are, e.g. ["GP-50, firmware 1.1.0"]
+ */
+export function issueUrl({ version, browser, pedals, lastError, logFile }, maxError = 1000) {
   const error = lastError?.split("\n")[0].trim().slice(0, maxError);
   const body = [
     "### What I was doing", "", "", "### What happened", "", "", "### Pedal model and firmware", pedals.join("; ") || "(for example: GP-200, firmware 1.8.0)", "",
-    "### Log", "In the app, press Save log, then drag that file here. It shows the names of your files, and this issue is public.", "",
+    "### Log", `Drag the file the app just saved (${logFile}) here. It shows the names of your files, and this issue is public.`, "",
     "### Filled in by the app", `- Version: ${version}`, `- Browser: ${browser}`, `- Last error: ${error || "none"}`, "",
   ].join("\n");
   const url = `${NEW_ISSUE}?title=${encodeURIComponent("Problem: ")}&body=${encodeURIComponent(body)}`;
-  return url.length > MAX_URL && maxError ? issueUrl({ version, browser, pedals, lastError }, maxError >> 1) : url;
+  return url.length > MAX_URL && maxError ? issueUrl({ version, browser, pedals, lastError, logFile }, maxError >> 1) : url;
 }

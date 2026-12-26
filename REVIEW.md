@@ -20,7 +20,7 @@ Then open <http://localhost:8010> in Edge, and press the pedal's Connect button.
 
 ## Tests
 
-If anything goes wrong, press **Save log** (bottom right) and keep the file.
+If anything goes wrong, press **Save log only** (Help page, "Reporting a problem") and keep the file.
 
 **Goal:** know whether an IR and a NAM loaded by our tool sound right, stay
 on the pedal, and can be loaded from Edge. **Passes if** 1 and 2 hold on
@@ -76,9 +76,17 @@ What Claude loaded, all from the same IR and NAM you used today:
    5. If your backup folder is on a USB drive: unplug it, load a file, and see
       that the app says the backup failed. Plug it in and load another: no
       message.
-6. **Checks: the help is clear.** Reviewed on Dec 24; the changes you asked for
-   are in. New to read: "Reporting a problem", and what changed on Dec 25: "Quick start",
-   "What the app keeps", "Using Valeton's software too" and "After a reset".
+6. **Checks: the help and the first steps are clear.** New on Dec 26:
+   1. Open <http://127.0.0.1:8010/?fake> (pretend pedals, and nothing of yours is
+      touched). Press "Choose a folder…" (it takes a pretend one, with no window), then
+      "Start new here". It should ask for a backup
+      folder next.
+   2. Press "Continue without backups". Home, and the GP-50's page once it's connected,
+      should warn that no backups are being made, until you choose a folder there.
+   3. In Help, press "Report a problem". A log file should be saved, and GitHub's form
+      should open in a new tab. Close that tab without pressing Create.
+   4. Read in Help: "Quick start", "Backups" and "Reporting a problem". From Dec 25:
+      "What the app keeps", "Using Valeton's software too" and "After a reset".
 
 ## Choices to confirm
 

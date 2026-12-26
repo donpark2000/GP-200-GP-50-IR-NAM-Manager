@@ -22,8 +22,11 @@ export async function backupFolderProblem(dataDir, dir) {
   return (await dataDir.resolve(dir)) ? "Backups can't go in the data folder. Choose another one, best on another drive or in a synced folder." : null;
 }
 
+/** There's something to back up: a new data folder has nothing yet. */
+export const hasData = (store) => store.library.files.length + store.records.length > 0;
+
 export const needsBackup = async (store) =>
-  store.library.files.length + store.records.length > 0 && store.settings.lastBackup?.fingerprint !== (await store.fingerprint());
+  hasData(store) && store.settings.lastBackup?.fingerprint !== (await store.fingerprint());
 
 const fileIn = async (dir, name) => (await dir.getFileHandle(name)).getFile();
 

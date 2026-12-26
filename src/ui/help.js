@@ -24,12 +24,12 @@ export const INFO = {
  * { button } one of the page's own buttons (app.js). */
 export const HELP = [
   ["Quick start", [[
-    "Choose a folder for your files when the app asks. Make a new, empty one, for example in Documents.",
+    "When the app asks, pick an empty folder or create a new one. It will hold copies of all the IR and NAM files you load onto your pedals, and the record of which file is where.",
+    "Then choose a folder for backups. You do this once. You can continue without one, but then nothing is backed up.",
     "Connect the pedal by USB, turn it on, and press **Connect GP-50** or **Connect GP-200** on the **Home** page. If the browser asks about MIDI devices, allow it.",
     "Open the pedal's page with its button at the top. It lists every place for your own IRs and NAMs, and on the GP-50 the factory SnapTones too (1 to 50). Files already on the pedal are marked New: press the button that ignores them all, or press **Sort out…** beside one to add its file.",
     "Press **Load…** beside an empty place, or **Replace…** beside a filled one. Then press **Add a file…**, choose the file, and check the name.",
     "Press **Load onto the GP-50** (or GP-200). An IR takes seconds, a NAM about a minute.",
-    "Choose a folder for backups on the **Backup** page. You do this once.",
   ]]],
   ["What the app keeps", [
     "The pedals can't send an IR or a NAM back to the computer. So the app keeps a copy of every file you load, and a record of which file is in which place on which pedal. If a pedal is reset, or you replace it, you can load those files again. For files loaded by other software, it only has the names, unless you add the files.",
@@ -56,7 +56,8 @@ export const HELP = [
     "Only files loaded by this app, or added to it with **Add its file…**, can be loaded again.",
   ]],
   ["Backups", [
-    "Choose a folder on the **Backup** page, best on another drive or one that's copied online, such as OneDrive. After that, backups are made for you.",
+    "The app backs up your files and records after every change, but only once you've chosen a folder for the backups: when the app first asks, or later on the **Backup** page. Until then, nothing is backed up: if your data folder is lost or damaged, the app can't load your files back onto a pedal.",
+    "Another drive, or a folder that's copied online such as OneDrive, is safest.",
     "To restore one, or to move to another computer, make a new, empty folder. On the **Home** page, press **Use another folder…** and choose it. (On a new computer, press **Choose a folder…**.) Then press **Restore a backup…** and choose the newest zip file. The folder you used before isn't changed.",
   ]],
   ["When something goes wrong", [
@@ -70,11 +71,10 @@ export const HELP = [
   ["Reporting a problem", [
     "Problems and questions go to the project's GitHub page, as an “issue”. You need a free GitHub account, and issues are public: anyone can read them.",
     [
-      "Press **Save log**, at the bottom right. Do it before you close or reload the page, because that clears the log.",
-      "Press **New issue on GitHub**, below. It opens GitHub's form in a new tab, with the app's version and your browser filled in.",
+      "Press **Report a problem**, below, before you close or reload the page, because that clears the log. The app saves a log file (usually in your Downloads folder) and opens GitHub's form in a new tab, with the app's version and your browser filled in.",
       "Say what you were doing and what happened. Drag the log file into the text box, check what it shows, then press Create.",
     ],
-    "The log shows what the app did, your browser, the pedal's MIDI ports, and the names of your files, folders and pedals. Your IRs and NAMs themselves aren't in it. The app never sends it anywhere.",
+    "The log shows what the app did, your browser, the pedal's MIDI ports, and the names of your files, folders and pedals. Your IRs and NAMs themselves aren't in it. The app never sends it anywhere. **Save log only** saves the file without opening GitHub.",
     { button: "report" },
   ]],
   ["Browsers and pedals", [

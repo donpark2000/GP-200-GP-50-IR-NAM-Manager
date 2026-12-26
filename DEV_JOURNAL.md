@@ -28,11 +28,6 @@ and points there rather than copying.
   the pedal. (2026-12-21.)
 - **Next monthly survey, about 2027-01-09:** leads are collected in
   `SURVEY.md`, "For the next survey". Not to be raised before then.
-- **Q25. Must the user choose a backup folder?** Raised by the developer: backups
-  look automatic, but none is made until a folder is chosen, and only a quiet grey line
-  says so. Either it's required, or the effect of not choosing is made very clear,
-  before anything else is done. To be agreed, with the help changes, before the PWA
-  work. (2026-12-26.)
 - **Q15. May the web app load from or send to other sites?** Hosting is
   decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
   The repo is public since 2026-12-25; until hosting, the app is run locally. All
@@ -44,6 +39,9 @@ and points there rather than copying.
 
 ## Resolved
 
+- **Q25. Must the user choose a backup folder?** No, but the app asks right after the
+  data folder, says what going without means, and warns until one is chosen
+  (developer, 2026-12-26; entry "The backup folder is asked for first").
 - **Q2. Write rules for loading IRs and SnapTones.** Confirmed by the developer,
   2026-12-25 (`CLAUDE.md`, "Writing to the pedal"): load only, into any place Valeton's
   software allows. For the GP-50's factory SnapTones: our load works, and a factory
@@ -1544,7 +1542,7 @@ See the last entry.
   only by name were removed from the record. So loading back after a reset, the
   reason the app exists, works on the real GP-50.
 
-## 2026-12-25: Status (start here next session)
+## 2026-12-25: Status (superseded 2026-12-26)
 
 - **Done:** tests 4 and 5 passed (USB unplug step skipped). Every file deleted, added or
   changed outside the app is pointed out. The GP-50's SnapTones 1-50 can be loaded.
@@ -1574,3 +1572,47 @@ See the last entry.
   `2026-12-24_names-and-bad-files` and `2026-12-24_backup-restore`. Keep `2026-12-23_upload-test` while Q24 is open: its logs
   show how `Val Amp` was sent. The developer's own test folders in Documents
   (`NAM-IR-Test`, its `-Backup`, and `Nam-IT-Test-Backup-Restore`) are theirs.
+
+## 2026-12-26: The backup folder is asked for first; Save log moves to Help
+
+From the developer's review of the help. All three changes agreed before building:
+- **Quick start, first step:** the developer's wording ("Pick an empty folder or create a
+  new folder ... copies of all the IRs and NAM files"), plus the record. The app's first
+  screen says the same.
+- **Backup folder:** the developer saw that backups look automatic but none is made
+  until a folder is chosen. Before, only a grey line on Home said so, and only once a file
+  was loaded. Now a second step asks for it before anything else can be done
+  (`src/ui/backup-notice.js`). Not required, because some people have one drive, or a
+  data folder that's already in OneDrive. The answer "without" is kept as
+  `withoutBackups` in `settings.json`.
+- **Save log:** gone from the foot of every page. Help has "Report a problem" (saves the
+  log, opens GitHub's form with the log's name filled in) and "Save log only".
+
+**Claude's own choices on the way:** choosing a backup folder before there's any data
+makes no backup, since an empty one would count as one of the five days and could push out
+an older one from another data folder. The pedals' pages show the other backup warnings
+too (folder not open, last backup failed). The Backup page no longer says "The app backs
+up after every change" while no folder is chosen.
+
+**Tested:** 78 pass (3 new); five deliberate breaks were each caught. In the page with
+the fake pedals: a new start without backups, a reload (not asked again, still warned),
+choosing a folder from the GP-50's page (backed up at once), choosing it at the step (first
+backup on connecting), the data folder chosen by mistake (refused, asked again), and a
+restore (not asked). **Doesn't prove:** the report button in Edge. The link and the
+file were caught by a script instead of opening GitHub.
+
+For trying a new start: `http://127.0.0.1:8010/?fake` has its own storage, apart from
+`localhost:8010`.
+
+## 2026-12-26: Status (start here next session)
+
+- **Done:** the help changes above; test version 12; suite 78 pass.
+- **With the developer:** a look at the new step, the warning and the help (`REVIEW.md`,
+  test 6), before the installable version is started (developer, 2026-12-26).
+- **Next: make the app installable (PWA).** What it has to do is in the status of
+  2026-12-25, "Next".
+- **Before publishing on GitHub Pages:** only the developer's OK.
+- **Also with the developer:** sound of the Edge loads, the other choices in `REVIEW.md`.
+- **Open:** Q24 (`Val Amp` survived the factory reset). Keep the testing folder
+  `2026-12-23_upload-test` meanwhile; it's the only one left.
+- **The server:** `npm run serve`, on its own, not from the Claude app's browser pane.

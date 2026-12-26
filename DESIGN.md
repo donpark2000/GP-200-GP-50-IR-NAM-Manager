@@ -73,6 +73,8 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-25 | **The app doesn't send the user's files anywhere** except to the pedal and the folders the user chooses, and the help says so. | Developer |
 | 2026-12-25 | **The app can load wherever Valeton's software can**, so also over the GP-50's factory SnapTones 1-50. All 80 are listed in number order, as in Valeton's software, and the Load window says a factory one is replaced. | Developer |
 | 2026-12-25 | **The repo is public before the first release**, to encourage other open-source editors to add this. | Developer |
+| 2026-12-26 | **The backup folder is asked for right after the data folder, but not required.** "Continue without backups" leaves a warning on Home and the pedals' pages until a folder is chosen. See "Backups". | Developer raised it (required, or very clear); Claude's proposal, accepted |
+| 2026-12-26 | **Save log is in Help only**, as in the Patch Manager: "Report a problem" saves the log and opens GitHub's form; "Save log only" just saves it. | Developer |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
 ## What is recorded
@@ -138,10 +140,12 @@ first time, and after a clear:
 
 Each backup is one zip of the whole data folder.
 
-1. **The backup folder is chosen once**, after the first files are
-   recorded. The app suggests another drive or a synced folder. The user
-   can skip it; the app then shows "No backup folder chosen", visible but
-   quiet.
+1. **The backup folder is chosen once**, right after the data folder and before
+   anything else can be done (since 2026-12-26; before, after the first files
+   were recorded). The app suggests another drive or a synced folder. The user
+   can continue without one, and isn't asked again; Home and each pedal's page
+   then warn "No backups are being made." with a button to choose a folder.
+   An empty data folder isn't backed up: the first change makes the first backup.
 2. **Automatic from then on, after every change**: a file loaded, a record
    changed, a saved file deleted. Also when the app opens, if one is still
    due. (Since 2026-12-24; before, only when the app opened.) "Try again" on

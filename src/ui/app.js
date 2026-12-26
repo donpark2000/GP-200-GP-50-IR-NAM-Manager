@@ -3,7 +3,7 @@
 // ?fake     fake pedals, and a folder in the browser's own storage
 // ?private  real pedals, with that same private folder (for development)
 
-import { backUp, backupFolderProblem, KEEP_DAYS, needsBackup, restore } from "../core/backup.js";
+import { backUp, backupFolderProblem, hasData, KEEP_DAYS, needsBackup, restore } from "../core/backup.js";
 import { kindOfFile, loadFile, toLoadAgain } from "../core/loader.js";
 import { Logger } from "../core/log.js";
 import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js";
@@ -12,13 +12,14 @@ import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
 import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withNew, withTheirs } from "../core/record.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import { isEmpty, Store } from "../core/store.js";
+import { asksForBackupFolder, backupNotice } from "./backup-notice.js";
 import { convert } from "./convert.js";
 import { $, button, el, plural, when } from "./dom.js";
 import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
 import { Pedals } from "./pedals.js";
 
-const VERSION = "test version 11";
+const VERSION = "test version 12";
 const MODELS = ["GP-50", "GP-200"];
 const KIND_NAME = { ir: "IR", snapTone: "NAM" };
 const params = new URLSearchParams(location.search);
@@ -255,6 +256,7 @@ function pedalPage(model) {
       added.length > 1 ? act(`Ignore ${added.length} new files`, () => ignoreNew(model, added)) : null,
       on ? act("Check for changes", () => checkAgain(model)) : null,
       on ? info("check") : null),
+    noticeLine(),
     el("div", { className: "columns" },
       placeTable(model, "User IRs", rows.filter((r) => r.kind === "ir")),
       placeTable(model, "SnapTones (NAM)", rows.filter((r) => r.kind === "snapTone"))),
@@ -534,10 +536,33 @@ const chooseBackupDir = async () => {
   await busy("Backing up…", async () => {
     await useBackupDir(dir);
     await remember(as("backup"), dir);
-    await state.store.saveSettings({ backupFolder: { ...state.store.settings.backupFolder, name: dir.name } });
-    return backUpNow();
+    await state.store.saveSettings({ backupFolder: { ...state.store.settings.backupFolder, name: dir.name }, withoutBackups: undefined });
+    log.info(`Backup folder chosen: "${dir.name}"`);
+    // With nothing to keep yet, an empty backup would only push out an older one from another data folder.
+    return hasData(state.store) ? backUpNow() : `Backups will be made in “${dir.name}”.`;
   });
 };
+
+/** The second step of a new start, before anything else can be done (developer, 2026-12-26). */
+function backupStep() {
+  const without = () => busy("Saving…", async () => {
+    await state.store.saveSettings({ withoutBackups: true });
+    log.info("Continuing without a backup folder");
+  });
+  return [el("section", { className: "panel" },
+    el("h3", { textContent: "Next, a folder for backups" }),
+    el("p", { textContent: `The app backs up your files and records after every change, but only if you choose a folder for the backups. Without one, if “${state.store.dir.name}” is lost or damaged, the app can't load your files back onto a pedal.` }),
+    el("p", { textContent: WHERE_BACKUPS_GO }),
+    el("div", { className: "bar" }, act("Choose a backup folder…", chooseBackupDir, { className: "main" }), act("Continue without backups", without)))];
+}
+const WHERE_BACKUPS_GO = "Make a new folder, for example “IR & NAM Manager backups”, anywhere except inside your data folder. Another drive, or a folder that's copied online such as OneDrive, is safest: a failed drive then can't take both.";
+
+/** Said on Home and on each pedal's page while no backups are being made. */
+function noticeLine() {
+  const notice = backupNotice(state.store.settings, Boolean(state.backupDir), state.backupProblem);
+  return notice && el("p", { className: "where" }, el("span", { className: notice.kind, textContent: notice.text }),
+    notice.choose ? act("Choose a backup folder…", chooseBackupDir) : null);
+}
 
 /** After the data folder is open: the backup folder, if it can be used without asking, and a backup if one is due. */
 async function startBackups() {
@@ -571,10 +596,11 @@ function backupPage() {
       el("dl", {}, el("dt", { textContent: "Folder" }), el("dd", { textContent: folder ? folder.name + (state.backupDir ? "" : " (not open)") : "No backup folder chosen" }),
         el("dt", { textContent: "Last backup" }), el("dd", { textContent: last ? when(last.date) : "None" })),
       state.backupProblem ? el("p", { className: "problem", textContent: state.backupProblem }) : null,
+      folder ? null : el("p", { className: "warn", textContent: "No backups are being made." }),
       el("p", { textContent: "Each backup is one zip file with everything in your data folder: your saved files, and the record of what's on each pedal." }),
-      el("p", { textContent: "The app backs up after every change: a file loaded, a record changed, a saved file deleted. There's one backup for each day, brought up to date as you go." }),
+      el("p", { textContent: `${folder ? "The app" : "Once you've chosen a folder, the app"} backs up after every change: a file loaded, a record changed, a saved file deleted. There's one backup for each day, brought up to date as you go.` }),
       el("p", { textContent: `Backups are kept for the last ${KEEP_DAYS} days you made changes. Older ones are deleted.` }),
-      folder ? null : el("p", { textContent: "Make a new folder, for example “IR & NAM Manager backups”, anywhere except inside your data folder. A different drive, or a folder that's copied online such as OneDrive, is safest: a failed drive then can't take both." }),
+      folder ? null : el("p", { textContent: WHERE_BACKUPS_GO }),
       folder ? el("label", { className: "field" }, el("span", { textContent: "Where the folder is, as a reminder" }), where) : null,
       el("div", { className: "bar" },
         state.backupDir ? (state.backupProblem ? act("Try again", () => busy("Backing up…", backUpNow), { className: "main" }) : null) : folder ? act(`Open “${folder.name}”`, reopen, { className: "main" }) : null,
@@ -655,19 +681,17 @@ function welcome(dir) {
 
 /** Where the app opens: what it's for, a Connect button for each pedal, and where the data is. */
 function homePage() {
-  const { dir, library, settings } = state.store;
+  const { dir } = state.store;
   const card = (model, src, height) => el("div", { className: `pedal-card ${connected(model) ? "" : "absent"}` },
     el("img", { src, height, alt: "" }),
     el("p", { textContent: connected(model) ? `${model}: connected` : model }),
     connectButton(model));
-  const backups = state.backupProblem ? ["problem", state.backupProblem] : settings.backupFolder
-    ? (state.backupDir ? null : ["warn", `The backup folder “${settings.backupFolder.name}” isn't open, so no backups are being made. Open it on the Backup page.`]) : library.files.length ? ["muted", "No backups are being made yet: choose a folder for them on the Backup page."] : null;
   return [
     el("p", { className: "lead", textContent: "Loads IR and NAM files onto your GP-50 and GP-200, and keeps a record of which file is where." }),
     el("p", { textContent: "Plug in one pedal or both by USB and turn them on, then press each pedal's Connect button. Don't use Valeton's software at the same time." }),
     el("div", { className: "pedals" }, card("GP-200", "src/ui/pedal-gp200.svg", 200), card("GP-50", "src/ui/pedal-gp50.svg", 200)),
     el("p", { className: "where" }, `Your files and records are in the folder “${dir.name}”. `, act("Use another folder…", chooseData, { className: "quiet" })),
-    backups ? el("p", { className: "where" }, el("span", { className: backups[0], textContent: backups[1] })) : null,
+    noticeLine(),
   ];
 }
 
@@ -681,21 +705,37 @@ function startPage() {
   });
   return [el("section", { className: "panel" },
     el("h3", { textContent: "First, a folder for your files" }),
-    el("p", { textContent: state.waiting ? `Your files and records are in “${state.waiting.name}”.` : "Your IR and NAM files, and what's on each pedal, are kept in a folder you choose. Make a new one, for example “IR & NAM Manager” in Documents, or choose the one you used before." }),
+    el("p", { textContent: state.waiting ? `Your files and records are in “${state.waiting.name}”.` : "Pick an empty folder or create a new one, for example “IR & NAM Manager” in Documents. It will hold copies of all the IR and NAM files you load onto your pedals, and the record of which file is where. If you've used the app before, choose the folder you used then." }),
     el("div", { className: "bar" }, state.waiting ? act(`Open “${state.waiting.name}”`, reopen, { className: "main" }) : null,
       act("Choose a folder…", chooseData, state.waiting ? {} : { className: "main" })))];
 }
 
 const HELP_BUTTONS = {
-  report: () => button("New issue on GitHub", () => window.open(issueUrl({
-    version: VERSION, browser: browserSummary(navigator.userAgentData, navigator.userAgent), lastError: log.lastError,
-    pedals: MODELS.filter(connected).map((m) => state.reads[m].device),
-  }), "_blank", "noopener"), { className: "main" }),
+  report: () => {
+    const said = el("p", { role: "status" });
+    return el("div", {}, el("div", { className: "bar" }, button("Report a problem", () => said.replaceChildren(...reportProblem()), { className: "main" }),
+      button("Save log only", () => { said.textContent = `Saved ${saveLog()}.`; })), said);
+  },
 };
+
+/** Saves the log and opens GitHub's form in a new tab. The app sends nothing. Gives what to say, with the same link in case the browser blocked the tab. */
+function reportProblem() {
+  log.info("Report a problem: saving the log and opening GitHub's form");
+  const logFile = saveLog();
+  const link = (text) => el("a", { target: "_blank", rel: "noopener", textContent: text, href: issueUrl({
+    version: VERSION, browser: browserSummary(navigator.userAgentData, navigator.userAgent), lastError: log.lastError, logFile,
+    pedals: MODELS.filter(connected).map((m) => state.reads[m].device),
+  }) });
+  const opener = link("");
+  document.body.append(opener);
+  opener.click();
+  opener.remove();
+  return [`Saved ${logFile}. In the GitHub tab, say what happened and drag that file into the text box. No GitHub tab? `, link("Open GitHub's form"), "."];
+}
 
 function helpPage() {
   return HELP.map(([heading, content]) => el("section", { className: "panel help" }, el("h2", { textContent: heading }),
-    ...content.map((c) => (c.button ? el("p", {}, HELP_BUTTONS[c.button]()) : Array.isArray(c) ? el("ol", {}, ...c.map((step) => formatted("li", step))) : formatted("p", c)))));
+    ...content.map((c) => (c.button ? HELP_BUTTONS[c.button]() : Array.isArray(c) ? el("ol", {}, ...c.map((step) => formatted("li", step))) : formatted("p", c)))));
 }
 
 // ---------------------------------------------------------------- page
@@ -704,25 +744,29 @@ const go = (tab) => { state.tab = tab; say(""); render(); window.scrollTo(0, 0);
 
 function render() {
   // A pedal has a page once it's connected, or if something is on record for it.
-  const tabs = state.store ? ["Home", ...MODELS.filter((m) => connected(m) || slotOf(m)), "Saved files", "Backup", "Help"] : ["Home", "Help"];
+  const asking = state.store && asksForBackupFolder(state.store.settings);
+  const tabs = state.store && !asking ? ["Home", ...MODELS.filter((m) => connected(m) || slotOf(m)), "Saved files", "Backup", "Help"] : ["Home", "Help"];
   if (!tabs.includes(state.tab)) state.tab = "Home";
   $("#tabs").replaceChildren(...tabs.map((t) => el("button", { type: "button", "aria-current": t === state.tab ? "page" : "false", textContent: t, onclick: () => go(t) })));
-  const page = { Home: state.store ? homePage : startPage, "Saved files": filesPage, Backup: backupPage, Help: helpPage }[state.tab]?.() ?? pedalPage(state.tab);
+  const page = { Home: asking ? backupStep : state.store ? homePage : startPage, "Saved files": filesPage, Backup: backupPage, Help: helpPage }[state.tab]?.() ?? pedalPage(state.tab);
   $("#page").replaceChildren(...page.filter(Boolean));
 }
 
+/** Saves the log as a file, and gives its name. */
 function saveLog() {
   const now = new Date();
   const text = log.text([`IR & NAM Manager log, ${VERSION}`, `Saved: ${now}`, `Browser: ${navigator.userAgent}`, `Page: ${location.href}`]);
   const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-  el("a", { href: url, download: `ir-nam-manager_${now.toISOString().slice(0, 19).replace(/[T:]/g, "-")}.log` }).click();
+  const fileName = `ir-nam-manager_${now.toISOString().slice(0, 19).replace(/[T:]/g, "-")}.log`;
+  el("a", { href: url, download: fileName }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
+  log.info(`Log saved: ${fileName}`);
+  return fileName;
 }
 
 window.addEventListener("error", (e) => fail(e.error ?? new Error(e.message)));
 window.addEventListener("unhandledrejection", (e) => fail(e.reason instanceof Error ? e.reason : new Error(String(e.reason))));
 window.addEventListener("beforeunload", (e) => { if (locked) e.preventDefault(); });
-$("#save-log").addEventListener("click", saveLog);
 
 async function start() {
   log.info(`IR & NAM Manager, ${VERSION}`);

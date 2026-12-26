@@ -28,6 +28,11 @@ and points there rather than copying.
   the pedal. (2026-12-21.)
 - **Next monthly survey, about 2027-01-09:** leads are collected in
   `SURVEY.md`, "For the next survey". Not to be raised before then.
+- **Q25. Must the user choose a backup folder?** Raised by the developer: backups
+  look automatic, but none is made until a folder is chosen, and only a quiet grey line
+  says so. Either it's required, or the effect of not choosing is made very clear,
+  before anything else is done. To be agreed, with the help changes, before the PWA
+  work. (2026-12-26.)
 - **Q15. May the web app load from or send to other sites?** Hosting is
   decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
   The repo is public since 2026-12-25; until hosting, the app is run locally. All
@@ -1565,7 +1570,7 @@ See the last entry.
   other choices in `REVIEW.md`.
 - **Open:** Q24, `Val Amp` survived the factory reset, cause unknown. The developer
   doesn't want it dismissed.
-- **To purge, ask first:** testing folders `2026-12-24_names-and-bad-files` and
-  `2026-12-24_backup-restore`. Keep `2026-12-23_upload-test` while Q24 is open: its logs
+- **Purged 2026-12-26** (developer's OK, to the Recycle Bin): testing folders
+  `2026-12-24_names-and-bad-files` and `2026-12-24_backup-restore`. Keep `2026-12-23_upload-test` while Q24 is open: its logs
   show how `Val Amp` was sent. The developer's own test folders in Documents
   (`NAM-IR-Test`, its `-Backup`, and `Nam-IT-Test-Backup-Restore`) are theirs.

@@ -80,6 +80,7 @@ export const HELP = [
   ["Installing it as an app", [
     "You don't have to: it works in a browser tab too. To install it in Edge or Chrome, press the install icon at the right end of the address bar, or choose Install in the browser's menu. It then has its own window and icon.",
     "Once you've opened it, it also works without an internet connection. It updates itself when you open it online. If a window of the app was still open, close them all and open it again.",
+    "Use one window or tab at a time. A second one waits until you close the first.",
   ]],
   ["Browsers and pedals", [
     "The app works in any browser that supports Web MIDI and can save files in a folder you choose, for example Edge and Chrome on a computer. If yours can't, the app says so as soon as it opens.",

@@ -75,6 +75,9 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-25 | **The repo is public before the first release**, to encourage other open-source editors to add this. | Developer |
 | 2026-12-26 | **The backup folder is asked for right after the data folder, but not required.** "Continue without backups" leaves a warning on Home and the pedals' pages until a folder is chosen. See "Backups". | Developer raised it (required, or very clear); Claude's proposal, accepted |
 | 2026-12-26 | **Save log is in Help only**, as in the Patch Manager: "Report a problem" saves the log and opens GitHub's form; "Save log only" just saves it. | Developer |
+| 2026-12-26 | **Published on GitHub Pages as a test version**, before the release, so installing is tried from the real address. | Developer |
+| 2026-12-26 | **Only one window or tab works at a time**; another says so, and carries on when the first is closed. | Claude's proposal, accepted |
+| 2026-12-26 | **Publishing is started by hand**, never by a push (`.github/workflows/site.yml`). | Claude's, from the rule that nothing is published without the developer's OK |
 | 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
 
 ## What is recorded
@@ -173,6 +176,10 @@ Manager, which has been through real use (2026-12-26).
 - **A new version takes over once every window is closed**, never during a load.
 - **Shared host (B8):** no manifest `id`; caches start with `ir-nam-manager-`, and only
   those are deleted. `tests/offline.test.js` checks both.
+- **One window at a time**, by a lock the browser holds (`src/ui/one-window.js`): two
+  would overwrite each other's records. Edge and Chrome don't know of each other's.
+- **To publish**, with the developer's OK: raise `src/version.js`, push, then
+  `gh workflow run Site`. It runs the tests first.
 - The icons are drawn by `tools/make-icons.js`.
 
 ## Detecting changes

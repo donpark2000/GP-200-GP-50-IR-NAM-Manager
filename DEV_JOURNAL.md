@@ -11,10 +11,9 @@ and points there rather than copying.
 
 ## Open questions
 
-- **Q26. The app open in two windows at once.** Each window keeps the record in memory
-  and writes the whole pedal file, so the second to save could undo what the first
-  recorded. Seen while reading the code, not tried. Possible before too, but
-  likelier with an installed app beside a tab. (2026-12-26.)
+- **Q27. Does it work on the developer's Android tablet, over Bluetooth?** The developer will
+  try the published app there, in Chrome. What's known beforehand is in the entry
+  "One window at a time; published". (2026-12-26.)
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
   Not our way of sending: `Own Amp` was sent the same way, one place lower and
@@ -43,6 +42,9 @@ and points there rather than copying.
 
 ## Resolved
 
+- **Q26. The app open in two windows at once** could undo records. Now only one window or
+  tab works at a time (developer's yes, 2026-12-26; `src/ui/one-window.js`). Not covered:
+  Edge and Chrome open on the same data folder.
 - **Q25. Must the user choose a backup folder?** No, but the app asks right after the
   data folder, says what going without means, and warns until one is chosen
   (developer, 2026-12-26; entry "The backup folder is asked for first").
@@ -1662,7 +1664,7 @@ localhost too ("unknown error occurred when fetching the script"); use Edge.
 **Not made yet:** the GitHub workflow that publishes. With one, a push could publish, so it waits
 for the developer's OK.
 
-## 2026-12-26: Status (start here next session)
+## 2026-12-26: Status (superseded by the next)
 
 - **Done:** the backup folder is asked for first, Save log is in Help, and the app can be
   installed and works offline. Test version 13; suite 89 pass.
@@ -1674,3 +1676,41 @@ for the developer's OK.
 - **Open:** Q24 (`Val Amp` survived the factory reset). Keep the testing folder
   `2026-12-23_upload-test` meanwhile. `2026-12-26_installable` can go after test 7 (ask).
 - **The server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-26: One window at a time; published
+
+**One window (Q26).** The browser's own lock (Web Locks), held until the window closes, however
+it closes. Tried in the separate Edge with pretend pedals: the second window says the app is open
+elsewhere; when the first closes it carries on by itself and has the pedal the first had
+connected; a reload shows no such message; the real mode and `?fake` don't hold each other up.
+Suite 91 pass (2 new); three deliberate breaks each caught.
+
+**Published** at the developer's request, to try installing from the real address instead of a copy
+on localhost: <https://donpark2000.github.io/GP-200-GP-50-IR-NAM-Manager/>, "test version 14". Not
+announced.
+
+**Bluetooth works on the PC** (developer, 2026-12-26): the GP-50 connected to our app over
+Bluetooth on this computer, with nothing changed. Whether a file was also loaded that way
+isn't recorded yet. The app's texts still say USB.
+
+**What's known for the tablet** (Q27; from searches and the Patch Manager's journal, nothing tried):
+- Folders: caniuse lists `showDirectoryPicker` for Chrome on Android at version 155. Older
+  versions: conflicting. Without it our app says so as soon as it opens.
+- Bluetooth MIDI: Android's ordinary Bluetooth screen is said not to connect BLE MIDI devices; an
+  app such as MIDI BLE Connect does. Whether Chrome then lists it: no source found.
+- The Patch Manager on the developer's Galaxy Tab A (Android 11): MIDI permission had been
+  refused earlier and had to be reset in Chrome's site settings. All apps on
+  `donpark2000.github.io` share that permission.
+
+## 2026-12-26: Status (start here next session)
+
+- **Done:** backup folder asked for first; Save log in Help; installable and offline; one window at
+  a time; published as test version 14. Suite 91 pass.
+- **With the developer:** install from the published address and use it with a pedal (`REVIEW.md`,
+  test 7), then the tablet with Bluetooth (Q27, test 8).
+- **Next:** what those tests show; the texts that say USB, once Bluetooth's reach is known; then the
+  release: its number, and README and help without "test version".
+- **Also with the developer:** sound of the Edge loads, the other choices in `REVIEW.md`.
+- **Open:** Q24 (`Val Amp` survived the factory reset). Keep the testing folder
+  `2026-12-23_upload-test` meanwhile. `2026-12-26_installable` isn't needed any more (ask to purge).
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.

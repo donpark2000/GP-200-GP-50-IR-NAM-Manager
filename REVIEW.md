@@ -88,24 +88,24 @@ What Claude loaded, all from the same IR and NAM you used today:
    4. Read in Help: "Quick start", "Backups" and "Reporting a problem". From Dec 25:
       "What the app keeps", "Using Valeton's software too" and "After a reset".
 
-7. **Checks: the app installs, and works with no connection.** It's a separate copy at
-   another address, so it asks for the folders again; you can choose your own.
-   1. In a terminal, go to the session folder, then start the copy:
-
-      ```powershell
-      cd "C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\GP-200-GP-50-IR-NAM-Manager-testing\2026-12-26_installable"
-      ```
-
-      ```powershell
-      node "C:\Users\dpark\Documents\SW-Projects\Valeton-Pedal-Support\GP-200-GP-50-IR-NAM-Manager\serve.js" 8011 site
-      ```
-   2. Open <http://localhost:8011> in Edge, and close any other window of the app. Press
-      the install icon at the right end of the address bar. The app should open in its own
-      window, with a speaker as its icon.
-   3. There, choose the folders, connect a pedal and load an IR.
-   4. Close the app. In the terminal, press Ctrl+C: now there's no server. Open the app
-      from the Start menu. It should open as before and still load a NAM.
-   5. To remove it: the "…" menu in its title bar, Uninstall.
+7. **Checks: the published app installs, and works with no connection.** It's at a new
+   address, so it asks for the folders again; you can choose your usual ones.
+   1. Close the app's other windows. In Edge, open
+      <https://donpark2000.github.io/GP-200-GP-50-IR-NAM-Manager/> and press the install icon at the
+      right end of the address bar. It should open in its own window, with a speaker as
+      its icon.
+   2. There, choose the folders, connect a pedal and load an IR.
+   3. Open the same address in an Edge tab too. The tab should say that the app is
+      already open. Close the installed app: the tab should carry on by itself.
+   4. Close everything, turn Wi-Fi off, and open the app from the Start menu. It should open
+      and still load a NAM.
+8. **Checks: the app on your tablet, in Chrome, over Bluetooth.** Open the same address there.
+   1. It should offer "Choose a folder…". If it says the browser can't run the app, stop:
+      note what it says and Chrome's version.
+   2. Connect the pedal to the tablet by Bluetooth, with no other app using it.
+      Then press "Connect GP-50" and allow MIDI.
+   3. If it's found, load an IR first, then a NAM. The NAM will take longer than on the PC.
+   4. Whatever happens, press "Save log only" in Help and keep the file.
 
 ## Choices to confirm
 
@@ -154,7 +154,6 @@ What Claude loaded, all from the same IR and NAM you used today:
 
 ## Not done
 
-- GitHub Pages: needs your OK.
 - A real unplugged drive: a missing backup folder was tried in the browser's
   own storage only (test 5, step 5).
 - Loading several new files at once. "Load again" does handle several.

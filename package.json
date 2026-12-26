@@ -4,7 +4,7 @@
   "description": "Loads IR and NAM files onto Valeton GP-50 and GP-200 pedals, and keeps track of them",
   "license": "GPL-3.0-only",
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=20.12" },
   "scripts": {
     "test": "node --test",
     "serve": "node serve.js"

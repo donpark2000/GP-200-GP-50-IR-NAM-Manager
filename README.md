@@ -8,7 +8,9 @@ After a reset, or with a replacement pedal, they're gone unless you kept every
 file and remember where each one was. This app keeps the files and the record,
 so everything can be loaded again.
 
-**Not released yet.** It works on the developer's own two pedals (a GP-50 on
+**The app:** <https://donpark2000.github.io/GP-200-GP-50-IR-NAM-Manager/>
+
+**A test version, not released yet.** It works on the developer's own two pedals (a GP-50 on
 firmware 1.1.0 and a GP-200 on firmware 1.8.0) and is being reviewed. Nothing
 has been tested on other models or firmware. Try it at your own risk.
 
@@ -30,8 +32,11 @@ patches, see the
 ## Try it
 
 It needs a browser that supports Web MIDI and can save files in a folder you
-choose, for example Edge or Chrome on a computer. There's nothing to build or
-install; the small server needs Node 20 or later. From this folder:
+choose, for example Edge or Chrome on a computer. Open the address above;
+installing it as an app is optional.
+
+To run it from this folder instead (nothing to build; the small server needs Node
+20.12 or later):
 
 ```
 node serve.js
@@ -43,7 +48,7 @@ with pretend pedals. The app's Help page has the rest.
 To try it as it will be published, installable and working offline:
 `node tools/make-site.js <new folder>`, then `node serve.js 8011 <that folder>`.
 
-Tests: `npm test` (Node 20 or later; no packages, no pedal needed).
+Tests: `npm test` (Node 20.12 or later; no packages, no pedal needed).
 
 ## Do you maintain a patch editor?
 

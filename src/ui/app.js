@@ -18,6 +18,7 @@ import { $, button, el, plural, when } from "./dom.js";
 import { chooseFolder, permission, remember, remembered } from "./folders.js";
 import { HELP, INFO, pieces } from "./help.js";
 import { startOffline } from "./offline.js";
+import { onlyWindow } from "./one-window.js";
 import { Pedals } from "./pedals.js";
 import { BUILD, VERSION } from "../version.js";
 
@@ -40,6 +41,7 @@ const state = {
   store: null, waiting: null, // `waiting`: the remembered data folder, needing a click
   backupDir: null, backupProblem: null,
   tab: "Home", busy: false,
+  elsewhere: false, // the app is open in another window, which has the folder
   reads: {}, slots: {}, // by model: the read made on connecting (none: not connected), the record in use
   noted: {}, // by model: the record before and after new files were noted in it
 };
@@ -700,6 +702,8 @@ function homePage() {
 }
 
 function startPage() {
+  if (state.elsewhere) return [el("section", { className: "panel" }, el("h3", { textContent: "The app is already open in another window" }),
+    el("p", { textContent: "Only one window or tab can be used at a time, so that two can't overwrite each other's records. Use the other one, or close it: this one then carries on by itself." }))];
   if (unsupported) return [el("section", { className: "panel" }, el("h3", { textContent: "This browser can't run the app" }), el("p", { textContent: unsupported }))];
   const reopen = () => busy("Opening…", async () => {
     if ((await permission(state.waiting, true)) !== "granted") throw new Error("The folder wasn't opened.");
@@ -780,6 +784,13 @@ async function start() {
     log.error(`Unsupported browser: ${unsupported}`);
     return render();
   }
+  await onlyWindow(navigator.locks, `ir-nam-manager ${as("window")}`, () => {
+    log.info("Open in another window: waiting for it to close");
+    state.elsewhere = true;
+    render();
+  });
+  if (state.elsewhere) log.info("The other window was closed: carrying on");
+  state.elsewhere = false;
   const saved = await remembered(as("data")).catch(() => null);
   if (saved && (await permission(saved)) === "granted" && !(await isEmpty(saved).catch(() => true))) await openData(saved);
   else if (saved && !privateFolder) state.waiting = saved;

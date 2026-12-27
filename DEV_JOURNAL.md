@@ -1813,14 +1813,54 @@ and before connecting, then unplugged.
 
 **Purged** (developer's OK): the `2026-12-26_installable` testing folder, to the Recycle Bin.
 
+## 2026-12-26: Waiting for the developer's answers before 1.0.0
+
+Put to the developer at the end of the day; they'll answer in the next session. All are Claude's
+proposals: nothing here is decided, and `CLAUDE.md` and the skill are unchanged.
+
+**Release (asked as one question):** refuse the GP-200LT and GP-200JR when connecting, with a message
+that they aren't supported (Q29); then publish 1.0.0 and create the GitHub release `v1.0.0`.
+
+**Two choices explained, not confirmed:**
+- *Full history:* load B over A and the app keeps A's file and shows "Before: A", so A can be loaded
+  again. Alternative: only the last one. Proposed: keep all; files are small and old ones can be deleted.
+- *Plain JavaScript:* alternatives are TypeScript (catches more mistakes) or a framework such as React
+  (suits bigger screens); both add tools to install and update. Proposed: stay.
+
+**Rules review (`CLAUDE.md`):**
+
+| | Rule | Proposal |
+|---|---|---|
+| R1 | Patch, global settings and long write run rules | Move them out: they apply to nothing now. `RULES-REVIEW.md` keeps most of them; check that none is lost |
+| R2 | "No delete, no rename, for the first release" | Keep for all of 1.x |
+| R3 | Using other websites: undecided (B6, Q15) | Settle: the app uses none |
+| R4 | Word for where an IR or SnapTone is kept: undecided | "Place", as the app already says |
+| R5 | GitHub Pages rules "if hosted there" | It is now: drop the "if" |
+
+**Lessons for the standards skill** (full text under "Proposed additions to the standards skill"):
+
+| | Lesson | Proposal |
+|---|---|---|
+| L1 | Check which route a success took | Add |
+| L2 | A field's name in someone's code doesn't prove what it holds | Add to an existing rule |
+| L3 | A web app's files must arrive as one set | Add, `WEB-UI.md` |
+| L4 | One clear way to do a thing; anything pressable looks pressable; show what the user can do | Add as one rule, `WEB-UI.md` |
+| L5 | Read the earlier project's notes before researching | Add to an existing rule |
+| L6 | Test steps that tick themselves; start a wait's clock at the right moment | Keep watching |
+| L7 | Look before creating a file | Drop: Claude's tools enforce it |
+
+For accepted lessons: read `REGISTER.md` first, change the `ai-dev-practices` repo, and remind the
+developer to upload the new zip.
+
 ## 2026-12-26: Status (start here next session)
 
 - **Done:** everything for 1.0.0 is on `main`: `src/version.js`, README, help. The published
   app is still test version 14.
 - **Before publishing:** Q29, GP-200LT and GP-200JR.
-- **With the developer:** OK to publish 1.0.0 (`gh workflow run Site`, then a GitHub release `v1.0.0`);
-  the rules and lessons review of 2026-12-26; keeping the full history and plain JavaScript.
-- **Next, in a fresh session:** Bluetooth (Q27): connect and read names only at first, on the
+- **With the developer:** the answers listed in the entry above. Show them again in the first
+  reply; they may answer "all yes" or by number.
+- **Then:** Q29 with a test, publish (`gh workflow run Site`), check the live site, and the release.
+- **After that, in a session of its own:** Bluetooth (Q27): connect and read names only at first, on the
   PC and the tablet.
 - **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder
   `2026-12-23_upload-test` meanwhile. Q28, the backup folder refused once.

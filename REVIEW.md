@@ -37,7 +37,7 @@ What Claude loaded, all from the same IR and NAM you used today:
 
 1. **Checks: the files survive being switched off.** Turn each pedal off and
    on. The places above should still show their names.
-2. **Checks: they sound right.** Pick a patch, play, and switch only the IR or
+2. **Closed, Dec 26:** the developer has no reference for "right"; if a file makes sound, it works. **Checks: they sound right.** Pick a patch, play, and switch only the IR or
    SnapTone between places:
    - IR: yours against ours. They should sound the same.
    - NAM: yours against "Valeton's conversion, sent by us". Same means sending
@@ -88,7 +88,7 @@ What Claude loaded, all from the same IR and NAM you used today:
    4. Read in Help: "Quick start", "Backups" and "Reporting a problem". From Dec 25:
       "What the app keeps", "Using Valeton's software too" and "After a reset".
 
-7. **Checks: the published app installs, and works with no connection.** (Installing worked, Dec 26; steps 3 and 4 not reported yet.) It's at a new
+7. **Checks: the published app installs, and works with no connection.** (**Passed, Dec 26**: installing, and working offline. Step 3 was seen on the tablet.) It's at a new
    address, so it asks for the folders again; you can choose your usual ones.
    1. Close the app's other windows. In Edge, open
       <https://donpark2000.github.io/GP-200-GP-50-IR-NAM-Manager/> and press the install icon at the
@@ -99,7 +99,7 @@ What Claude loaded, all from the same IR and NAM you used today:
       already open. Close the installed app: the tab should carry on by itself.
    4. Close everything, turn Wi-Fi off, and open the app from the Start menu. It should open
       and still load a NAM.
-8. **Checks: the app on your tablet, in Chrome, over Bluetooth.** (Dec 26: the pedal isn't found over Bluetooth, on the tablet or the PC. On hold; the app needs its own Bluetooth connection first.) Open the same address there.
+8. **Checks: the app on your tablet, in Chrome, over Bluetooth.** (Dec 26: connects by USB cable, not over Bluetooth, on the tablet or the PC. On hold until the app has its own Bluetooth connection.) Open the same address there.
    1. It should offer "Choose a folder…". If it says the browser can't run the app, stop:
       note what it says and Chrome's version.
    2. Connect the pedal to the tablet by Bluetooth, with no other app using it.
@@ -128,20 +128,20 @@ What Claude loaded, all from the same IR and NAM you used today:
    list. *The choice:* every earlier file is kept, and a file that only
    history uses can be deleted after a warning. *Why:* your idea, so "what was
    there before?" can be answered. *Alternative:* keep only the last one.
-4. **Two pedals of one model.** *You'll see:* a list to pick from, once you
+4. **Two pedals of one model.** (Settled, Dec 26: one at a time, with a warning if both are connected.) *You'll see:* a list to pick from, once you
    use "I have another…". *The choice:* the app picks the record that
    fits best. *Why:* the pedals give nothing that identifies them.
    *Alternative:* always ask.
-5. **Same name twice.** *You'll see:* a warning, not a refusal. *Why:* names
+5. **Same name twice.** (Settled, Dec 26: a warning, with a button that offers a free name.) *You'll see:* a warning, not a refusal. *Why:* names
    are all the pedal reports, so two alike can't be told apart later.
    *Alternative:* refuse.
 6. **Plain JavaScript, no build step**, like the Patch Manager.
    *Alternative:* none proposed.
-7. **Backups after every change.** *You'll see:* "Backing up" for a moment at
+7. **Backups after every change.** (Settled, Dec 26: keep.) *You'll see:* "Backing up" for a moment at
    the end of a load. *The choice:* not only loads but every change (a rename,
    "Sort out…", a deleted file) updates the day's backup. *Why:* one simple
    rule, and it takes a fraction of a second. *Alternative:* only after loads.
-8. **The "i" buttons.** *You'll see:* one beside "Check for changes" and one in
+8. **The "i" buttons.** (Settled, Dec 26: keep.) *You'll see:* one beside "Check for changes" and one in
    each table's File heading, which explains "Not loaded by this app" and
    "Before: …". *The choice:* none on the Backup page, because its text already
    says how backups work. *Alternative:* shorten that text and put it behind an

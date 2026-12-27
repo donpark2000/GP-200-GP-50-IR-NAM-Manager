@@ -8,7 +8,7 @@ import { kindOfFile, loadFile, toLoadAgain } from "../core/loader.js";
 import { Logger } from "../core/log.js";
 import { isDst, placeLabel, placeNumber, readNames } from "../core/name-check.js";
 import { readNam } from "../core/nam-read.js";
-import { NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
+import { freeName, NAME_MAX, nameFromFile, nameProblem } from "../core/pedal-names.js";
 import { bestRecord, compare, newRecord, PROBLEMS, withEntry, withIdentity, withIgnored, withNew, withTheirs } from "../core/record.js";
 import { browserSummary, issueUrl } from "../core/report.js";
 import { isEmpty, Store } from "../core/store.js";
@@ -45,7 +45,7 @@ const state = {
   reads: {}, slots: {}, // by model: the read made on connecting (none: not connected), the record in use
   noted: {}, // by model: the record before and after new files were noted in it
 };
-const pedals = new Pedals({ log, fake, onChange: (now) => { portsChanged(now).catch(fail); } });
+const pedals = new Pedals({ log, fake, onChange: (changed) => { portsChanged(changed).catch(fail); } });
 
 // ---------------------------------------------------------------- helpers
 
@@ -169,16 +169,31 @@ function changesText(model) {
     .filter(([n]) => n).map(([n, word]) => `${n} ${word}`).join(", ");
 }
 
-async function portsChanged(now) {
-  const gone = MODELS.filter((m) => connected(m) && !now.includes(m));
+/** Refused, in a window: a line at the edge of the page can be missed (developer, 2026-12-26: warn, and have one unplugged). */
+function twoPedals(model) {
+  log.error(`Two ${model}s are connected`);
+  open(`Two ${model}s are connected`, el("p", { textContent: `The app can't tell them apart. Unplug one, then press “Connect ${model}” on the Home page.` }),
+    actions(button("Close", close, { className: "main" })));
+}
+
+async function portsChanged(changed) {
+  const gone = MODELS.filter((m) => connected(m) && changed.includes(m));
   for (const m of gone) delete state.reads[m];
   if (state.busy || !gone.length) return;
+  const two = gone.find((m) => pedals.several(m));
+  if (two) {
+    say("");
+    render();
+    twoPedals(two);
+    return;
+  }
   say(`The ${gone.join(" and the ")} was unplugged or turned off. Connect it again on the Home page.`);
   render();
 }
 
 const connect = (model) => busy(`Reading the ${model}…`, async () => {
   await pedals.start();
+  if (pedals.several(model)) return twoPedals(model);
   if (!pedals.connected().includes(model)) throw new Error(`No ${model} found. Connect it by USB and turn it on, then press “Connect ${model}” again.`);
   await readPedal(model);
   const changes = changesText(model);
@@ -323,13 +338,18 @@ function loadDialog(model, row, start = {}) {
   const select = el("select", { onchange: () => { chosen = select.value; suggest(); } });
   const name = el("input", { type: "text", maxLength: NAME_MAX[model], oninput: () => check() });
   const note = el("p", { className: "warn small" });
+  const other = button("", () => { name.value = other.value; check(); }, { className: "small", hidden: true });
   const go = button(`Load onto the ${model}`, () => run(), { className: "main" });
   const fill = () => select.replaceChildren(el("option", { value: "", textContent: files().length ? "Choose…" : "None yet" }),
     ...files().map((f) => el("option", { value: f.id, textContent: f.name, selected: f.id === chosen })));
   const check = () => {
-    const same = read.places.filter((p) => ["loaded", "factory"].includes(p.state) && p.kind === row.kind && p.number !== row.number && p.name === name.value.trim());
+    const others = read.places.filter((p) => ["loaded", "factory"].includes(p.state) && p.kind === row.kind && p.number !== row.number);
+    const same = others.filter((p) => p.name === name.value.trim());
     note.textContent = chosen ? nameProblem(model, name.value.trim()) ?? (same.length ? `${same.map((p) => placeLabel(model, p)).join(", ")} already has this name, so the two will look the same.` : "") : "";
     go.disabled = !chosen || !!nameProblem(model, name.value.trim());
+    other.hidden = go.disabled || !same.length;
+    other.value = freeName(model, name.value.trim(), others.map((p) => p.name));
+    other.textContent = `Use “${other.value}”`;
   };
   const suggest = () => {
     if (chosen) name.value = start.name ?? nameFromFile(model, state.store.fileById(chosen).name);
@@ -358,7 +378,7 @@ function loadDialog(model, row, start = {}) {
     el("label", { className: "field" }, el("span", { textContent: row.kind === "ir" ? "IR file" : "NAM file" }), select),
     button("Add a file…", browse),
     el("label", { className: "field" }, el("span", { textContent: `Name on the pedal (up to ${NAME_MAX[model]} characters)` }), name),
-    note, row.pedal.state === "factory" ? el("p", { className: "small", textContent: "This replaces a factory SnapTone. A factory reset brings it back, but also clears your own files from the pedal." }) : null,
+    note, other, row.pedal.state === "factory" ? el("p", { className: "small", textContent: "This replaces a factory SnapTone. A factory reset brings it back, but also clears your own files from the pedal." }) : null,
     row.kind === "snapTone" ? el("p", { className: "muted small", textContent: "Converting a NAM takes about a minute." }) : null,
     actions(button("Cancel", close), go));
   fill();

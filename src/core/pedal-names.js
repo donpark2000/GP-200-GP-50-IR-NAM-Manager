@@ -11,5 +11,13 @@ export function toPedalName(pedal, text) {
 
 export const nameFromFile = (pedal, fileName) => toPedalName(pedal, fileName.replace(/\.[^.]*$/, ""));
 
+/** The name with a number after it, cut to fit, that isn't in `taken`: "Mesa" gives "Mesa 2". */
+export function freeName(pedal, name, taken) {
+  for (let n = 2; ; n++) {
+    const free = `${name.slice(0, NAME_MAX[pedal] - ` ${n}`.length).trim()} ${n}`;
+    if (!taken.includes(free)) return free;
+  }
+}
+
 export const nameProblem = (pedal, name) =>
   !name ? "Give it a name." : toPedalName(pedal, name) !== name ? `Use up to ${NAME_MAX[pedal]} plain letters, digits and signs.` : null;

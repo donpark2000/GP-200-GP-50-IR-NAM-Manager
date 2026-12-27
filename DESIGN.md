@@ -12,8 +12,8 @@ can be repeated. The pedals can't send those files back. (Developer,
 problem is unsolved, patches already have a good backup tool, and a small
 tool is easier for an editor project to reuse.)
 
-**Designed so that anyone could use it**, not only the developer, not
-released yet (developer, 2026-12-24). The repo is public since 2026-12-25, so
+**Designed so that anyone could use it**, not only the developer
+(developer, 2026-12-24). The repo is public since 2026-12-25, so
 that other editor projects can take this in (developer).
 
 1. **Upload** IR and NAM files (see the stage plan).
@@ -78,7 +78,11 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-26 | **Published on GitHub Pages as a test version**, before the release, so installing is tried from the real address. | Developer |
 | 2026-12-26 | **Only one window or tab works at a time**; another says so, and carries on when the first is closed. | Claude's proposal, accepted |
 | 2026-12-26 | **Publishing is started by hand**, never by a push (`.github/workflows/site.yml`). | Claude's, from the rule that nothing is published without the developer's OK |
-| 2026-12-23 | *Awaiting review:* the upload write rules; full history of each place; how two pedals of one model are told apart; a warning for equal names; plain JavaScript modules with no build step. | Claude's proposals, built; `REVIEW.md` |
+| 2026-12-26 | **Release the USB version first, as 1.0.0; Bluetooth later.** Fixes and small usability changes stay in 1.x until new features are added. | Order: Claude's proposal; number and 1.x: developer |
+| 2026-12-26 | **Two pedals of one model: one at a time.** With both connected nothing is read or sent, and a window asks to unplug one. When a second one comes or goes, the first has to be connected again. The record is picked by the names on the pedal; the user can choose another. No marker file is put on the pedal to identify it. | Developer (warn, unplug one, no marker); connecting again and picking by names are Claude's |
+| 2026-12-26 | **A name already used in another place of that kind: a warning, and a button offering a free name.** Not refused. | Developer |
+| 2026-12-26 | **A backup after every change**, and the "i" buttons as they are. | Claude's, accepted by the developer |
+| 2026-12-23 | *Not confirmed yet:* the full history of each place is kept; plain JavaScript modules with no build step. | Claude's proposals, built; the developer asked about both, 2026-12-26 |
 
 ## What is recorded
 

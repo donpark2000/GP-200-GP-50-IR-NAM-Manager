@@ -4,7 +4,7 @@ import test from "node:test";
 import { toHex } from "../src/core/bytes.js";
 import { convertIr, readWav } from "../src/core/ir-convert.js";
 import { readNames } from "../src/core/name-check.js";
-import { nameFromFile, nameProblem } from "../src/core/pedal-names.js";
+import { freeName, nameFromFile, nameProblem } from "../src/core/pedal-names.js";
 import { snapToneProblem } from "../src/core/snaptone-data.js";
 import { upload } from "../src/core/uploader.js";
 import { buildUpload, readUpload, uploadProblem } from "../src/core/uploads.js";
@@ -124,6 +124,13 @@ test("names from files fit the pedal", () => {
   assert.equal(nameFromFile("GP-50", "Büß  $amp.nam"), "Bu amp");
   assert.equal(nameProblem("GP-50", "a b"), null);
   assert.ok(nameProblem("GP-50", " a"));
+  // The name offered when another place already has the one typed.
+  assert.equal(freeName("GP-50", "Mesa", ["Mesa"]), "Mesa 2");
+  assert.equal(freeName("GP-50", "Marshall 1", ["Marshall 1", "Marshall 2"]), "Marshall 3");
+  assert.equal(freeName("GP-50", "Abcdefg hij", []), "Abcdefg 2"); // cut at a space: not two of them
+  const nine = Array.from({ length: 8 }, (_, i) => `Abcdefgh ${i + 2}`);
+  assert.equal(freeName("GP-50", "Abcdefghij", nine), "Abcdefg 10");
+  for (const n of ["Mesa", "Abcdefghij", "A"]) assert.equal(nameProblem("GP-50", freeName("GP-50", n, nine)), null);
 });
 
 test("the log has the place and name of an upload, but none of the file's contents", async () => {

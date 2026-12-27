@@ -26,7 +26,7 @@ export const HELP = [
   ["Quick start", [[
     "When the app asks, pick an empty folder or create a new one. It will hold copies of all the IR and NAM files you load onto your pedals, and the record of which file is where.",
     "Then choose a folder for backups. You do this once. You can continue without one, but then nothing is backed up.",
-    "Connect the pedal by USB, turn it on, and press **Connect GP-50** or **Connect GP-200** on the **Home** page. If the browser asks about MIDI devices, allow it.",
+    "Connect the pedal with a USB cable, turn it on, and press **Connect GP-50** or **Connect GP-200** on the **Home** page. If the browser asks about MIDI devices, allow it.",
     "Open the pedal's page with its button at the top. It lists every place for your own IRs and NAMs, and on the GP-50 the factory SnapTones too (1 to 50). Files already on the pedal are marked New: press the button that ignores them all, or press **Sort out…** beside one to add its file.",
     "Press **Load…** beside an empty place, or **Replace…** beside a filled one. Then press **Add a file…**, choose the file, and check the name.",
     "Press **Load onto the GP-50** (or GP-200). An IR takes seconds, a NAM about a minute.",
@@ -45,6 +45,10 @@ export const HELP = [
     `The name on the pedal can be different from the file's name. It can have ${NAME_MAX["GP-50"]} characters on the GP-50 and ${NAME_MAX["GP-200"]} on the GP-200: plain letters, digits and signs.`,
     "Give each file its own name. The name is all the pedal tells the app, so two files with the same name can't be told apart.",
   ]],
+  ["Two pedals of the same model", [
+    "The app can't tell two GP-50s, or two GP-200s, apart: nothing the pedals report says which is which. So connect one at a time. If both are connected, the app asks you to unplug one. A GP-50 and a GP-200 together are fine.",
+    "Each can have its own record. The first time you connect the second one, open its page and press **I have another GP-50…** (or GP-200) at the bottom, then name it. From then on, the app picks the record that fits the names on the pedal best. That can be wrong, for example after a reset, so check the name at the top of the page. If it's the other pedal, choose it in the list there.",
+  ]],
   ["Using Valeton's software too", [
     "You can, but not at the same time. Use it to delete or rename something on the pedal, for example. Afterwards, come back here and press **Check for changes**. The app points out every difference between the pedal and its record. Press **Sort out…** beside each one:",
     "__New:__ add its file, so the app can load it again if the pedal ever loses it, or ignore it. The first time you connect a pedal, everything already on it is new.",
@@ -61,7 +65,7 @@ export const HELP = [
     "To restore one, or to move to another computer, make a new, empty folder. On the **Home** page, press **Use another folder…** and choose it. (On a new computer, press **Choose a folder…**.) Then press **Restore a backup…** and choose the newest zip file. The folder you used before isn't changed.",
   ]],
   ["When something goes wrong", [
-    "__The pedal isn't found:__ check that it's on, close Valeton's software, try another USB cable (some only charge), and connect again.",
+    "__The pedal isn't found:__ check that it's on, close Valeton's software, try another USB cable (some only charge), and connect again. Bluetooth doesn't work with this app.",
     "__The browser blocked MIDI:__ press the icon at the left end of the address bar, allow MIDI devices, and reload the page.",
     "__Loading stopped:__ the message says why. If the pedal was disconnected, connect it again on the **Home** page. Then load the file again.",
     "__A backup failed:__ if the folder is on a drive that's unplugged, plug it in. The app tries again after your next change, or when you press **Try again** on the **Backup** page.",
@@ -84,6 +88,7 @@ export const HELP = [
   ]],
   ["Browsers and pedals", [
     "The app works in any browser that supports Web MIDI and can save files in a folder you choose, for example Edge and Chrome on a computer. If yours can't, the app says so as soon as it opens.",
+    "On an Android tablet with Chrome, connecting a GP-50 with a USB cable has worked. Loading files from a tablet hasn't been tested.",
     "It's for the GP-50 and GP-200, and was tested on a GP-50 with firmware 1.1.0 and a GP-200 with firmware 1.8.0.",
     "__Upload from mobile__, in the window where you choose a file or folder, is a button Edge adds for every website. You can ignore it.",
   ]],

@@ -13,8 +13,8 @@ and points there rather than copying.
 
 - **Q27. Bluetooth for the GP-50: build it, and does it work on the developer's tablet?** Web MIDI
   reached the pedal over Bluetooth on neither the PC nor the tablet (developer, 2026-12-26). The
-  route proposed is Web Bluetooth; see "Bluetooth doesn't reach the app". Waits for the
-  developer's go-ahead.
+  route proposed is Web Bluetooth; see "Bluetooth doesn't reach the app". After 1.0.0, in a
+  session of its own (2026-12-26).
 - **Q28. Why did the browser refuse the backup folder once?** See the same entry. Watch for it.
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
@@ -227,6 +227,15 @@ repo `donpark2000/Valeton-Pedal-Editor`.
   with "keep no copies" while developing, and show a message if the app doesn't
   start. *Evidence:* the developer's page stuck on "Loading…", 2026-12-25; the
   server's log showed a new `app.js` asked for and the older `uploads.js` not.
+
+- **Check which route a success took** *(candidate)*. When a thing can reach its goal two ways,
+  take the other way out before calling the new one proven. *Evidence:* "Bluetooth works" was
+  recorded on 2026-12-26 with the USB cable still plugged in; the same day it turned out never to
+  have worked.
+- **Collected here from entries below** (all *candidates*): look before creating a file; test a
+  wait's clock from the moment it matters (2026-12-23); a screen shows what the user can do, not the
+  program's own states; one clear way to do a thing on a screen, and anything pressable looks
+  pressable (2026-12-24, WEB-UI).
 
 ## 2026-12-20: Status (superseded 2026-12-21)
 
@@ -1763,7 +1772,7 @@ the app isn't told, so the log only has the success. Edge and Chrome are reporte
 Documents and Downloads folders themselves, and our chooser first opens in Documents. So the first
 press may have picked Documents and not the folder in it; not proven.
 
-## 2026-12-26: Status (start here next session)
+## 2026-12-26: Status (superseded by the next)
 
 - **Done:** published as test version 14; installing works. Suite 91 pass.
 - **With the developer:** go-ahead for Bluetooth by Web Bluetooth (Q27). Proposed: first connect
@@ -1773,4 +1782,41 @@ press may have picked Documents and not the folder in it; not proven.
   loads, the other choices in `REVIEW.md`.
 - **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder
   `2026-12-23_upload-test` meanwhile. `2026-12-26_installable` isn't needed any more (asked to purge).
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-26: Loose ends before 1.0.0
+
+**Test results (developer).** Test 7 passed: installing, and working offline. The second-window
+message was seen on the tablet: Chrome was still open when the installed app started. **The tablet
+connects by USB cable**, not over Bluetooth; no file has been loaded from it. Sound: closed; the
+developer has no reference to judge by, and if a file makes sound, it works.
+
+**Two pedals of one model: a gap found and fixed.** Every read and load was already refused while two
+were connected. But the app only noticed when a model went altogether. Plug in a second GP-50, unplug
+the first, and it went on with the first one's record and sent to the second. Now any change in the number
+of a model's ports drops its connection, and it has to be connected again. A window says so while
+there are two. Not tried with two real pedals (there's one of each).
+
+**An ID patch or file on the pedal** (developer's idea, and doubted by them): not done. It takes a place,
+goes in a factory reset, and would mean writing patches, which is out of scope. The names already on the
+pedal do the same job, and are what the record is picked by.
+
+**A name used twice:** the Load window's warning now has a button with a free name ("Mesa 2").
+
+**Checked:** suite 94 pass (87 and 7; 3 new); four deliberate breaks each caught. On the page with
+pretend pedals: the name button and the load after it, a second GP-50 plugged in while connected
+and before connecting, then unplugged.
+
+**Purged** (developer's OK): the `2026-12-26_installable` testing folder, to the Recycle Bin.
+
+## 2026-12-26: Status (start here next session)
+
+- **Done:** everything for 1.0.0 is on `main`: `src/version.js`, README, help. The published
+  app is still test version 14.
+- **With the developer:** OK to publish 1.0.0 (`gh workflow run Site`, then a GitHub release `v1.0.0`);
+  the rules and lessons review of 2026-12-26; keeping the full history and plain JavaScript.
+- **Next, in a fresh session:** Bluetooth (Q27): connect and read names only at first, on the
+  PC and the tablet.
+- **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder
+  `2026-12-23_upload-test` meanwhile. Q28, the backup folder refused once.
 - **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.

@@ -10,9 +10,9 @@ so everything can be loaded again.
 
 **The app:** <https://donpark2000.github.io/GP-200-GP-50-IR-NAM-Manager/>
 
-**A test version, not released yet.** It works on the developer's own two pedals (a GP-50 on
-firmware 1.1.0 and a GP-200 on firmware 1.8.0) and is being reviewed. Nothing
-has been tested on other models or firmware. Try it at your own risk.
+**Version 1.0.0.** It works on the developer's own two pedals (a GP-50 on
+firmware 1.1.0 and a GP-200 on firmware 1.8.0). Nothing has been tested on other
+models or firmware. Use it at your own risk.
 
 ## What it does
 
@@ -32,7 +32,9 @@ patches, see the
 ## Try it
 
 It needs a browser that supports Web MIDI and can save files in a folder you
-choose, for example Edge or Chrome on a computer. Open the address above;
+choose, for example Edge or Chrome on a computer, and a USB cable: it can't
+connect over Bluetooth. On an Android tablet with Chrome, connecting a GP-50 by
+USB has worked; loading files there hasn't been tested. Open the address above;
 installing it as an app is optional.
 
 To run it from this folder instead (nothing to build; the small server needs Node

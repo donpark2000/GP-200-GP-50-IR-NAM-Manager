@@ -1,5 +1,5 @@
 // The app's version, raised by hand, and the build: tools/make-site.js puts the
 // commit and date there, so a saved log says exactly which files ran.
-export const RELEASE = "test version 14";
+export const RELEASE = "version 1.0.0";
 export const BUILD = "local";
 export const VERSION = `${RELEASE} (${BUILD})`;

@@ -16,6 +16,10 @@ and points there rather than copying.
   route proposed is Web Bluetooth; see "Bluetooth doesn't reach the app". After 1.0.0, in a
   session of its own (2026-12-26).
 - **Q28. Why did the browser refuse the backup folder once?** See the same entry. Watch for it.
+- **Q29. What should the app do with a GP-200LT or GP-200JR?** Rule B9 says uploads to them are
+  decided separately, and they haven't been. Found 2026-12-26 by reading the code: the app
+  reads which model it is, but only shows it, so it would load files onto one. Never tried, no
+  such pedal here. Proposed (Claude): refuse them when connecting. To settle before 1.0.0.
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
   Not our way of sending: `Own Amp` was sent the same way, one place lower and
@@ -1813,6 +1817,7 @@ and before connecting, then unplugged.
 
 - **Done:** everything for 1.0.0 is on `main`: `src/version.js`, README, help. The published
   app is still test version 14.
+- **Before publishing:** Q29, GP-200LT and GP-200JR.
 - **With the developer:** OK to publish 1.0.0 (`gh workflow run Site`, then a GitHub release `v1.0.0`);
   the rules and lessons review of 2026-12-26; keeping the full history and plain JavaScript.
 - **Next, in a fresh session:** Bluetooth (Q27): connect and read names only at first, on the

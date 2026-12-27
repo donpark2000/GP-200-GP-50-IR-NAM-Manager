@@ -11,9 +11,11 @@ and points there rather than copying.
 
 ## Open questions
 
-- **Q27. Does it work on the developer's Android tablet, over Bluetooth?** The developer will
-  try the published app there, in Chrome. What's known beforehand is in the entry
-  "One window at a time; published". (2026-12-26.)
+- **Q27. Bluetooth for the GP-50: build it, and does it work on the developer's tablet?** Web MIDI
+  reached the pedal over Bluetooth on neither the PC nor the tablet (developer, 2026-12-26). The
+  route proposed is Web Bluetooth; see "Bluetooth doesn't reach the app". Waits for the
+  developer's go-ahead.
+- **Q28. Why did the browser refuse the backup folder once?** See the same entry. Watch for it.
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
   Not our way of sending: `Own Amp` was sent the same way, one place lower and
@@ -1689,7 +1691,7 @@ Suite 91 pass (2 new); three deliberate breaks each caught.
 on localhost: <https://donpark2000.github.io/GP-200-GP-50-IR-NAM-Manager/>, "test version 14". Not
 announced.
 
-**Bluetooth works on the PC** (developer, 2026-12-26): the GP-50 connected to our app over
+**Wrong, see the next entry: Bluetooth works on the PC** (developer, 2026-12-26): the GP-50 connected to our app over
 Bluetooth on this computer, with nothing changed. Whether a file was also loaded that way
 isn't recorded yet. The app's texts still say USB.
 
@@ -1702,7 +1704,7 @@ isn't recorded yet. The app's texts still say USB.
   refused earlier and had to be reset in Chrome's site settings. All apps on
   `donpark2000.github.io` share that permission.
 
-## 2026-12-26: Status (start here next session)
+## 2026-12-26: Status (superseded by the next)
 
 - **Done:** backup folder asked for first; Save log in Help; installable and offline; one window at
   a time; published as test version 14. Suite 91 pass.
@@ -1713,4 +1715,62 @@ isn't recorded yet. The app's texts still say USB.
 - **Also with the developer:** sound of the Edge loads, the other choices in `REVIEW.md`.
 - **Open:** Q24 (`Val Amp` survived the factory reset). Keep the testing folder
   `2026-12-23_upload-test` meanwhile. `2026-12-26_installable` isn't needed any more (ask to purge).
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-26: Installed; Bluetooth doesn't reach the app
+
+**The published app checked** in a separate Edge after publishing: served from `v/218d5fa/`, 57 files
+stored, converter starts, no obstacle to installing, fits an 800-pixel-wide screen.
+**Installing works** (developer, Edge, from the github.io address). Not reported: the second tab and
+Wi-Fi off steps of test 7.
+
+**Bluetooth does not work, on the PC or the tablet** (developer). The earlier success was probably
+the USB cable, still plugged in (developer). Valeton Suite does connect to "GP-50 BLE".
+
+**Why, on the PC.** Windows has two MIDI interfaces. Listed on this PC with the GP-50 paired and also
+plugged in by USB (names only; nothing opened or sent):
+
+| Interface | GP-50 by USB | "GP-50 BLE (Bluetooth MIDI IN/OUT)" |
+|---|---|---|
+| WinMM (old) | yes | no |
+| WinRT (newer) | yes | yes |
+
+The app's log from the PC (18:28, no USB) says "MIDI ports: none", which fits Edge using WinMM. Web
+reports say that's the default in Chrome and Edge, and that the flag `#use-winrt-midi-api` changes it;
+one guide says the newer interface can hang on SysEx. The flag wasn't tried here. If both ports were
+ever listed, our app would say "Two GP-50s are connected".
+
+**The pedal's two Bluetooth devices:** by their names and services, "GP-50 Audio" is for sound and
+"GP-50 BLE" has the MIDI service (`03b80e5a-...`). Windows shows the BLE one as paired but not
+connected; probably normal until a program opens it.
+
+**The tablet:** no log from it here. A Chromium report (issue 40480119) says that Chrome on Android
+doesn't list Bluetooth MIDI devices until another app has opened them. Its present state wasn't confirmed.
+
+**Another route: Web Bluetooth.** The page talks to the pedal's Bluetooth MIDI service itself, with
+the browser's own device chooser: no flag and no helper app. From reading, not tried:
+- The MIDI service isn't on Web Bluetooth's list of blocked services (checked 2026-12-26).
+- `davidfalcaoneto/Editor_GP-5_GP-50` (custom licence) and `helvecioneto/gp5-wc` (GP-5; Apache-2.0)
+  connect that way. The first says the SysEx messages are the same as by USB, wrapped in packets
+  `80 80 F0 ... F7`; it hasn't confirmed all of it on hardware.
+- Valeton's GP-50 manual says its phone app imports NAMs and IRs, so the pedal should take them by
+  Bluetooth. Whether the messages are the same as by USB: not known.
+- Not known: speed, how long replies are split up, and whether the GP-200 has any of this.
+
+**Backup folder refused once (Q28).** The browser said the existing backup folder held system files;
+"choose another folder" and the same folder then worked (developer). The message is the browser's, and
+the app isn't told, so the log only has the success. Edge and Chrome are reported to say this for the
+Documents and Downloads folders themselves, and our chooser first opens in Documents. So the first
+press may have picked Documents and not the folder in it; not proven.
+
+## 2026-12-26: Status (start here next session)
+
+- **Done:** published as test version 14; installing works. Suite 91 pass.
+- **With the developer:** go-ahead for Bluetooth by Web Bluetooth (Q27). Proposed: first connect
+  and read names only, tried on the PC and the tablet; loading only after that works.
+- **Then:** the texts that say USB; the release: its number, README and help without "test version".
+- **Also with the developer:** the rest of test 7 (second tab, Wi-Fi off), sound of the Edge
+  loads, the other choices in `REVIEW.md`.
+- **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder
+  `2026-12-23_upload-test` meanwhile. `2026-12-26_installable` isn't needed any more (asked to purge).
 - **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.

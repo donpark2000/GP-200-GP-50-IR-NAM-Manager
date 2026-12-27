@@ -88,7 +88,7 @@ What Claude loaded, all from the same IR and NAM you used today:
    4. Read in Help: "Quick start", "Backups" and "Reporting a problem". From Dec 25:
       "What the app keeps", "Using Valeton's software too" and "After a reset".
 
-7. **Checks: the published app installs, and works with no connection.** It's at a new
+7. **Checks: the published app installs, and works with no connection.** (Installing worked, Dec 26; steps 3 and 4 not reported yet.) It's at a new
    address, so it asks for the folders again; you can choose your usual ones.
    1. Close the app's other windows. In Edge, open
       <https://donpark2000.github.io/GP-200-GP-50-IR-NAM-Manager/> and press the install icon at the
@@ -99,7 +99,7 @@ What Claude loaded, all from the same IR and NAM you used today:
       already open. Close the installed app: the tab should carry on by itself.
    4. Close everything, turn Wi-Fi off, and open the app from the Start menu. It should open
       and still load a NAM.
-8. **Checks: the app on your tablet, in Chrome, over Bluetooth.** Open the same address there.
+8. **Checks: the app on your tablet, in Chrome, over Bluetooth.** (Dec 26: the pedal isn't found over Bluetooth, on the tablet or the PC. On hold; the app needs its own Bluetooth connection first.) Open the same address there.
    1. It should offer "Choose a folder…". If it says the browser can't run the app, stop:
       note what it says and Chrome's version.
    2. Connect the pedal to the tablet by Bluetooth, with no other app using it.

@@ -8,7 +8,7 @@ import { bestRecord, compare, newRecord, withEntry, withIdentity, withIgnored, w
 import { Store } from "../src/core/store.js";
 import { createZip } from "../src/core/zip.js";
 import { FakeFolder } from "../src/dev/fake-folder.js";
-import { FakeGp50 } from "../src/dev/fake-pedals.js";
+import { FakeGp200, FakeGp50 } from "../src/dev/fake-pedals.js";
 import { FAST, FAST_READ, quietLog, snapTone, wavFile } from "./helpers.js";
 
 const loaded = (name, file = "f1") => ({ state: "loaded", file, fileName: `${name}.wav`, name, date: "2026-12-23" });
@@ -57,6 +57,22 @@ test("a file that can't be converted never reaches the pedal, and nothing is rec
   assert.deepEqual(s.slot.record, newRecord("GP-50", "Mine"));
   await load(s);
   assert.ok(sent > 0); // the counter does count
+});
+
+test("nothing is loaded onto a GP-200LT, and nothing is recorded", async () => {
+  const s = await setUp();
+  const slot = await s.store.saveRecord(null, newRecord("GP-200", "Big"));
+  const fake = new FakeGp200();
+  const onto = () => load(s, { slot, ports: fake, expected: { state: "empty", name: "User IR" } });
+  fake.type = 3;
+  const { read: after, problem } = await onto();
+  assert.equal(problem, "This is a GP-200LT. The app only supports the GP-200 and GP-50. Nothing was loaded.");
+  assert.equal(after, null);
+  assert.equal(fake.uploads.length, 0);
+  assert.deepEqual(slot.record, newRecord("GP-200", "Big"));
+  fake.type = 2; // the same load onto a GP-200 does go through
+  assert.equal((await onto()).problem, null);
+  assert.equal(fake.uploads.length, 1);
 });
 
 test("a place remembers what it held before, newest first", () => {

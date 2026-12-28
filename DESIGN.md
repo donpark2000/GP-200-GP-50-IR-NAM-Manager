@@ -82,7 +82,11 @@ Patches are backed up and restored with the GP-200 & GP-50 Patch Manager.
 | 2026-12-26 | **Two pedals of one model: one at a time.** With both connected nothing is read or sent, and a window asks to unplug one. When a second one comes or goes, the first has to be connected again. The record is picked by the names on the pedal; the user can choose another. No marker file is put on the pedal to identify it. | Developer (warn, unplug one, no marker); connecting again and picking by names are Claude's |
 | 2026-12-26 | **A name already used in another place of that kind: a warning, and a button offering a free name.** Not refused. | Developer |
 | 2026-12-26 | **A backup after every change**, and the "i" buttons as they are. | Claude's, accepted by the developer |
-| 2026-12-23 | *Not confirmed yet:* the full history of each place is kept; plain JavaScript modules with no build step. | Claude's proposals, built; the developer asked about both, 2026-12-26 |
+| 2026-12-28 | **The full history of each place is kept**, so an older file can be loaded again. | Claude's proposal, accepted |
+| 2026-12-28 | **Plain JavaScript modules, no build step.** TypeScript or a framework would add tools to install and update. | Claude's proposal, accepted |
+| 2026-12-28 | **A GP-200LT or GP-200JR is refused when connecting**, with a message. So is any other model that answers as something else. Neither was ever tried. | Claude's proposal, accepted; "any other" is Claude's |
+| 2026-12-28 | **The app uses no other websites**: nothing loaded from one, nothing sent to one. "Report a problem" only opens GitHub's form. | Claude's proposal, accepted |
+| 2026-12-28 | **No delete and no rename on the pedal, for all of 1.x.** | Claude's proposal, accepted |
 
 ## What is recorded
 
@@ -213,8 +217,6 @@ same name.
 
 ## Not decided
 
-- **Whether anything is loaded from or sent to other sites** (journal
-  Q15).
 - **A short code in uploaded names**, to make a same-name replacement
   easier to notice. Names are 10 characters on the GP-50 and 15 on
   the GP-200, and it would show on the pedal. Raised by Claude, not decided (journal Q11).
@@ -231,7 +233,7 @@ Revised 2026-12-23 (developer: prove uploads before anything else).
    in review (`REVIEW.md`).
 4. ~~Decide: both kinds, IRs only, or tracking only~~: both kinds, 2026-12-24,
    from the listening test on the GP-200.
-5. **Finish and publish:** help for people new to the app (developer,
+5. ~~**Finish and publish**~~: 1.0.0, 2026-12-28. Help for people new to the app (developer,
    2026-12-24; see "Decisions"; built the same day, in review), installable, on
    GitHub Pages.
 

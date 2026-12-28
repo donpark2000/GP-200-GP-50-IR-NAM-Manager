@@ -53,6 +53,27 @@ for (const [name, Fake, fault, reason] of [
   });
 }
 
+for (const [type, model] of [[3, "a GP-200LT"], [4, "a GP-200JR"], [9, "another model, unknown (type 9)"]]) {
+  test(`${model}: refused as soon as it says what it is`, async () => {
+    const pedal = new FakeGp200();
+    pedal.type = type;
+    const { result, log } = await read("GP-200", pedal);
+    assert.equal(result.error, `This is ${model}. The app only supports the GP-200 and GP-50.`);
+    assert.equal(result.unsupported, true);
+    assert.equal(result.places.length, 0);
+    assert.equal(pedal.sent.length, 1, "asked what it is, and nothing after that");
+    assert.ok(log.includes(`stopped. This is ${model}`));
+  });
+}
+
+test("a pedal that doesn't answer isn't called unsupported", async () => {
+  const pedal = new FakeGp200();
+  pedal.dead = true;
+  const { result } = await read("GP-200", pedal);
+  assert.match(result.error, /no reply/);
+  assert.equal(result.unsupported, false);
+});
+
 test("a pedal that stops answering ends the read after 3 tries; the rest is unread, not empty", async () => {
   const pedal = new FakeGp200();
   const send = pedal.output.send;

@@ -29,6 +29,7 @@ export async function loadFile({ store, slot, item, expected, ports, log, conver
 
   onStage("Checking the pedal", null);
   const before = await readNames(pedal, { ...ports, log, timing: readTiming });
+  if (before.unsupported) return { read: null, problem: `${before.error} Nothing was loaded.` };
   if (before.error) return { read: null, problem: `The ${pedal} couldn't be read, so nothing was loaded. ${before.error}` };
   const now = before.places.find((p) => p.kind === item.kind && p.number === item.number);
   if (now.state !== expected.state || now.name !== expected.name) {

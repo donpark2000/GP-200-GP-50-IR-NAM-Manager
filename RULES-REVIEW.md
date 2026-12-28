@@ -111,3 +111,34 @@ makes it a source, not a rule.
 
 D4 would come back as A1 ("never publish without OK") if this app is
 published.
+
+## Set aside: patches, global settings and long write runs
+
+Moved here from `CLAUDE.md` on 2026-12-28 (developer), word for word. They apply
+to nothing while the app only loads IRs and SnapTones. The parts that do apply
+to those stayed in `CLAUDE.md`.
+
+- **Patch writes** follow the rules below. **Global settings and style names
+  are not written until their own rules are set** with the developer (C1).
+- **No patch on either pedal is precious**, and a factory reset is
+  acceptable; Claude's tools may write any patch slot without asking first.
+  This also covers IR and SnapTone places and global settings, *for now*.
+  The developer will say if it changes, e.g. while getting patches ready
+  for a gig (developer, 2026-12-20, C3).
+- **Backups before a run**, *for now*, same proviso: no patch backup
+  before a run (ask if one seems worth it); global settings are backed up
+  before they are written; IRs and SnapTones can't be read back, so the
+  database is their backup (C4).
+- **Before a long write run**, read both usage limits and their reset
+  times; start only if the run can finish within both. The method: until
+  a run's cost has been measured, both limits need at least 10 points
+  left; once measured, at least twice the run's cost; in the weekly
+  limit's last 15%, always ask (C5).
+- **Reads:** one per patch, re-read only on a timeout or failed check, up
+  to 3 times (C7). **Restore:** one read-back compare, no automatic
+  rewrites; the user decides (C8). **GP-50 patch writes:** an
+  unacknowledged patch is sent again up to 3 times; any other problem
+  stops the run (C9). **Stop and report** if a pedal stops answering or
+  something changes that shouldn't (C10).
+- **Write-timing tests** use the GP-200's scratch slots 64-A to 64-D;
+  scratch IR and SnapTone places to be chosen (C12).

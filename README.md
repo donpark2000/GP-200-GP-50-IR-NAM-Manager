@@ -12,7 +12,8 @@ so everything can be loaded again.
 
 **Version 1.0.0.** It works on the developer's own two pedals (a GP-50 on
 firmware 1.1.0 and a GP-200 on firmware 1.8.0). Nothing has been tested on other
-models or firmware. Use it at your own risk.
+firmware. Other models aren't supported, and the app refuses a GP-200LT or GP-200JR.
+Use it at your own risk.
 
 ## What it does
 

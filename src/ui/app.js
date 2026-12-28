@@ -133,7 +133,7 @@ async function readPedal(model) {
   const read = await pedals.use(model, (ports) => readNames(model, { ...ports, log }));
   if (read.error) {
     delete state.reads[model];
-    throw new Error(`The ${model} couldn't be read. ${read.error}`);
+    throw new Error(read.unsupported ? read.error : `The ${model} couldn't be read. ${read.error}`);
   }
   state.reads[model] = read;
   if (!state.store) return;

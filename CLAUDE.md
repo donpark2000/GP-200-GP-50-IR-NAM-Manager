@@ -81,9 +81,8 @@ This project only:
 - **Words:** a **slot** is a numbered place that holds a patch, and only a
   patch; say "patch slot" where that's clearer. A patch is what's in a
   slot. User IRs and SnapTones are not in slots (developer, 2026-11-22,
-  2026-12-08; review 2026-12-20, B3). Until the developer chooses a word
-  for where an IR or SnapTone is kept, Claude says "IR place" and
-  "SnapTone place", the old journal's wording.
+  2026-12-08; review 2026-12-20, B3). An IR or SnapTone is kept in a **place**,
+  as the app says (developer, 2026-12-28).
 - **App text** no more verbose than Valeton's own software; no piling on
   safety warnings (B1). **No screen with ambiguous or contradictory
   state**; on a one-action screen, everything shown relates to that
@@ -98,15 +97,16 @@ This project only:
 - **Tools and languages:** whatever suits the job, as long as they're
   free and their licences are compatible with GPL-3.0 (developer,
   2026-12-20, B7). It is a web app (`DESIGN.md`).
-  Whether anything is loaded from or sent to other sites is still to be
-  decided (B6; journal Q15).
-- **Shared GitHub Pages host**, if the app is hosted there: no manifest
+- **The app uses no other websites:** nothing is loaded from one, and nothing
+  is sent to one (developer, 2026-12-28; B6). It only opens GitHub's issue form
+  when the user presses "Report a problem".
+- **Shared GitHub Pages host**, where the app is: no manifest
   `id`, its own cache and storage-key prefix, deletes only its own
   caches, a test that fails on a manifest `id` (developer, 2026-12-14;
   B8).
-- **Pedals:** GP-200 and GP-50. A GP-200LT or GP-200JR is accepted as a
-  GP-200 for patches, untested, and the app says so; uploads to them are
-  decided separately (B9). GP-5, GP-100, GP-150, GP-180 are out of scope:
+- **Pedals:** GP-200 and GP-50. A GP-200LT or GP-200JR is
+  refused when connecting, with a message (developer, 2026-12-28; replaces
+  B9 here). GP-5, GP-100, GP-150, GP-180 are out of scope:
   no pedal to test (B10).
 - **Licence: GPL-3.0.** Code copied from elsewhere must be
   GPL-3.0-compatible, with its notice and credit kept; code with no
@@ -118,8 +118,9 @@ This project only:
 ### Writing to the pedal
 
 Patches, global settings and styles are out of scope since 2026-12-21
-(`DESIGN.md`). The rules about them below are kept as agreed, but have
-nothing to apply to unless the scope grows again.
+(`DESIGN.md`). The rules agreed for them, and for long write runs, are in
+`RULES-REVIEW.md`, "Set aside", since 2026-12-28 (developer). If the scope
+grows again, go over them with the developer first.
 
 - **Writes from the app happen only after the user confirms in the app**
   (developer, HANDOFF.md).
@@ -127,7 +128,7 @@ nothing to apply to unless the scope grows again.
   a pedal:** commands come from captures of Valeton's software or from
   published code (C1, C2).
 - **Loading IRs and SnapTones** (developer, 2026-12-25; journal Q2):
-  - Load only: no delete, no rename, for the first release.
+  - Load only: no delete, no rename, for all of 1.x (developer, 2026-12-28).
   - Only after the user presses Load, seeing the file, the place and what it
     replaces.
   - The pedal's names are read just before (stop if that place has changed)
@@ -138,35 +139,18 @@ nothing to apply to unless the scope grows again.
   - Which places: whatever Valeton's software allows. That is User IR 1-20 on
     both, SnapTone 1-80 on the GP-50 (1-50 hold factory ones; the window says
     so) and SnapTone 1-10 on the GP-200.
-- **Patch writes** follow the rules below. **Global settings and style names
-  are not written until their own rules are set** with the developer (C1).
-- **No patch on either pedal is precious**, and a factory reset is
-  acceptable; Claude's tools may write any patch slot without asking first.
-  This also covers IR and SnapTone places and global settings, *for now*.
-  The developer will say if it changes, e.g. while getting patches ready
-  for a gig (developer, 2026-12-20, C3).
-- **Backups before a run**, *for now*, same proviso: no patch backup
-  before a run (ask if one seems worth it); global settings are backed up
-  before they are written; IRs and SnapTones can't be read back, so the
-  database is their backup (C4).
-- **Before a long write run**, read both usage limits and their reset
-  times; start only if the run can finish within both. The method: until
-  a run's cost has been measured, both limits need at least 10 points
-  left; once measured, at least twice the run's cost; in the weekly
-  limit's last 15%, always ask (C5).
+- **Nothing on either pedal is precious**, *for now*, and a factory reset is
+  acceptable; Claude's tools may write any IR or SnapTone place without asking
+  first. The developer will say if it changes, e.g. before a gig (developer,
+  2026-12-20, C3). They can't be read back, so the database is their backup (C4).
 - **Pushing from the database** (putting our record back on the pedal): when the pedal differs from
   what the database last saw, stop and ask before overwriting, unless the
   developer explicitly says to go ahead (C6).
-- **Reads:** one per patch, re-read only on a timeout or failed check, up
-  to 3 times (C7). **Restore:** one read-back compare, no automatic
-  rewrites; the user decides (C8). **GP-50 patch writes:** an
-  unacknowledged patch is sent again up to 3 times; any other problem
-  stops the run (C9). **Stop and report** if a pedal stops answering or
+- **Reads:** asked once, and again only on a timeout or failed check, up to 3
+  tries in all (C7). **Stop and report** if a pedal stops answering or
   something changes that shouldn't (C10).
 - **Pedal I/O:** remove a step only when hardware proves it unneeded
   (C11).
-- **Write-timing tests** use the GP-200's scratch slots 64-A to 64-D;
-  scratch IR and SnapTone places to be chosen (C12).
 
 ## Files: repo vs. test output vs. keepers
 

@@ -19,6 +19,9 @@ async function readGp50(reader, places) {
 
 async function readGp200(reader, places) {
   const model = gp200.decodeModel(await reader.ask("GP-200 identity", gp200.REQUESTS.identity, () => gp200.replyTo("identity")));
+  if (model !== "GP-200") { // a GP-200LT or GP-200JR has the same kind of port name, and loading onto one was never tried (developer, 2026-12-28)
+    throw Object.assign(new Error(`This is ${Object.values(gp200.MODELS).includes(model) ? `a ${model}` : `another model, ${model}`}. The app only supports the GP-200 and GP-50.`), { unsupported: true });
+  }
   reader.send(gp200.REQUESTS.editorMode); // as the Patch Manager does on connecting
   if (reader.timing.gapMs) await new Promise((r) => setTimeout(r, reader.timing.gapMs * 2));
   for (const kind of ["ir", "snapTone"]) {
@@ -41,6 +44,7 @@ const describe = (pedal, p) => `${placeLabel(pedal, p)}: ${p.state}, flag ${p.fl
 /**
  * One full read. Never throws for a pedal problem: places not read are simply
  * missing, and `error` says why, so "no answer" can't look like "empty".
+ * `unsupported`: it answered, but it's a model the app doesn't load onto.
  */
 export async function readNames(pedal, { input, output, log, timing }) {
   const { mayBeSent, read, total } = PEDALS[pedal];
@@ -49,17 +53,19 @@ export async function readNames(pedal, { input, output, log, timing }) {
   const t0 = performance.now();
   let device = null;
   let error = null;
+  let unsupported = false;
   log.info(`${pedal}: reading ${total} places`);
   try {
     device = await read(reader, places);
   } catch (e) {
     error = e.message;
+    unsupported = e.unsupported === true;
     log.error(`${pedal}: stopped. ${error}`);
   } finally {
     reader.close();
   }
   for (const p of places) log.info(`  ${describe(pedal, p)}`);
-  const result = { pedal, device, places, total, error, rereads: reader.rereads, ms: Math.round(performance.now() - t0) };
+  const result = { pedal, device, places, total, error, unsupported, rereads: reader.rereads, ms: Math.round(performance.now() - t0) };
   log.info(`${pedal}: ${summary(result)}`);
   return result;
 }

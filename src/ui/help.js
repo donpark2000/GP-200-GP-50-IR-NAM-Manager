@@ -89,7 +89,7 @@ export const HELP = [
   ["Browsers and pedals", [
     "The app works in any browser that supports Web MIDI and can save files in a folder you choose, for example Edge and Chrome on a computer. If yours can't, the app says so as soon as it opens.",
     "On an Android tablet with Chrome, connecting a GP-50 with a USB cable has worked. Loading files from a tablet hasn't been tested.",
-    "It's for the GP-50 and GP-200, and was tested on a GP-50 with firmware 1.1.0 and a GP-200 with firmware 1.8.0.",
+    "It's for the GP-50 and GP-200, and was tested on a GP-50 with firmware 1.1.0 and a GP-200 with firmware 1.8.0. The GP-200LT and GP-200JR aren't supported: the app says so when you connect one, and loads nothing.",
     "__Upload from mobile__, in the window where you choose a file or folder, is a button Edge adds for every website. You can ignore it.",
   ]],
   ["About", [

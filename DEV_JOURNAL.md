@@ -16,10 +16,6 @@ and points there rather than copying.
   route proposed is Web Bluetooth; see "Bluetooth doesn't reach the app". After 1.0.0, in a
   session of its own (2026-12-26).
 - **Q28. Why did the browser refuse the backup folder once?** See the same entry. Watch for it.
-- **Q29. What should the app do with a GP-200LT or GP-200JR?** Rule B9 says uploads to them are
-  decided separately, and they haven't been. Found 2026-12-26 by reading the code: the app
-  reads which model it is, but only shows it, so it would load files onto one. Never tried, no
-  such pedal here. Proposed (Claude): refuse them when connecting. To settle before 1.0.0.
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
   Not our way of sending: `Own Amp` was sent the same way, one place lower and
@@ -37,17 +33,13 @@ and points there rather than copying.
   the pedal. (2026-12-21.)
 - **Next monthly survey, about 2027-01-09:** leads are collected in
   `SURVEY.md`, "For the next survey". Not to be raised before then.
-- **Q15. May the web app load from or send to other sites?** Hosting is
-  decided: GitHub Pages, as an installable PWA (developer, 2026-12-23).
-  The repo is public since 2026-12-25; until hosting, the app is run locally. All
-  Pages projects under one account share one site's browser storage.
-  The user's files are never sent to one: the help says so, and it stays
-  (developer, 2026-12-25). Still open only for anything else, such as loading
-  something from another site; nothing needs it today.
-  (2026-12-22; narrowed 2026-12-23, 2026-12-25.)
 
 ## Resolved
 
+- **Q29. A GP-200LT or GP-200JR** is refused when connecting, as soon as it says what it is
+  (developer, 2026-12-28; entry "The answers, and 1.0.0").
+- **Q15. Other websites:** the app uses none (developer, 2026-12-28; `CLAUDE.md`, "The app").
+  Checked that day: the only outside address in the code is GitHub's issue form.
 - **Q26. The app open in two windows at once** could undo records. Now only one window or
   tab works at a time (developer's yes, 2026-12-26; `src/ui/one-window.js`). Not covered:
   Edge and Chrome open on the same data folder.
@@ -1852,7 +1844,7 @@ that they aren't supported (Q29); then publish 1.0.0 and create the GitHub relea
 For accepted lessons: read `REGISTER.md` first, change the `ai-dev-practices` repo, and remind the
 developer to upload the new zip.
 
-## 2026-12-26: Status (start here next session)
+## 2026-12-26: Status (superseded 2026-12-28)
 
 - **Done:** everything for 1.0.0 is on `main`: `src/version.js`, README, help. The published
   app is still test version 14.
@@ -1865,3 +1857,22 @@ developer to upload the new zip.
 - **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder
   `2026-12-23_upload-test` meanwhile. Q28, the backup folder refused once.
 - **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-28: The answers, and 1.0.0
+
+**The developer said yes to every proposal** in "Waiting for the developer's answers": the release,
+the two choices, rules R1-R5, and the lessons as proposed there.
+
+**GP-200LT and GP-200JR (Q29):** refused on connecting, on the Home page: "This is a GP-200LT. The app only
+supports the GP-200 and GP-50." The check comes right after the pedal says what it is, so that question
+is the only message sent. Every read passes it, so a load checks it too. Claude's addition: any other
+model number is refused as well. Our GP-200 answers 2 (`tests/fixtures/real-replies.json`).
+*Not proven:* that a real LT or JR answers 3 or 4. The numbers come from published code; there's no such pedal here.
+
+**Checked:** suite 99 pass (94 before; 5 new). With the check taken out, exactly the four tests of it
+fail. On the page with pretend pedals: types 3, 4 and 9 refused with one message sent each, and the
+GP-200 and GP-50 still connect.
+
+**Rules:** the ones for patches, global settings and long write runs are now in `RULES-REVIEW.md`, "Set
+aside", word for word. What also applies to IRs and SnapTones stayed in `CLAUDE.md`: nothing on the
+pedals is precious, how reads are repeated, stop and report.

@@ -41,6 +41,7 @@ class FakePedal {
 export class FakeGp50 extends FakePedal {
   constructor() {
     super();
+    this.pieceSize = 19; // bytes of a reply in one message; 100 by Bluetooth
     this.irs = Array.from({ length: 20 }, (_, i) => ({ flag: 1, name: `User IR ${i + 1}` }));
     this.snapTones = Array.from({ length: 80 }, (_, i) => ({ flag: 1, name: i < 50 ? `Factory ${i + 1}` : `Empty ${i - 49}` }));
   }
@@ -69,8 +70,9 @@ export class FakeGp50 extends FakePedal {
       ? [2, 1, 1, 0, 9, 1, 1, 4, 0, 0, 1, 1, 0]
       : [...table.map((p) => p.flag), ...table.flatMap((p) => nameField(p.name))];
     const all = [0x12, payload[1], ...data];
-    const total = Math.ceil(all.length / 19);
-    return Array.from({ length: total }, (_, i) => gp50.buildFrame(total, i, all.slice(i * 19, (i + 1) * 19)));
+    const n = this.pieceSize;
+    const total = Math.ceil(all.length / n);
+    return Array.from({ length: total }, (_, i) => gp50.buildFrame(total, i, all.slice(i * n, (i + 1) * n)));
   }
 }
 

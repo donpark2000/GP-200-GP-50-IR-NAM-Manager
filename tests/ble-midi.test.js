@@ -4,14 +4,16 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { connectBleMidi, toPacket, unpacker } from "../src/core/ble-midi.js";
 import { toHex } from "../src/core/bytes.js";
-import { isGp50Port, REQUESTS } from "../src/core/gp50-names.js";
+import { decodeFirmware, decodePlaces, isGp50Port, replyTo, REQUESTS } from "../src/core/gp50-names.js";
 import { Logger } from "../src/core/log.js";
 import { compareReads, readNames } from "../src/core/name-check.js";
 import { fakeBluetooth, toPackets } from "../src/dev/fake-bluetooth.js";
 import { FakeGp50 } from "../src/dev/fake-pedals.js";
 
 const FAST = { timeoutMs: 60, gapMs: 0, quietMs: 1 };
-const real = JSON.parse(readFileSync(new URL("fixtures/real-replies.json", import.meta.url), "utf8"))["GP-50"];
+const fixtures = JSON.parse(readFileSync(new URL("fixtures/real-replies.json", import.meta.url), "utf8"));
+const real = fixtures["GP-50"];
+const realPackets = fixtures["GP-50 Bluetooth"];
 const fromHex = (s) => Uint8Array.from(s.split(" "), (h) => parseInt(h, 16));
 
 function unpack(packets) {
@@ -25,7 +27,7 @@ function unpack(packets) {
 async function connect(fake) {
   const log = new Logger({ now: () => 0 });
   log.debugEnabled = true;
-  const ports = await connectBleMidi({ bluetooth: fake, log, accept: isGp50Port, stepMs: 60 });
+  const ports = await connectBleMidi({ bluetooth: fake, log, accept: isGp50Port, stepMs: 60, againMs: 1 });
   return { ports, log, text: () => log.lines.join("\n") };
 }
 
@@ -35,6 +37,26 @@ test("requests go out as the published bytes, each in one packet", () => {
   assert.equal(toHex(toPacket(REQUESTS.snapTones)).replaceAll(" ", ""), "8080f0030500010000000201020204f7");
   assert.throws(() => toPacket(new Uint8Array(19)), /21 bytes don't fit/);
   assert.equal(toPacket(new Uint8Array(18)).length, 20);
+});
+
+test("our pedal's real packets give the names, and the pretend pedal sends the same bytes", () => {
+  const messages = unpack(realPackets.flatMap((r) => r.packets).map(fromHex));
+  assert.equal(messages.messages.length, 20);
+  assert.deepEqual(messages.problems, []);
+  const places = {};
+  for (const [i, what] of ["settings", "irs", "snapTones"].entries()) {
+    assert.equal(realPackets[i].sent, toHex(toPacket(REQUESTS[what])));
+    const reply = replyTo(what);
+    const data = unpack(realPackets[i].packets.map(fromHex)).messages.map((m) => reply.push(fromHex(m))).at(-1);
+    if (what === "settings") assert.equal(decodeFirmware(data), "1.1.0");
+    else places[what] = decodePlaces(what === "irs" ? "ir" : "snapTone", data);
+  }
+  const loaded = Object.values(places).flat().filter((p) => p.state === "loaded").map((p) => [p.kind, p.number, p.name]);
+  assert.deepEqual(loaded, [["ir", 1, "Marshall 1"], ["snapTone", 51, "Jcm800"], ["snapTone", 56, "Val Amp"]]);
+  const pedal = new FakeGp50();
+  pedal.pieceSize = 100;
+  pedal.load(...loaded[0]);
+  assert.deepEqual(toPackets(pedal.reply(REQUESTS.irs)).map(toHex), realPackets[1].packets);
 });
 
 test("our pedal's real replies survive any packet size, with or without the last time stamp", () => {
@@ -62,7 +84,7 @@ test("several messages in one packet, and other MIDI in between", () => {
 });
 
 test("a lost packet is reported, and doesn't spoil the next message", () => {
-  const [first] = toPackets([fromHex(real[0].replies[0])]); // its other packets never come
+  const [first] = toPackets([fromHex(real[0].replies[0])], { size: 20 }); // its other packets never come
   const got = unpack([first, ...toPackets([fromHex("f0 03 f7")])]);
   assert.deepEqual(got.messages, ["f0 03 f7"]);
   assert.match(got.problems.join(), /broke off after 18 bytes/);
@@ -81,7 +103,7 @@ test("the names read by Bluetooth are the ones read by USB, and only the three r
   assert.deepEqual(compareReads(usb, ble), { pedal: "GP-50", compared: 100, total: 100, changes: [] });
   assert.equal(ble.device, "GP-50, firmware 1.1.0");
   assert.deepEqual(fake.written.map(toHex), Object.values(REQUESTS).map((r) => `80 80 ${toHex(r)}`));
-  assert.ok(ports.stats.packets > 200 && ports.stats.longest === 20, JSON.stringify(ports.stats));
+  assert.deepEqual([ports.stats.packets, ports.stats.longest], [1 + 4 + 14, 212]);
   assert.match(text(), /"GP-50 BLE" chosen[^]*connecting, done[^]*allows read, writeWithoutResponse, notify[^]*DEBUG ~> 80 80 f0[^]*DEBUG <~ 80 80 f0/);
   ports.close();
   assert.ok(!fake.connected);
@@ -92,7 +114,7 @@ test("the names read by Bluetooth are the ones read by USB, and only the three r
 test("a packet lost on the way: the names are read again", async () => {
   const fake = fakeBluetooth();
   let n = 0;
-  fake.drop = () => ++n === 30;
+  fake.drop = () => ++n === 3;
   const { ports, log, text } = await connect(fake);
   const read = await readNames("GP-50", { ...ports, log, timing: FAST });
   assert.equal(read.error, null);
@@ -103,13 +125,28 @@ test("a packet lost on the way: the names are read again", async () => {
 test("the connection lost halfway: the read stops, says so, and sends nothing more", async () => {
   const fake = fakeBluetooth();
   let n = 0;
-  fake.drop = () => { if (++n === 30) fake.lose(); return false; }; // in the IR names
+  fake.drop = () => { if (++n === 3) fake.lose(); return false; }; // in the IR names
   const { ports, text } = await connect(fake);
   const read = await readNames("GP-50", { ...ports, log: new Logger(), timing: FAST });
   assert.equal(read.error, "The Bluetooth connection was lost.");
   assert.equal(fake.written.length, 2);
   assert.equal(read.places.length, 0);
   assert.match(text(), /WARN {2}The Bluetooth connection was lost/);
+});
+
+test("a link that drops while connecting is made again, up to 3 tries, with nothing sent meanwhile", async () => {
+  for (const dropsFirst of [1, 2]) {
+    const fake = fakeBluetooth({ dropsFirst });
+    const { ports, text } = await connect(fake);
+    assert.equal(fake.connects, dropsFirst + 1);
+    assert.equal(fake.written.length, 0);
+    assert.match(text(), /looking for its MIDI service, try 1 of 3: GATT Server is disconnected/);
+    const read = await readNames("GP-50", { ...ports, log: new Logger(), timing: FAST });
+    assert.equal(read.error, null, "the lost links are forgotten once one holds");
+  }
+  const never = fakeBluetooth({ dropsFirst: 9 });
+  await assert.rejects(connect(never), /stopped while looking for its MIDI service\. GATT Server is disconnected/);
+  assert.equal(never.connects, 3);
 });
 
 test("a write the browser refuses stops the read", async () => {
@@ -131,6 +168,7 @@ test("connecting: each way it can fail has its own words, and lets go of the ped
   const audio = fakeBluetooth({ name: "GP-50 Audio", hasMidi: false });
   await assert.rejects(connect(audio), /stopped while looking for its MIDI service\. No Services/);
   assert.ok(!audio.connected);
+  assert.equal(audio.connects, 1, "a device without MIDI isn't tried again");
   const stuck = fakeBluetooth();
   const choose = stuck.requestDevice;
   stuck.requestDevice = async (o) => { const d = await choose(o); d.gatt.connect = () => new Promise(() => {}); return d; };

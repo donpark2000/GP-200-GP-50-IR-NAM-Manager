@@ -1,11 +1,12 @@
 // A pretend GP-50 on Bluetooth: navigator.bluetooth's part, in front of the pretend pedal.
-// What the real one's packets look like isn't known yet: the split into packets here is from
-// the BLE-MIDI format. To be checked against the first real log (journal, Q27).
+// It answers as our pedal did on 2026-12-28: longer pieces than by USB, each message whole in one
+// packet, and no time stamp before F7 (tests/ble-midi.test.js checks the bytes). toPackets can
+// also cut them smaller, as the BLE-MIDI format allows and another device or computer may do.
 
 import { FakeGp50 } from "./fake-pedals.js";
 
 /** Messages as BLE-MIDI packets of up to `size` bytes. `stampEnd`: a time stamp before each F7. */
-export function toPackets(messages, { size = 20, stampEnd = true, stamp = () => 0x80 } = {}) {
+export function toPackets(messages, { size = 244, stampEnd = false, stamp = () => 0x80 } = {}) {
   const packets = [];
   for (const msg of messages) {
     let packet = [0x80, stamp(), 0xf0];
@@ -26,10 +27,11 @@ export function toPackets(messages, { size = 20, stampEnd = true, stamp = () => 
   return packets.map((p) => Uint8Array.from(p));
 }
 
-export function fakeBluetooth({ pedal = new FakeGp50(), name = "GP-50 BLE", packets = {}, cancel = false, hasMidi = true } = {}) {
+export function fakeBluetooth({ pedal = new FakeGp50(), name = "GP-50 BLE", packets = {}, cancel = false, hasMidi = true, dropsFirst = 0 } = {}) {
+  pedal.pieceSize = 100;
   const heard = { port: [], device: [] };
   const on = (list) => ({ addEventListener: (_, fn) => list.push(fn), removeEventListener: (_, fn) => { const i = list.indexOf(fn); if (i >= 0) list.splice(i, 1); } });
-  const fake = { pedal, written: [], asked: null, connected: false, failWrites: false, drop: null };
+  const fake = { pedal, written: [], asked: null, connects: 0, connected: false, failWrites: false, drop: null };
   const error = (kind, text) => Object.assign(new Error(text), { name: kind });
   let listening = false;
 
@@ -57,7 +59,9 @@ export function fakeBluetooth({ pedal = new FakeGp50(), name = "GP-50 BLE", pack
   const device = {
     name, ...on(heard.device),
     gatt: {
-      connect: async () => { fake.connected = true; return { getPrimaryService: async () => { if (!hasMidi) throw error("NotFoundError", "No Services matching UUID found in Device."); return service; } }; },
+      connect: async () => { fake.connected = true; fake.connects++; return { getPrimaryService: async () => {
+        if (fake.connects <= dropsFirst) { fake.lose(); throw error("NetworkError", "GATT Server is disconnected. Cannot retrieve services."); }
+        if (!hasMidi) throw error("NotFoundError", "No Services matching UUID found in Device."); return service; } }; },
       disconnect: () => fake.lose(),
     },
   };

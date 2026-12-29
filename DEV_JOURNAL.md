@@ -1944,13 +1944,65 @@ If the services are then found, that was it. If not, the pairing is ruled out, a
 
 Logs in `2026-12-28_bluetooth`: the developer's, and `claude-headless.log`.
 
-## 2026-12-28: Status (start here next session)
+## 2026-12-28: Status (superseded by the next)
 
 - **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
 - **With the developer:** remove "GP-50 BLE" in Windows' Bluetooth settings, without pairing it again. Then Claude
   can run the same read from here (entry above).
 - **Then:** if it passes, ask to publish the trial page for the tablet. If both pass, decide about loading files by
   Bluetooth. If it fails, the log says at which step.
+- **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
+  and connect both pedals.
+- **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).
+- **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder `2026-12-23_upload-test`
+  meanwhile. Q28, the backup folder refused once.
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-28: Bluetooth on the PC: it reads, without the pairing
+
+**With "GP-50 BLE" removed from Windows (18:10:27) and not paired again, the developer's next read worked:** 100 of 100 places
+in 2.1 s, no re-reads, none changed against the read by USB. USB takes 0.3 s. The old pairing was the only thing we know to have
+changed; whether the pedal was also turned off and on wasn't reported. So the pairing is very probably the cause.
+
+**Not reliable yet: about every other connection fails.** Repeated reads from here, in a separate Edge:
+
+| Read | Pause before | Result |
+|---|---|---|
+| A1 | - | fine |
+| A2 | 0.3 s | lost while looking for the service |
+| B1 | - | not finished when looked at after 21 s; unclear |
+| B2, B3 | 5 s | lost, fine |
+| B4, B5 | 2 s | lost, fine |
+| B6 | 0.3 s | lost |
+| B7 | 0.3 s | not finished after 21 s; unclear |
+
+A longer pause doesn't help. The run was cut off before its log was saved, so B is from its printed lines only. The pass mark, two
+reads in a row, is **not met**.
+
+**Built, not yet tried on the pedal:** when the link drops while connecting, it's made again, up to 3 tries. Nothing has been
+sent to the pedal by then.
+
+**What the pedal's packets look like** (the developer's log; now in `tests/fixtures/real-replies.json`): the same messages as by
+USB, in pieces of 100 bytes instead of 19. Each message is whole in one packet of up to 212 bytes, as `80 80 F0 ... F7`, with no
+time stamp before F7. About one packet every 0.1 s, so about 2 KB a second from the pedal. The pretend pedal now does the same.
+
+**Suite:** 110 pass (2 new).
+
+**Valeton Suite on the PC doesn't connect** (developer), and didn't before today's change either. Asked whether our app was
+holding the pedal: no. At 18:16 Windows had it as disconnected, it was announcing itself, and nothing of ours was running.
+*Likely, not proven:* Valeton Suite reaches it through Windows' own MIDI port, which exists only while the pedal is paired
+(2026-12-26: that port was listed, and Valeton Suite connected). The old pairing was broken, and now there's none.
+If so, **a fresh pairing should bring Valeton Suite back, and the question is whether our page then still works.** A user would
+want both. The pedal showed "paired" long after our read (developer); not explained.
+
+## 2026-12-28: Status (start here next session)
+
+- **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
+- **With the developer:** pair the GP-50 with Windows again, then try Valeton Suite on the PC (entry above).
+- **Then Claude:** repeated reads on the pedal, with the pairing in place, and with "connect again" built in. Only when the
+  developer isn't using the pedal: it takes one connection at a time, as far as seen.
+- **Then:** if they pass, ask to publish the trial page for the tablet. If both pass, decide about loading files by
+  Bluetooth.
 - **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
   and connect both pedals.
 - **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).

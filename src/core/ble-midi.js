@@ -19,6 +19,8 @@ const PACKET_MAX = 20;
 /** For the whole reply, and Bluetooth is slower than USB. A first guess, to set from the trial. */
 export const BLE_TIMING = Object.freeze({ timeoutMs: 10000, gapMs: 50, quietMs: 1000 });
 const STEP_MS = 30000;
+/** Connecting again right after a disconnect fails about every other time on our pedal (journal, 2026-12-28). */
+const LINK_TRIES = 3;
 
 /** One whole message as one packet. */
 export function toPacket(msg) {
@@ -72,7 +74,7 @@ function inWords(e, step) {
  * @param {(name: string) => boolean} accept whether a device of this name may be used
  * @returns {{ name, input, output, stats, close }} input and output as Web MIDI has them
  */
-export async function connectBleMidi({ bluetooth, log, accept, stepMs = STEP_MS }) {
+export async function connectBleMidi({ bluetooth, log, accept, stepMs = STEP_MS, againMs = 500 }) {
   if (!bluetooth) throw new Error("This browser can't use Bluetooth. Use Edge or Chrome.");
   let step = "choosing";
   let device = null;
@@ -111,9 +113,19 @@ export async function connectBleMidi({ bluetooth, log, accept, stepMs = STEP_MS 
     log.info(`Bluetooth: "${device.name}" chosen`);
     if (!accept(device.name)) throw Object.assign(new Error(`“${device.name ?? "That device"}” isn't a GP-50. Choose “GP-50 BLE”.`), { ours: true });
     device.addEventListener("gattserverdisconnected", lost);
-    const server = await during("connecting", () => device.gatt.connect());
-    const service = await during("looking for its MIDI service", () => server.getPrimaryService(MIDI_SERVICE));
-    const port = await during("opening its MIDI service", () => service.getCharacteristic(MIDI_CHARACTERISTIC));
+    let port;
+    for (let attempt = 1; !port; attempt++) {
+      problem = null;
+      try {
+        const server = await during("connecting", () => device.gatt.connect());
+        const service = await during("looking for its MIDI service", () => server.getPrimaryService(MIDI_SERVICE));
+        port = await during("opening its MIDI service", () => service.getCharacteristic(MIDI_CHARACTERISTIC));
+      } catch (e) {
+        if (e.name !== "NetworkError" || attempt === LINK_TRIES) throw e;
+        log.warn(`Bluetooth, ${step}, try ${attempt} of ${LINK_TRIES}: ${e.message}`);
+        await new Promise((r) => setTimeout(r, againMs));
+      }
+    }
     const can = ["read", "write", "writeWithoutResponse", "notify"].filter((p) => port.properties[p]);
     log.info(`Bluetooth: the MIDI service allows ${can.join(", ") || "nothing"}`);
 

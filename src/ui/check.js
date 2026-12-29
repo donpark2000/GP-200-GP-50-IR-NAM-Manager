@@ -1,5 +1,6 @@
-// The name check page (journal, "Name check (Q18)"). Read only.
+// The name check page (journal, "Name check (Q18)"), and the Bluetooth trial (Q27). Read only.
 
+import { BLE_TIMING, connectBleMidi } from "../core/ble-midi.js";
 import { Logger } from "../core/log.js";
 import { compareReads, describeComparison, PEDALS, placeLabel, readNames, summary } from "../core/name-check.js";
 
@@ -7,7 +8,7 @@ const $ = (sel) => document.querySelector(sel);
 const fake = new URLSearchParams(location.search).has("fake");
 const log = new Logger();
 log.debugEnabled = true;
-const lastFullRead = {}; // by pedal
+const lastFullRead = {}; // by pedal: { result, by }
 let access = null;
 
 const say = (text) => { $("#status").textContent = text; };
@@ -39,33 +40,48 @@ function findPort(ports, pedal, direction) {
   return found[0];
 }
 
-async function run(pedal) {
+/** @returns {{ input, output, close }} */
+async function openUsb(pedal) {
+  const m = await midi();
+  const ports = [findPort(m.inputs, pedal, "input"), findPort(m.outputs, pedal, "output")];
+  const close = () => Promise.allSettled(ports.map((p) => p.close()));
+  try {
+    for (const p of ports) await p.open();
+  } catch (e) {
+    await close();
+    throw e;
+  }
+  return { input: ports[0], output: ports[1], close };
+}
+
+async function openBluetooth(pedal) {
+  const bluetooth = fake ? (window.fakeBluetooth ??= (await import("../dev/fake-bluetooth.js")).fakeBluetooth()) : navigator.bluetooth;
+  return connectBleMidi({ bluetooth, log, accept: PEDALS[pedal].isPort });
+}
+
+async function run(pedal, by) {
   const buttons = [...document.querySelectorAll("button")];
   buttons.forEach((b) => { b.disabled = true; });
-  say(`Reading the ${pedal}…`);
-  const opened = [];
+  say(`Reading the ${pedal} by ${by}…`);
+  log.info(`--- ${pedal} by ${by}`);
+  let ports = null;
   try {
-    const m = await midi();
-    const input = findPort(m.inputs, pedal, "input");
-    const output = findPort(m.outputs, pedal, "output");
-    for (const port of [input, output]) {
-      await port.open();
-      opened.push(port);
-    }
-    const result = await readNames(pedal, { input, output, log });
+    ports = await (by === "USB" ? openUsb(pedal) : openBluetooth(pedal));
+    const result = await readNames(pedal, { ...ports, log, timing: by === "USB" ? undefined : BLE_TIMING });
+    if (ports.stats) log.info(`Bluetooth: ${ports.stats.packets} packets, ${ports.stats.bytes} bytes, the longest ${ports.stats.longest}`);
     const before = lastFullRead[pedal];
-    const comparison = before ? compareReads(before, result) : null;
+    const comparison = before ? compareReads(before.result, result) : null;
     if (comparison) describeComparison(comparison).forEach((line) => log.info(line));
-    if (!result.error) lastFullRead[pedal] = result;
-    show(result, comparison);
-    say(result.error ? `The ${pedal} read stopped early.` : `${pedal} read.`);
+    if (!result.error) lastFullRead[pedal] = { result, by };
+    show(result, by, comparison, before?.by);
+    say(result.error ? `The ${pedal} read stopped early.` : `${pedal} read by ${by}.`);
   } catch (e) {
     log.error(`${e.name}: ${e.message}`);
     say(e.name === "SecurityError" || e.name === "NotAllowedError"
       ? "MIDI access was blocked. Allow MIDI devices for this site in the browser's site settings, then try again."
       : e.message);
   } finally {
-    await Promise.allSettled(opened.map((port) => port.close()));
+    await ports?.close();
     buttons.forEach((b) => { b.disabled = false; });
   }
 }
@@ -85,18 +101,18 @@ function table(pedal, title, places, changed, withSum) {
     el("tbody", {}, ...rows));
 }
 
-function show(result, comparison) {
+function show(result, by, comparison, byBefore) {
   const changed = new Map(comparison?.changes.map((c) => [c.after, c.before]));
   const of = (kind) => result.places.filter((p) => p.kind === kind);
   const withSum = result.pedal === "GP-200";
   const snapTones = of("snapTone").filter((p) => p.state !== "factory" || changed.has(p));
   const factory = result.places.length - of("ir").length - snapTones.length;
   const section = el("section", { id: `result-${result.pedal}` },
-    el("h2", { textContent: result.pedal }),
+    el("h2", { textContent: `${result.pedal} by ${by}` }),
     el("p", { textContent: summary(result), className: result.error ? "problem" : "" }));
   if (comparison) {
     const names = comparison.changes.map((c) => placeLabel(result.pedal, c.after)).join(", ");
-    section.append(el("p", { textContent: `Compared with the read before: ${comparison.compared} of ${comparison.total} places compared, ${names ? `changed: ${names}` : "none changed"}.` }));
+    section.append(el("p", { textContent: `Compared with the read before, by ${byBefore}: ${comparison.compared} of ${comparison.total} places compared, ${names ? `changed: ${names}` : "none changed"}.` }));
   }
   section.append(el("div", { className: "tables" },
     table(result.pedal, "User IRs", of("ir"), changed, withSum),
@@ -120,7 +136,7 @@ function saveLog() {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-for (const b of document.querySelectorAll("[data-pedal]")) b.addEventListener("click", () => run(b.dataset.pedal));
+for (const b of document.querySelectorAll("[data-pedal]")) b.addEventListener("click", () => run(b.dataset.pedal, b.dataset.by));
 $("#save").addEventListener("click", saveLog);
 document.querySelectorAll("button").forEach((b) => { b.disabled = false; });
-say(fake ? "Using fake pedals." : "Connect a pedal by USB, then read it.");
+say(fake ? "Using fake pedals." : "Ready.");

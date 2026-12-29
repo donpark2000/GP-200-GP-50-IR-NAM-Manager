@@ -13,8 +13,8 @@ and points there rather than copying.
 
 - **Q27. Bluetooth for the GP-50: build it, and does it work on the developer's tablet?** Web MIDI
   reached the pedal over Bluetooth on neither the PC nor the tablet (developer, 2026-12-26). The
-  route proposed is Web Bluetooth; see "Bluetooth doesn't reach the app". After 1.0.0, in a
-  session of its own (2026-12-26).
+  route is Web Bluetooth. Built for reading names on the trial page (2026-12-28); waiting for the
+  developer's test on the PC, then the tablet. See "Bluetooth trial: reading names".
 - **Q28. Why did the browser refuse the backup folder once?** See the same entry. Watch for it.
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
@@ -1863,13 +1863,59 @@ real Edge and stored its 57 files; the Claude app's browser pane refuses it, as 
 **The standards skill** is updated, and saved to the developer's claude.ai account with `SavePlugin`, as agreed on
 2026-12-20. No zip to upload.
 
-## 2026-12-28: Status (start here next session)
+## 2026-12-28: Status (superseded by the next)
 
 - **Done:** 1.0.0 is published and released. No proposals are waiting for an answer.
 - **Next, in a session of its own:** Bluetooth for the GP-50 (Q27): connect and read names only at first, on the
   PC and the tablet.
 - **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
   and connect both pedals.
+- **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder `2026-12-23_upload-test`
+  meanwhile. Q28, the backup folder refused once.
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-28: Bluetooth trial: reading names
+
+The developer chose to do it in the same session as the release.
+
+**Goal:** can the app reach the GP-50 by Bluetooth through Web Bluetooth, and read the same names as by USB?
+Reading only; nothing is loaded this way yet.
+
+**Pass, on the PC (Edge), with the USB cable unplugged:** two reads in a row by Bluetooth, each 100 of 100
+places, and "none changed" against a read by USB just before. **Then the same on the tablet.**
+**To learn from the log:** how long a read takes, how the pedal splits its replies into packets, whether any
+had to be asked again, and whether the pedal's name shows in the browser's window.
+
+**Which route it took** can't be mistaken this time: the Bluetooth button only uses Web Bluetooth, never a MIDI port.
+
+**Found in published code first:**
+- `davidfalcaoneto/Editor_GP-5_GP-50` now says that Bluetooth works on a real GP-50: patches loaded live, saved and
+  read back, 2026-11-19. On 2026-12-26 we noted it hadn't confirmed all of it. Its licence is now MIT, not custom.
+- `helvecioneto/gp5-wc` (GP-5) asks for the IR and SnapTone names by Bluetooth with exactly our bytes, after `80 80`.
+- Not published, as far as seen: loading an IR or a NAM by Bluetooth.
+
+**Built:** `src/core/ble-midi.js` gives a Bluetooth pedal the same `input` and `output` as a USB one, so the reader and
+its list of allowed messages are unchanged. Only a device named GP-50 is used. A request must fit one packet of
+20 bytes, which the three reads do; loading files would need more. The time limit for a reply is 10 s instead of 2.5 s,
+a guess. `check.html` has a button for it, and compares each read with the one before, whichever way it was made.
+
+**Checked:** suite 108 pass (9 new). The pedal's real replies, recorded by USB, are cut into packets of six sizes and put
+back together, with every possible time stamp. Lost packet, lost connection, refused write, wrong device and no answer each
+end as they should. Three deliberate breaks were each caught. **Not proven:** anything about the real pedal. The pretend one's
+packets (`src/dev/fake-bluetooth.js`) come from the BLE-MIDI format; correct them from the first real log.
+
+**The tablet** needs an `https` address for Web Bluetooth, so the trial page would have to be published. To ask after
+the PC test.
+
+## 2026-12-28: Status (start here next session)
+
+- **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
+- **With the developer:** the PC test in the entry above. Log to `2026-12-28_bluetooth` in the testing folder.
+- **Then:** if it passes, ask to publish the trial page for the tablet. If both pass, decide about loading files by
+  Bluetooth. If it fails, the log says at which step.
+- **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
+  and connect both pedals.
+- **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).
 - **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder `2026-12-23_upload-test`
   meanwhile. Q28, the backup folder refused once.
 - **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.

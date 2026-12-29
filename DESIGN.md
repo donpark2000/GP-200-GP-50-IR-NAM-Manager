@@ -240,4 +240,4 @@ Revised 2026-12-23 (developer: prove uploads before anything else).
 The code: `src/core` (no screens, reusable), `src/ui`, `src/vendor` (the
 converter), `src/dev` (fake pedals and folder). `index.html?fake` runs with
 fake pedals. `check.html` is the read-only name check, not published; since 2026-12-28 it also
-reads a GP-50 by Bluetooth, on trial (`src/core/ble-midi.js`; journal Q27).
+reads a GP-50 by Bluetooth, a trial set aside on 2026-12-28 (`src/core/ble-midi.js`; journal Q27).

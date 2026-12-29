@@ -11,10 +11,6 @@ and points there rather than copying.
 
 ## Open questions
 
-- **Q27. Bluetooth for the GP-50: build it, and does it work on the developer's tablet?** Web MIDI
-  reached the pedal over Bluetooth on neither the PC nor the tablet (developer, 2026-12-26). The
-  route is Web Bluetooth. Built for reading names on the trial page (2026-12-28); waiting for the
-  developer's test on the PC, then the tablet. See "Bluetooth trial: reading names".
 - **Q28. Why did the browser refuse the backup folder once?** See the same entry. Watch for it.
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
@@ -126,6 +122,9 @@ and points there rather than copying.
   (GP-200 style rename command)** (2026-12-21): closed unanswered. Q7 is
   out of scope; Q5 mattered for choosing between editors, and that choice
   is made.
+- **Q27. Bluetooth for the GP-50: build it, and does it work on the developer's tablet?** Not in this app
+  (2026-12-28): the developer finds it not so important for IRs and SnapTones. It reads names on the PC, only
+  after pairing mode is switched on, with retries. Never tried on the tablet. It matters for live control (Q9).
 - **Q9. A live-control screen: build it, and when?** (2026-12-21,
   developer.) A separate project, started later, not part of this editor.
   Everything found so far, with adapters for the GP-200, is in
@@ -2066,10 +2065,38 @@ exactly how long the mode lasts, whether a connection ends it, and whether the d
 
 The trial page and `src/core/ble-midi.js` can stay: the app doesn't use them.
 
-## 2026-12-28: Status (start here next session)
+## 2026-12-28: Status (superseded by the next)
 
 - **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
 - **With the developer:** whether to go on with Bluetooth. Claude recommends setting it aside and keeping USB (entry above).
+- **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
+  and connect both pedals.
+- **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).
+- **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder `2026-12-23_upload-test`
+  meanwhile. Q28, the backup folder refused once.
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-28: Bluetooth set aside here; what it means for live control
+
+**Developer:** Bluetooth is "not so important" for IRs and SnapTones, but much preferred to a cable for the live-control screen on
+the tablet, a separate project (Q9; `..\Live-Pedal-Control\HANDOFF.md`, not started).
+
+**Found since that handoff was written** (read in its README; not run by us): `davidfalcaoneto/Editor_GP-5_GP-50`, MIT, updated
+2026-12-24, now has a stage screen for a tablet ("Ao vivo"): a button per module, CTL 1/2, tap tempo, patch changes, 2 banks of 4 patch buttons.
+It runs in Chrome on Android by USB or Bluetooth. It says that its live commands were all tested on a GP-50 by USB, that changes
+stay in the pedal's working memory until saved, and that the pedal reports changes made on it. By Bluetooth it reports only one test,
+of writing a patch.
+
+**What today's trial says about live control:** a button press is one short message, not a list of 14 pieces, so the slow reads
+here don't predict it. Pieces lost on the way to us were seen only in the long list. *Not measured:* messages lost on the way to the
+pedal, the delay of a button press, an hour's steadiness, and whether pairing mode is needed each time on Android.
+
+**Suggested first step:** try that screen on the tablet before building anything.
+
+## 2026-12-28: Status (start here next session)
+
+- **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
+- **Bluetooth:** set aside in this app (Q27). Of interest for the separate Live Pedal Control project (entry above).
 - **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
   and connect both pedals.
 - **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).

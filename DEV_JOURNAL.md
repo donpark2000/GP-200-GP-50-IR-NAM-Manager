@@ -197,41 +197,17 @@ repo `donpark2000/Valeton-Pedal-Editor`.
 
 ## Proposed additions to the standards skill
 
-- **Read the predecessor project's notes on a topic before researching
-  it** *(candidate)*. A new project spun out of an old one should search
-  the old journal for each topic (names of tools, repos, features) before
-  a survey or experiment, even when the handoff seems complete.
-  *Evidence:* the Stage 1 survey here re-read VLTN Tone Studio and
-  drewmerc302/valeton-gp50 from scratch; the sibling journal had read
-  both a month earlier, with findings the handoff didn't mention (an
-  effect list not to redistribute, the IR/SnapTone firmware report).
+Reviewed with the developer 2026-12-28. The accepted ones are in the skill (`ai-dev-practices`, 517d616), each
+marked experimental, with its evidence in `REGISTER.md`: which route a success took; a field's name isn't
+evidence; a web app's files as one set; what a screen shows; read the older project's notes first. Dropped: look
+before creating a file (Claude's tools enforce it).
 
-- **Hands-on test steps that tick themselves** *(candidate)*. When the
-  test tool can see a step happen, it marks it done and shows the next
-  one, and prepares exact names and places itself. *Evidence:* in the
-  folder trial's first run a dense list of steps ended with "all done",
-  while the log showed no restart at all, so three of six went untested.
+**Keep watching:**
 
-- **A field named in someone's code isn't evidence of what it holds**
-  *(candidate)*. Find one real message and decode it before designing on
-  it. *Evidence:* two projects' code names a `sum` in the GP-200's name
-  reply, which would have allowed checking contents; the one captured
-  reply has 0 there.
-- **A web app's files must arrive as one set** (WEB-UI). With a plain local server
-  the browser keeps some files and refetches others; after an update that adds an
-  export, the modules don't fit and the page never starts, without a word. Serve
-  with "keep no copies" while developing, and show a message if the app doesn't
-  start. *Evidence:* the developer's page stuck on "Loading…", 2026-12-25; the
-  server's log showed a new `app.js` asked for and the older `uploads.js` not.
-
-- **Check which route a success took** *(candidate)*. When a thing can reach its goal two ways,
-  take the other way out before calling the new one proven. *Evidence:* "Bluetooth works" was
-  recorded on 2026-12-26 with the USB cable still plugged in; the same day it turned out never to
-  have worked.
-- **Collected here from entries below** (all *candidates*): look before creating a file; test a
-  wait's clock from the moment it matters (2026-12-23); a screen shows what the user can do, not the
-  program's own states; one clear way to do a thing on a screen, and anything pressable looks
-  pressable (2026-12-24, WEB-UI).
+- **Hands-on test steps that tick themselves.** When the test tool can see a step happen, it marks it done and
+  shows the next one, and prepares exact names and places itself. *Evidence:* in the folder trial's first run a
+  dense list of steps ended with "all done", while the log showed no restart at all, so three of six went untested.
+- **Start a wait's clock from the moment it matters** (2026-12-23).
 
 ## 2026-12-20: Status (superseded 2026-12-21)
 
@@ -1876,3 +1852,24 @@ GP-200 and GP-50 still connect.
 **Rules:** the ones for patches, global settings and long write runs are now in `RULES-REVIEW.md`, "Set
 aside", word for word. What also applies to IRs and SnapTones stayed in `CLAUDE.md`: nothing on the
 pedals is precious, how reads are repeated, stop and report.
+
+**Published:** `gh workflow run Site`, commit ef13105; then the GitHub release `v1.0.0` on that commit.
+Checked on the live site: 59 files compared with a local build of the same commit, 58 the same; the other
+(`pedal-gp50.svg`) differed only in line endings here, and the live one matches git. With pretend pedals the
+GP-50 and GP-200 connect and an LT is refused; nothing is fetched from another site. The offline worker runs in
+real Edge and stored its 57 files; the Claude app's browser pane refuses it, as noted on 2026-12-26.
+*Not tried:* the published version with the real pedals.
+
+**The standards skill** is updated, and saved to the developer's claude.ai account with `SavePlugin`, as agreed on
+2026-12-20. No zip to upload.
+
+## 2026-12-28: Status (start here next session)
+
+- **Done:** 1.0.0 is published and released. No proposals are waiting for an answer.
+- **Next, in a session of its own:** Bluetooth for the GP-50 (Q27): connect and read names only at first, on the
+  PC and the tablet.
+- **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
+  and connect both pedals.
+- **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder `2026-12-23_upload-test`
+  meanwhile. Q28, the backup folder refused once.
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.

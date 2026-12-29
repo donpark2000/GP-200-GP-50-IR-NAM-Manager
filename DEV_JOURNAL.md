@@ -1995,7 +1995,7 @@ holding the pedal: no. At 18:16 Windows had it as disconnected, it was announcin
 If so, **a fresh pairing should bring Valeton Suite back, and the question is whether our page then still works.** A user would
 want both. The pedal showed "paired" long after our read (developer); not explained.
 
-## 2026-12-28: Status (start here next session)
+## 2026-12-28: Status (superseded by the next)
 
 - **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
 - **With the developer:** pair the GP-50 with Windows again, then try Valeton Suite on the PC (entry above).
@@ -2003,6 +2003,37 @@ want both. The pedal showed "paired" long after our read (developer); not explai
   developer isn't using the pedal: it takes one connection at a time, as far as seen.
 - **Then:** if they pass, ask to publish the trial page for the tablet. If both pass, decide about loading files by
   Bluetooth.
+- **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
+  and connect both pedals.
+- **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).
+- **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder `2026-12-23_upload-test`
+  meanwhile. Q28, the backup folder refused once.
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-28: The pedal is only reachable by Bluetooth in pairing mode
+
+**The developer's result:** Valeton Suite on the PC didn't connect, and neither did our page. "It seems fragile and dependent on a
+specific sequence that is not clear to me." Windows recorded no new pairing after 18:10.
+
+**The pedal has a pairing mode**, which Claude didn't know; the developer mentioned it. Listening for 12 s at a time, connecting to nothing:
+
+| Time | Pairing mode | Heard |
+|---|---|---|
+| 18:20:07, 18:20:19, 18:20:32 | off (developer) | nothing |
+| 18:20:44 | being switched on | "GP-50 BLE", 34 times |
+| 18:22:35 | not touched since, as far as known | nothing |
+
+So it's silent when pairing mode is off, and seems to leave that mode by itself within two minutes. This probably explains part of
+the tries that failed today, in our page and in Valeton Suite: nobody knew whether the pedal was listening. *Not known yet:*
+exactly how long the mode lasts, whether a connection ends it, and whether the dropped connections have to do with it.
+
+**A failed measurement, not a finding:** two runs of repeated reads gave nothing, because of mistakes in Claude's own script.
+
+## 2026-12-28: Status (start here next session)
+
+- **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
+- **Bluetooth, under way:** repeated reads with the pedal in pairing mode (entry above). The developer finds it fragile, and
+  the sequence it needs unclear. Decide from these reads whether it's worth going on with.
 - **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
   and connect both pedals.
 - **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).

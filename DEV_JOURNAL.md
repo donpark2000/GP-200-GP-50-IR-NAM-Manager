@@ -2029,11 +2029,47 @@ exactly how long the mode lasts, whether a connection ends it, and whether the d
 
 **A failed measurement, not a finding:** two runs of repeated reads gave nothing, because of mistakes in Claude's own script.
 
-## 2026-12-28: Status (start here next session)
+## 2026-12-28: Status (superseded by the next)
 
 - **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
 - **Bluetooth, under way:** repeated reads with the pedal in pairing mode (entry above). The developer finds it fragile, and
   the sequence it needs unclear. Decide from these reads whether it's worth going on with.
+- **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
+  and connect both pedals.
+- **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).
+- **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder `2026-12-23_upload-test`
+  meanwhile. Q28, the backup folder refused once.
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-28: Bluetooth in pairing mode: it reads every time, but not smoothly
+
+**The run:** the pedal was put into pairing mode (heard 18:28:08) and read twice from here, one second apart. Log: `claude-repeated.log`.
+
+| Read | Result | Time | On the way |
+|---|---|---|---|
+| 1 | 100 of 100 | 13.2 s | one piece of the SnapTone list missing; asked again |
+| 2 | 100 of 100, none changed | 24.2 s, plus 3.5 s to connect | the link dropped once and was made again; a piece missing twice |
+
+**The pass mark, two full reads in a row, is met,** but only through asking and connecting again.
+- **Lost pieces:** in 3 of 5 tries at the SnapTone list, one of its 14 pieces never came (number 12, 12, 10, counted from 0). None in
+  the two earlier logged reads. Noticed every time, so no wrong names were shown. Where they get lost isn't known.
+- **The time** is mostly our own 10 s wait before asking again. Giving up after about a second of silence would bring it to 3-7 s.
+- **Connecting again by itself works** on the real pedal: one dropped link, back in half a second.
+- **Pairing mode** isn't ended by a connection: the pedal was still heard two minutes later, after both reads. How long it lasts wasn't found.
+
+**Claude's recommendation: set Bluetooth aside, keep USB.**
+- Reading alone isn't worth much; loading is the point. That's untried, nobody has published it, and it's far more data over a
+  link that loses pieces. By USB a refused or unanswered piece is sent again; whether that is enough here is unknown.
+- The user has to put the pedal in pairing mode each time, and Valeton Suite on the PC doesn't connect here either.
+- USB reads in 0.3 s and also works from the developer's tablet.
+- What would change this: a wish to load from a phone or a tablet with no cable, or someone publishing how Valeton's phone app does it.
+
+The trial page and `src/core/ble-midi.js` can stay: the app doesn't use them.
+
+## 2026-12-28: Status (start here next session)
+
+- **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
+- **With the developer:** whether to go on with Bluetooth. Claude recommends setting it aside and keeping USB (entry above).
 - **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
   and connect both pedals.
 - **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).

@@ -1907,10 +1907,48 @@ packets (`src/dev/fake-bluetooth.js`) come from the BLE-MIDI format; correct the
 **The tablet** needs an `https` address for Web Bluetooth, so the trial page would have to be published. To ask after
 the PC test.
 
-## 2026-12-28: Status (start here next session)
+## 2026-12-28: Status (superseded by the next)
 
 - **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
 - **With the developer:** the PC test in the entry above. Log to `2026-12-28_bluetooth` in the testing folder.
+- **Then:** if it passes, ask to publish the trial page for the tablet. If both pass, decide about loading files by
+  Bluetooth. If it fails, the log says at which step.
+- **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,
+  and connect both pedals.
+- **Another session** is auditing the standards skill in `ai-dev-practices` (started 2026-12-28).
+- **Open:** Q24 (`Val Amp` survived the factory reset); keep the testing folder `2026-12-23_upload-test`
+  meanwhile. Q28, the backup folder refused once.
+- **The local server:** `npm run serve`, on its own, not from the Claude app's browser pane.
+
+## 2026-12-28: Bluetooth on the PC, first try: the pedal is found, then the connection drops
+
+**The developer's try:** the read by USB was fine (100 of 100, 0.3 s). By Bluetooth, Edge's window closed four times with
+nothing chosen, so the page never got as far as connecting. The log can't say what the window listed.
+
+**Looked at from here,** with the USB cable out (reads only; no MIDI message was sent):
+
+| Check | Result |
+|---|---|
+| Listening for 25 s with a small Windows program | "GP-50 BLE" heard 216 times, strong (-57 dBm), offering the MIDI service |
+| The trial page in a separate Edge, its window read by a script | Listed: for a moment as "Unknown or unsupported device (C3:22:...)", then as "GP-50 BLE" |
+| The page connecting to it, twice | Connected in 0.4 and 0.1 s. Lost about 10 s later, while asking for the services |
+| Windows asked for the services itself, twice, without Edge | Connected, then "Unreachable" after 10 s, both times |
+
+**So it isn't our page or Edge.** Windows can't talk to the pedal beyond the first contact, and has never listed any
+service for it. **Likely cause, not proven:** the pairing Windows keeps (made 2026-12-26 18:32, after several rounds of removing
+and pairing). Windows then insists on encryption with a key that the pedal may no longer have. The other project's page connects
+without pairing. This also puts a question mark on the note of 2026-12-26 that "paired but not connected" is probably normal.
+
+**Next test.** Checks: whether the pairing is the cause. Remove "GP-50 BLE" in Windows, don't pair it again, and repeat the read.
+If the services are then found, that was it. If not, the pairing is ruled out, and the tablet or phone is the next comparison.
+
+Logs in `2026-12-28_bluetooth`: the developer's, and `claude-headless.log`.
+
+## 2026-12-28: Status (start here next session)
+
+- **Done:** 1.0.0 is published and released. The Bluetooth trial page is built, not published.
+- **With the developer:** remove "GP-50 BLE" in Windows' Bluetooth settings, without pairing it again. Then Claude
+  can run the same read from here (entry above).
 - **Then:** if it passes, ask to publish the trial page for the tablet. If both pass, decide about loading files by
   Bluetooth. If it fails, the log says at which step.
 - **Optional check by the developer:** open the installed app, look for "version 1.0.0 (ef13105" in a saved log,

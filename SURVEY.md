@@ -196,6 +196,9 @@ Patch Manager. Not researched yet.
   https://github.com/topics/valeton and https://github.com/topics/valeton-gp5.
   They seem to list several open-source projects; check them for ones we don't
   know, at every survey.
+- **The GP-200's NAM slots, firmware 1.9** (developer, 2026-12-31: wait for now; journal Q30). Has anyone
+  published the messages that load NAM Slot 1-10 on Valeton's own firmware (not the 32 slots of modified
+  firmware)? Also: reports on updating to 1.9.3, and whether patches, IRs and SnapTones survive it.
 
 ## Sources
 

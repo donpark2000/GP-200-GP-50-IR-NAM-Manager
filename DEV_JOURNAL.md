@@ -12,7 +12,8 @@ and points there rather than copying.
 ## Open questions
 
 - **Q30. Should the app load NAMs into the GP-200's new NAM slots?** Raised by the developer,
-  2026-12-31. Firmware 1.9 adds "NAM Slot 1-10", in AMP only, for "NAM A2 Lite" files without
+  2026-12-31. **Waiting (developer, 2026-12-31):** no update of our GP-200 for now; look at each survey
+  whether someone has published how the slots are loaded. Firmware 1.9 adds "NAM Slot 1-10", in AMP only, for "NAM A2 Lite" files without
   conversion; the 10 SnapTones stay (Valeton's 1.9.3 manuals; review in Live Pedal Control's
   `HANDOFF.md`, "GP-200"). Not installed: our GP-200 is on 1.8.0.
   - **Not known:** the messages that load a slot and read its name; whether loading IRs and SnapTones is

@@ -11,6 +11,20 @@ and points there rather than copying.
 
 ## Open questions
 
+- **Q30. Should the app load NAMs into the GP-200's new NAM slots?** Raised by the developer,
+  2026-12-31. Firmware 1.9 adds "NAM Slot 1-10", in AMP only, for "NAM A2 Lite" files without
+  conversion; the 10 SnapTones stay (Valeton's 1.9.3 manuals; review in Live Pedal Control's
+  `HANDOFF.md`, "GP-200"). Not installed: our GP-200 is on 1.8.0.
+  - **Not known:** the messages that load a slot and read its name; whether loading IRs and SnapTones is
+    unchanged on 1.9; whether the update keeps them. No published code for the stock slots found on
+    2026-12-31 (GitHub, eight GP-200 projects). The 32 NAM slots of Goaltoday's and similar mods are
+    another firmware with its own messages: never to be sent to a stock pedal.
+  - **To find out:** a USB capture of Valeton's editor 1.9 loading an A2 file, as the rules ask (C1, C2).
+  - **Files:** an A2 download holds a full (8 channels) and a Lite (3 channels) model, and our reader knows both. Of
+    the 10 NAMs in the developer's `GP-200 Nam` folder one is A2 (`Jcm800.nam`), nine are A1. What Valeton's
+    editor does with an A1 file for a slot isn't known.
+  - **Would change:** a third kind of place, for the GP-200 only; reading, loading, the record, the help; and
+    telling a pedal without the slots from one with them.
 - **Q28. Why did the browser refuse the backup folder once?** See the same entry. Watch for it.
 - **Q24. Why did SnapTone 56 (`Val Amp`) survive the GP-50's factory reset?** See
   "Factory reset of the GP-50". Really there: Valeton Suite and the pedal show it too.
